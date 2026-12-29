@@ -4,7 +4,6 @@ import { RUOLO } from "@/lib/dominio";
 import { configurazione } from "@/lib/dati";
 import { casellaInvio } from "@/lib/email";
 import { sql } from "@/lib/db";
-import { PresetCasella } from "@/components/PresetCasella";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
 import { provaCasella, salvaCasella, salvaConfigurazione } from "../azioni";
@@ -42,7 +41,6 @@ export default async function Configurazione() {
           {casella.origine === "nessuna" && <Messaggio tipo="info">Nessuna casella impostata: le risposte ai richiedenti non possono ancora partire.</Messaggio>}
           {casella.origine === "variabili" && <Messaggio tipo="info">Ora le email partono dalla casella delle variabili d&apos;ambiente del sito ({casella.host}). Se la imposti qui, vale questa.</Messaggio>}
           <ModuloAzione azione={salvaCasella} pulsante="Salva la casella di invio">
-            <PresetCasella />
             <div className="campi-porta">
               <div className="campo"><label htmlFor="smtp_host">Server</label><input id="smtp_host" name="smtp_host" type="text" defaultValue={s.smtp_host} placeholder="smtp.dominio.it" autoComplete="off" spellCheck={false} /></div>
               <div className="campo"><label htmlFor="smtp_porta">Porta</label><input id="smtp_porta" name="smtp_porta" type="number" min={1} max={65535} defaultValue={s.smtp_porta} /></div>

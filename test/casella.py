@@ -1,4 +1,4 @@
-# Casella di invio impostata dalla pagina Configurazione: provider precompilati, password mai mostrata, email di prova.
+# Casella di invio impostata dalla pagina Configurazione: password mai mostrata, email di prova.
 # Serve un server SMTP di prova: python3 -m aiosmtpd -n -l 127.0.0.1:2525 > smtp.log
 # EFFE_URL=... DATABASE_URL=... EFFE_ADMIN=... EFFE_ADMIN_PASSWORD=... SMTP_LOG=smtp.log python3 test/casella.py
 import asyncio, os, re, subprocess, time
@@ -10,11 +10,6 @@ async def main():
         b = await p.chromium.launch(); pg = await (await b.new_context()).new_page()
         await pg.goto(B + "/backoffice/accesso"); await pg.fill("#login", os.environ["EFFE_ADMIN"]); await pg.fill("#password", os.environ["EFFE_ADMIN_PASSWORD"]); await pg.click("button[type=submit]"); await pg.wait_for_url(re.compile(r"/backoffice/?$"))
         await pg.goto(B + "/backoffice/admin/configurazione")
-        await pg.get_by_role("button", name="Usa i dati di Aruba").click()
-        assert await pg.input_value("#smtp_host") == "smtps.aruba.it" and await pg.input_value("#smtp_porta") == "465" and await pg.is_checked("input[name=smtp_tls]")
-        await pg.get_by_role("button", name="Usa i dati di Microsoft 365 / Outlook").click()
-        assert await pg.input_value("#smtp_host") == "smtp.office365.com" and not await pg.is_checked("input[name=smtp_tls]")
-        print("OK i pulsanti dei provider compilano server, porta e TLS")
         await pg.fill("#smtp_host", "127.0.0.1"); await pg.fill("#smtp_porta", "2525"); await pg.fill("#smtp_utente", "")
         await pg.fill("#smtp_password", "segreta-della-casella"); await pg.fill("#email_mittente", "Protocollo <protocollo@example.it>")
         await pg.get_by_role("button", name="Salva la casella di invio").click(); await pg.wait_for_selector("text=Casella di invio salvata")
