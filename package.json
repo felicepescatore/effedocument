@@ -15,7 +15,6 @@
     "@vercel/blob": "^3.0.1",
     "bwip-js": "^4.11.4",
     "exceljs": "^4.4.0",
-    "ldapts": "^9.3.11",
     "next": "16.5.3",
     "nodemailer": "^11.4.1",
     "pdf-lib": "^1.17.1",

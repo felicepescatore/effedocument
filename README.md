@@ -4,7 +4,7 @@ Riscrittura di eFFe Document in **TypeScript con Next.js e React**, con database
 Replica le funzioni della versione PHP del 2010 (l'ultima, la 1.5.0, resta nel ramo `versione-php` e nel tag `v1.5.0`): sportello pubblico con
 invio delle richieste e protocollo immediato, protocollo in ingresso e in uscita, workflow semplice e
 avanzato, assegnazioni, risposte via email, ricerca, report con esportazione in PDF ed Excel,
-codice a barre, amministrazione di servizi, uffici, operatori, avvisi e domande frequenti, accesso LDAP.
+codice a barre, amministrazione di servizi, uffici, operatori, avvisi e domande frequenti.
 
 Si pubblica gratis su **Vercel** (piano Hobby) con un database **Neon** (piano Free).
 
@@ -56,7 +56,6 @@ L'amministratore non sceglie mai la password definitiva di un operatore. Dalla s
 scriverne una in «Imposta una password temporanea» oppure, in «Password dimenticata», farla generare al sito
 (16 caratteri, mostrati una volta sola). In entrambi i casi le sessioni aperte dell'operatore si chiudono e,
 al primo accesso, l'operatore deve sceglierne una sua di almeno 12 caratteri prima di poter fare altro.
-Con l'accesso LDAP le password degli operatori si gestiscono sulla rete dell'organizzazione.
 
 ### Dati di esempio
 

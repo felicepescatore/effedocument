@@ -42,7 +42,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
       : "Il sito è appena installato e non ha ancora utenti. Dimostra di essere il proprietario con un codice che si legge solo dal database.";
     corpo = <PrimoUtente recupero={recupero} />;
   } else {
-    sotto = conf?.ldap ? "Usa le credenziali di rete della tua organizzazione." : "Usa il nome utente e la password che ti ha dato l'amministratore.";
+    sotto = "Usa il nome utente e la password che ti ha dato l'amministratore.";
     corpo = (
       <>
         {parametri.uscito === "1" && <p className="messaggio messaggio-ok" role="status"><Icona nome="ok" />Sei uscito. Per lavorare di nuovo, accedi.</p>}

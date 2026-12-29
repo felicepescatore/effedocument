@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { richiediRuolo, chiudiSessioniDi } from "@/lib/sessione";
 import { MIN_PASSWORD, improntaPassword, passwordTemporanea } from "@/lib/password";
-import { configurazione } from "@/lib/dati";
 import { RUOLO, RUOLI, dataIso } from "@/lib/dominio";
 import { registra } from "@/lib/registro";
 import { EMAIL_RE } from "@/lib/protocollo";
@@ -121,8 +120,6 @@ export async function reimpostaPassword(_p: Esito & { password?: string }, f: Fo
   if (id === io.id) return { errore: "La tua password la cambi da «Password», in fondo al menu." };
   const [o] = await sql<{ login: string; ruolo: number }[]>`select login, ruolo from operatori where id = ${id}`;
   if (!o) return { errore: "Operatore non trovato." };
-  const conf = await configurazione();
-  if (conf.ldap && o.ruolo !== RUOLO.AMMINISTRATORE) return { errore: "Con l'accesso LDAP la password di questo operatore si gestisce sulla rete della tua organizzazione." };
   const password = passwordTemporanea();
   await sql`update operatori set password = ${await improntaPassword(password)}, cambio_password = true where id = ${id}`;
   await chiudiSessioniDi(id);
@@ -148,12 +145,11 @@ export async function salvaExtra(_p: Esito, f: FormData): Promise<Esito> {
 // ---------------- configurazione ----------------
 export async function salvaConfigurazione(_p: Esito, f: FormData): Promise<Esito> {
   const op = await admin();
-  const ente = t(f, "ente"), sigla = t(f, "sigla"), ldap = f.get("ldap") === "on", server = t(f, "ldap_server"), dn = t(f, "ldap_dn");
+  const ente = t(f, "ente"), sigla = t(f, "sigla");
   if (!ente) return { errore: "Scrivi il nome dell'organizzazione." };
   if (!/^[A-Za-z]{1,4}$/.test(sigla)) return { errore: "La sigla deve avere da 1 a 4 lettere: precede il numero di protocollo." };
-  if (ldap && !/^ldaps?:\/\//.test(server)) return { errore: "Con l'accesso LDAP serve l'indirizzo del server, ad esempio ldaps://ldap.example.it" };
-  await sql`insert into configurazione (id, ente, ente_sigla, ldap, ldap_server, ldap_dn) values (1, ${ente}, ${sigla}, ${ldap}, ${server}, ${dn})
-            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla, ldap = excluded.ldap, ldap_server = excluded.ldap_server, ldap_dn = excluded.ldap_dn`;
+  await sql`insert into configurazione (id, ente, ente_sigla) values (1, ${ente}, ${sigla})
+            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla`;
   await registra("configurazione aggiornata", op.id);
   revalidatePath("/", "layout");
   return { ok: "Configurazione salvata." };

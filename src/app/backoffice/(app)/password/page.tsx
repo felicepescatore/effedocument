@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { richiediRuolo } from "@/lib/sessione";
-import { configurazione } from "@/lib/dati";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
 import { cambiaPassword } from "./azioni";
@@ -10,7 +9,6 @@ export const metadata: Metadata = { title: "Cambia password" };
 
 export default async function Password() {
   const op = await richiediRuolo();
-  const conf = await configurazione();
   if (await operatoreDiProva(op.login)) return (
     <>
       <Testata titolo="Cambia password" />
@@ -22,7 +20,6 @@ export default async function Password() {
       <Testata titolo="Cambia password" />
       <div className="contenuto">
         <section className="pannello pannello-stretto">
-          {conf.ldap && op.ruolo !== 0 && <Messaggio tipo="info">L&apos;accesso usa le credenziali di rete della tua organizzazione: la password si cambia lì, non qui.</Messaggio>}
           <ModuloAzione azione={cambiaPassword} pulsante="Cambia password">
             <div className="campo"><label htmlFor="attuale">Password attuale</label><input id="attuale" name="attuale" type="password" autoComplete="current-password" required /></div>
             <div className="campi-2">

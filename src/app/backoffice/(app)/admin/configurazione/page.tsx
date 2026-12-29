@@ -26,12 +26,6 @@ export default async function Configurazione() {
               <div className="campo"><label htmlFor="ente">Nome dell&apos;organizzazione</label><input id="ente" name="ente" type="text" maxLength={80} defaultValue={c.ente} required /></div>
               <div className="campo"><label htmlFor="sigla">Sigla</label><input id="sigla" name="sigla" type="text" maxLength={4} defaultValue={c.ente_sigla} required pattern="[A-Za-z]{1,4}" /><span className="aiuto">Da 1 a 4 lettere: precede ogni numero di protocollo, ad esempio {c.ente_sigla || "av"}17.</span></div>
             </div>
-            <h2>Accesso degli operatori</h2>
-            <label className="scelta"><input type="checkbox" name="ldap" defaultChecked={c.ldap} />Verifica le password sul server LDAP dell&apos;organizzazione</label>
-            <div className="campi-2" style={{ marginTop: 12 }}>
-              <div className="campo"><label htmlFor="ldap_server">Server LDAP</label><input id="ldap_server" name="ldap_server" type="text" defaultValue={c.ldap_server} placeholder="ldaps://ldap.example.it" /></div>
-              <div className="campo"><label htmlFor="ldap_dn">DN dell&apos;utente</label><input id="ldap_dn" name="ldap_dn" type="text" defaultValue={c.ldap_dn} placeholder="uid={login},ou=people,dc=example,dc=it" /><span className="aiuto">{"{login}"} viene sostituito dal nome utente. L&apos;amministratore entra sempre con la password locale.</span></div>
-            </div>
           </ModuloAzione>
         </section>
 

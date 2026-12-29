@@ -6,11 +6,10 @@ CREATE TABLE IF NOT EXISTS configurazione (
   id            integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
   ente          varchar(80)  NOT NULL DEFAULT '',
   ente_sigla    varchar(4)   NOT NULL DEFAULT '',
-  ldap          boolean      NOT NULL DEFAULT false,
-  ldap_server   varchar(200) NOT NULL DEFAULT '',
-  ldap_dn       varchar(200) NOT NULL DEFAULT '',
   email_mittente varchar(200) NOT NULL DEFAULT ''
 );
+-- l'accesso con LDAP non c'e' piu'
+ALTER TABLE configurazione DROP COLUMN IF EXISTS ldap, DROP COLUMN IF EXISTS ldap_server, DROP COLUMN IF EXISTS ldap_dn;
 -- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_ripristino timestamptz;

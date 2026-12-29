@@ -19,7 +19,7 @@ export async function SchedeAdmin() {
     { href: "utenti", icona: "persone", titolo: "Utenti", testo: "Cittadini e organizzazioni che hanno inviato almeno un documento.", conteggio: `${c.utenti} utenti` },
     { href: "avvisi", icona: "megafono", titolo: "Avvisi", testo: "Le comunicazioni pubblicate sullo sportello.", conteggio: `${c.avvisi} avvisi` },
     { href: "faq", icona: "domanda", titolo: "Domande frequenti", testo: "Le risposte pronte che lo sportello mostra prima dell'invio.", conteggio: `${c.faq} domande` },
-    { href: "configurazione", icona: "ingranaggio", titolo: "Configurazione", testo: "Nome e sigla dell'organizzazione, accesso con LDAP, mittente delle email.", conteggio: conf.ente ? `${conf.ente}, sigla ${conf.ente_sigla}` : "da completare" },
+    { href: "configurazione", icona: "ingranaggio", titolo: "Configurazione", testo: "Nome e sigla dell'organizzazione, casella di invio e mittente delle email.", conteggio: conf.ente ? `${conf.ente}, sigla ${conf.ente_sigla}` : "da completare" },
     { href: "esempio", icona: "cartella", titolo: "Dati di esempio", testo: "Carica dati di prova per esplorare il sistema, e cancellali quando hai finito.", conteggio: esempio ? "caricati" : "non caricati" },
   ];
   return (
