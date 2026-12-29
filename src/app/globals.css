@@ -584,3 +584,10 @@ td .allegato { max-width: none; }
 .con-unita { display: flex; align-items: center; gap: 10px; }
 .con-unita input { width: 110px; }
 .con-unita span { color: var(--muted); }
+/* avviso di scadenza della sessione */
+.avviso-scadenza { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; gap: 12px; align-items: flex-start; max-width: 380px; background: var(--paper); border: 1px solid var(--ink); border-left: 6px solid var(--gold); border-radius: var(--r-1); padding: 16px 18px; box-shadow: 0 8px 28px rgba(32, 32, 32, .18); }
+.avviso-scadenza p { margin: 0 0 6px; }
+.avviso-scadenza > .ico { color: var(--gold-dark, #8a6d12); flex: none; margin-top: 2px; }
+.avviso-scadenza-azioni { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.avviso-scadenza-azioni form { margin: 0; }
+@media (max-width: 760px) { .avviso-scadenza { left: 12px; right: 12px; bottom: 12px; max-width: none; } }

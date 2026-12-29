@@ -28,8 +28,8 @@ export default async function Configurazione() {
             </div>
             <h2>Sicurezza</h2>
             <div className="campo campo-corto">
-              <label htmlFor="sessione_minuti">Scadenza della sessione</label>
-              <div className="con-unita"><input id="sessione_minuti" name="sessione_minuti" type="number" min={5} max={480} step={1} defaultValue={c.sessione_minuti} required /><span>minuti senza attività</span></div>
+              <label htmlFor="scadenza_minuti">Scadenza della sessione</label>
+              <div className="con-unita"><input id="scadenza_minuti" name="scadenza_minuti" type="number" min={5} max={480} step={1} defaultValue={c.scadenza_minuti} required /><span>minuti senza attività</span></div>
               <span className="aiuto">Trascorso questo tempo senza aprire pagine né salvare, l&apos;operatore deve accedere di nuovo. Da 5 a 480 minuti; vale anche per le sessioni già aperte.</span>
             </div>
           </ModuloAzione>

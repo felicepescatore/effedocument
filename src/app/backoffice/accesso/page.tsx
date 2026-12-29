@@ -46,7 +46,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
     corpo = (
       <>
         {parametri.uscito === "1" && <p className="messaggio messaggio-ok" role="status"><Icona nome="ok" />Sei uscito. Per lavorare di nuovo, accedi.</p>}
-        {parametri.scaduta === "1" && <p className="messaggio messaggio-info" role="status"><Icona nome="info" />La sessione è scaduta dopo {conf?.sessione_minuti ?? 10} minuti senza attività: accedi di nuovo.</p>}
+        {parametri.scaduta === "1" && <p className="messaggio messaggio-info" role="status"><Icona nome="info" />La sessione è scaduta dopo {conf?.scadenza_minuti ?? 30} minuti senza attività: accedi di nuovo.</p>}
         {demo && (
           <div className="credenziali-demo">
             <p><strong>Sito dimostrativo.</strong> Entra con uno degli operatori di prova: la password è uguale al nome utente.</p>

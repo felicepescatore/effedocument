@@ -14,10 +14,10 @@ export const LIMITE_TENTATIVI = 10;
 /** Il recupero dell'accesso con il codice, quando ci sono gia' utenti, si apre solo con EFFE_RECUPERO=1. */
 export const recuperoAbilitato = () => process.env.EFFE_RECUPERO === "1";
 /** Minuti di inattivita' dopo cui una sessione scade, se la Configurazione non dice altro. */
-export const MINUTI_SESSIONE = 10;
+export const MINUTI_SESSIONE = 30;
 export const MINUTI_SESSIONE_MIN = 5, MINUTI_SESSIONE_MAX = 480;
 /** La durata scelta in Configurazione, in SQL. */
-export const minutiSessioneSql = (tx: Sql) => tx`make_interval(mins => coalesce((select sessione_minuti from configurazione where id = 1), ${MINUTI_SESSIONE}))`;
+export const minutiSessioneSql = (tx: Sql) => tx`make_interval(mins => coalesce((select scadenza_minuti from configurazione where id = 1), ${MINUTI_SESSIONE}))`;
 const LETTERE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32: ogni byte ne sceglie una senza preferenze
 
 export const sha = (s: string) => createHash("sha256").update(s).digest("hex");

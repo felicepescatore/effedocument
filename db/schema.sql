@@ -14,7 +14,9 @@ ALTER TABLE configurazione DROP COLUMN IF EXISTS ldap, DROP COLUMN IF EXISTS lda
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_ripristino timestamptz;
 -- minuti di inattivita' dopo cui la sessione di un operatore scade
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS sessione_minuti integer NOT NULL DEFAULT 10;
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS scadenza_minuti integer NOT NULL DEFAULT 30;
+-- la prima versione aveva 10 minuti di base in un'altra colonna
+ALTER TABLE configurazione DROP COLUMN IF EXISTS sessione_minuti;
 -- casella di invio delle email, impostata dall'amministrazione (le variabili SMTP_* restano come alternativa)
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_host     varchar(200) NOT NULL DEFAULT '';
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_porta    integer      NOT NULL DEFAULT 587;
