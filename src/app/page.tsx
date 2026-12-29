@@ -33,7 +33,7 @@ export default async function Home() {
         <HomePubblica ente={ente} />
       </main>
       <footer className="piede">
-        <span>Copyright © 2010-2026 <a href="http://www.felicepescatore.it" target="_blank" rel="noopener">felicepescatore.it</a>. Codice disponibile con licenza PolyForm Strict 1.0.0.</span>
+        <span>eFFe Document - Versione 2.0.0 - Copyright © 2010-2026 <a href="http://www.felicepescatore.it" target="_blank" rel="noopener">felicepescatore.it</a>. Codice disponibile con licenza PolyForm Strict 1.0.0.</span>
         <a href="http://www.felicepescatore.it" target="_blank" rel="noopener" title="ing. Felice Pescatore"><Image src="/img/logofp.png" width={102} height={58} alt="ing. Felice Pescatore" style={{ width: 46, height: "auto" }} /></a>
       </footer>
     </div>
@@ -52,7 +52,7 @@ async function HomePubblica({ ente }: { ente: string }) {
     <>
       <section className="lancio-hero">
         <div className="lancio-in">
-          <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document <span>versione 2.0.0</span></p>
+          <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document</p>
           <h1>Gestione documentale con workflow e protocollo, dall&apos;arrivo alla risposta.</h1>
           <p className="lancio-testo">{ente ? `Lo sportello documenti di ${ente}: invia` : "Invia"} una richiesta o un documento e ricevi subito il numero di protocollo.</p>
           <div className="lancio-azioni">
