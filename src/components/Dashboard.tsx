@@ -33,7 +33,7 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
     if (op.ruolo === RUOLO.PROTOCOLLATORE) {
       const daAssegnare = aperte.filter((d) => d.stato === 0);
       riquadri = [
-        { valore: numeri.oggi, etichetta: "protocollati oggi" },
+        { valore: numeri.oggi, etichetta: "protocollati oggi", href: "/backoffice/documenti" },
         { valore: aperte.length, etichetta: "pratiche aperte", href: "/backoffice/documenti" },
         { valore: daAssegnare.length, etichetta: "da assegnare: servizio senza responsabile", href: "/backoffice/documenti", accento: daAssegnare.length > 0 },
         { valore: urgenti.length, etichetta: "urgenti o critiche", href: "/backoffice/documenti?priorita=3", accento: urgenti.length > 0 },
@@ -44,7 +44,7 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
       riquadri = [
         { valore: mie.length, etichetta: "pratiche in carico a te", href: "/backoffice/documenti" },
         { valore: daFare.length, etichetta: "aspettano una tua azione", href: "/backoffice/documenti", accento: daFare.length > 0 },
-        { valore: urgenti.filter((d) => d.id_assegnatario === op.id).length, etichetta: "delle tue sono urgenti o critiche", accento: urgenti.some((d) => d.id_assegnatario === op.id) },
+        { valore: urgenti.filter((d) => d.id_assegnatario === op.id).length, etichetta: "delle tue sono urgenti o critiche", href: "/backoffice/documenti", accento: urgenti.some((d) => d.id_assegnatario === op.id) },
         { valore: numeri.mie_evase, etichetta: "chiuse con il tuo contributo negli ultimi 30 giorni" },
       ];
       azioni = [["/backoffice/documenti", "Documenti", "vassoio"]];
@@ -66,7 +66,7 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
              (select array_agg(s.nome order by s.nome) from servizi s where s.abilitato and s.id_padre is not null and not exists (
                select 1 from servizi_operatori so join operatori o on o.id = so.id_operatore where so.id_servizio = s.id and o.ruolo = 1 and o.abilitato)) senza_resp`], []);
     riquadri = r ? [
-      { valore: r.aperte, etichetta: "pratiche aperte" }, { valore: r.evase, etichetta: "pratiche evase" },
+      { valore: r.aperte, etichetta: "pratiche aperte", href: "/backoffice/report?report=3&stato=2" }, { valore: r.evase, etichetta: "pratiche evase", href: "/backoffice/report?report=3&stato=1" },
       { valore: r.operatori, etichetta: "operatori attivi", href: "/backoffice/admin/operatori" }, { valore: r.servizi, etichetta: "servizi attivi", href: "/backoffice/admin/servizi" },
     ] : [];
     const consigli: [string, string][] = [];
@@ -91,7 +91,7 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
       {riquadri.length > 0 && (
         <div className="riquadri">
           {riquadri.map((q) => {
-            const dentro = <><strong>{q.valore}</strong><span>{q.etichetta}</span></>;
+            const dentro = <><strong>{q.valore}</strong><span>{q.etichetta}</span>{q.href && <Icona nome="freccia-destra" className="riquadro-vai" />}</>;
             return q.href ? <Link key={q.etichetta} href={q.href} className={`riquadro${q.accento ? " accento" : ""}`}>{dentro}</Link>
               : <div key={q.etichetta} className={`riquadro${q.accento ? " accento" : ""}`}>{dentro}</div>;
           })}
