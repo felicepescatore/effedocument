@@ -3,12 +3,13 @@
 <!-- Versione: 1.5.0.0 - Licenza GPL-->
 <!-- Data Rilascio: 01 Novembre 2026 (prima versione: 02 Febbraio 2010)-->
 <!-- Developer: ing. Felice Pescatore-->
+<?php include_once(__DIR__."/common/core/icone.php"); ?>
 <html lang="it">
 <head>
 <meta charset="ISO-8859-1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eFFe Document - gestione documentale, workflow e protocollo</title>
-<link href="common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 </head>
 <body class="lancio">
 <main>
@@ -21,17 +22,17 @@
   </section>
   <section class="lancio-in lancio-scelte" aria-label="Accesso">
     <a class="azione principale" href="frontoffice/index.php">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v9h14v-9M10 19v-5h4v5"/></svg>
+      <?php echo icona('casa'); ?>
       <h2>Front Office</h2>
       <p>Per la fruizione dei servizi e la registrazione esterna di documenti.</p>
     </a>
     <a class="azione" href="backoffice/index.php">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <?php echo icona('lucchetto'); ?>
       <h2>Back Office</h2>
       <p>Funzionalit&agrave; complete di gestione per gli operatori: protocollo, assegnazioni, risposte e report.</p>
     </a>
     <a class="azione" href="backoffice/_help/effedoc.php">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>
+      <?php echo icona('libro'); ?>
       <h2>Guida</h2>
       <p>Installazione, configurazione e uso del sistema.</p>
     </a>

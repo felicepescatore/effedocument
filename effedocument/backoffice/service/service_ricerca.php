@@ -28,9 +28,9 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 <script language="JavaScript" src="../../common/script/ts_picker.js"></script> 
 <script language="JavaScript" src="../../common/script/effescript.js"></script> 
@@ -43,13 +43,13 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <div class="row">
 <p> 
 	<fieldset>
-	<legend>   <img src="../../common/images/layout/cerca.png" width="60" height="60"> Ricerca per
+	<legend>    Ricerca per
     <?php if ($protocollo!=="") echo " protocollo: <b>".$protocollo."</b>";
 		else if ($protocollo_data!=="") echo " data di protocollo: <b>".$protocollo_data."</b>";
 		else if ($utente!=="" && $idx_utente!=="") echo " utente: <b>".$utente."</b>";
 	?>
     </legend>
-	<p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+	<p></p>
 	<div class="row"><br>    <table class="dati" width="100%">
     <?php //Ricerca
 		if ($op=="search"){
@@ -85,13 +85,13 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
           <td><div align="left">Data di Invio:</div></td>
           <td><div align="left">
               <input name="protocollo_data" type="Text" id="protocollo_data" value="">
-          <a href="javascript:show_calendar('document.formData.protocollo_data', document.formData.protocollo_data.value);"><img src="../../common/images/icon/cal.gif" width="16" height="16" border="0" alt="Seleziona la data"></a></div></td>
+          <a href="javascript:show_calendar('document.formData.protocollo_data', document.formData.protocollo_data.value);"><?php echo icona('calendario', 'Scegli la data'); ?></a></div></td>
         </tr>
         <tr>
           <td><div align="left">Utente:</div></td>
           <td><div align="left">
               <input name="utente" type="text" id="utente" disabled>
-              <a href="javascript:apri('dettagli','service_vedi_utenti.php',200,250);"><img src="../../common/images/icon/faq.gif" width="14" height="16" border="0" alt="Seleziona Utente"></a></div></td>
+              <a href="javascript:apri('dettagli','service_vedi_utenti.php',200,250);"><?php echo icona('persona', 'Scegli l\'utente'); ?></a></div></td>
         </tr>
       </table>
       <p>&nbsp;</p>

@@ -67,9 +67,9 @@ visibility: hidden;
 <title>Amministrazione effedocument</title>
 <script language="JavaScript" src="../../common/script/ts_picker.js"></script>
 <script language="JavaScript" src="../../common/script/effescript.js"></script>  
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
   <script language="JavaScript">
   function invia(){
   	document.reportForm.op.value="";
@@ -701,7 +701,7 @@ visibility: hidden;
 						echo "<form action=\"service_report.php\" method=\"post\">";	
 						echo "<textarea name=\"hiddenPDF\" cols=\"45\" id=\"textarea\">".$hidden_field_for_pdf."</textarea>"	;
 						echo "<div align=\"right\">";
-						echo "<input type=\"submit\" class=\"BOTTONEImmagine\" name=\"button\" id=\"buttonpdf\" value=\"\" style=\"background-image: url('images/icon/pdf_ico.jpg')\"/>";
+						echo "<input type=\"submit\" class=\"BOTTONEImmagine\" name=\"button\" id=\"buttonpdf\" value=\"Esporta in PDF\" />";
 						echo "</div>";
 						echo "</form>";
 						echo "</td>";
@@ -710,7 +710,7 @@ visibility: hidden;
 						echo "<form action=\"xls/report2xls.php\" method=\"post\">";
 						echo "<textarea name=\"hiddenXLS\" cols=\"45\" id=\"textarea\">".$hidden_field_for_xls."</textarea>";
 						echo "<div align=\"left\">";
-						echo "<input type=\"submit\" class=\"BOTTONEImmagine\" name=\"button\" id=\"buttonxls\" value=\"\" style=\"background-image: url('images/icon/excel_ico.jpg')\" />";
+						echo "<input type=\"submit\" class=\"BOTTONEImmagine\" name=\"button\" id=\"buttonxls\" value=\"Esporta in Excel\" />";
 						echo "</div>";
 						echo "</form>";
 
@@ -723,11 +723,11 @@ visibility: hidden;
 
                 </p>
 <fieldset>
-      <legend><img src="../../common/images/layout/filtra.png" width="70" height="70"> Filtri </legend>
-      <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
-      <legend></legend>
-                 <legend></legend>
-                 <legend></legend>
+      <legend> Filtri </legend>
+      <p></p>
+      
+                 
+                 
 <form name="reportForm" method="post" action="service_report.php">
   <table width="100%" border="0">
                      <tr>
@@ -844,7 +844,7 @@ visibility: hidden;
 							echo $_POST['data_inizio'];
 						else echo "";
 						?>">
-                         <a href="javascript:show_calendar('document.reportForm.data_inizio', document.reportForm.data_inizio.value);"><img src="../../common/images/icon/cal.gif" alt="Seleziona la data" width="30" border="0"></a></td>
+                         <a href="javascript:show_calendar('document.reportForm.data_inizio', document.reportForm.data_inizio.value);"><?php echo icona('calendario', 'Scegli la data'); ?></a></td>
                      </tr>
                      <tr>
                        <td>Data fine intervallo:</td>
@@ -853,7 +853,7 @@ visibility: hidden;
 							echo $_POST['data_fine'];
 						else echo "";
 						?>">
-                         <a href="javascript:show_calendar('document.reportForm.data_fine', document.reportForm.data_fine.value);"><img src="../../common/images/icon/cal.gif" alt="Seleziona la data" width="30" border="0"></a></td>
+                         <a href="javascript:show_calendar('document.reportForm.data_fine', document.reportForm.data_fine.value);"><?php echo icona('calendario', 'Scegli la data'); ?></a></td>
                      </tr>
                    </table>
       </form>

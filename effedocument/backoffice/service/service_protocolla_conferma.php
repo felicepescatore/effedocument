@@ -19,9 +19,9 @@ else $tipo=0;
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
  
 </head>
 <body>
@@ -31,9 +31,8 @@ else $tipo=0;
 <div align="center">                
   <div class="row"><fieldset>
  
-    <legend>
-      <img src="../../common/images/layout/protocolla.png" width="60" height="60"></legend>
-    <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+    
+    <p></p>
     <p>
       <?php
     if($_POST['op']=="ins"){
@@ -87,44 +86,25 @@ else $tipo=0;
 			else
 				$result_insert = $objCore->insertDocumentAssegnatario ($ultimoid,$utente_assegnatario,$objCore->getStatoIniziale(),'','', $data_protocollo);			
 
-			echo"<table border=\"0\" cellpadding=\"3\" cellspacing=\"1\" width=\"100%\">";
-			echo"<tr class=\"errorbox\">";
-			echo"<td width=\"16\" align=\"left\" valign=\"middle\"><img src=\"../../common/images/icon/info.gif\" border=\"0\" />";
-			echo"</td>";
-			echo"<td align=\"middle\">";
-			echo"<span class=\"smalltext\">Documento registrato con successo</span>";
-			echo"</td>";
-			echo"<td align=\"middle\">";
-			echo"<span class=\"smalltext\">Protocollo assegnato alla richiesta: <b>".$objCore->getProtocolloCompleto($ultimoid)."</b></span>";
-			echo"</td>";			
-			echo"</tr>";
-			echo"</table>";
-		if (!empty($allegato_non_caricato))
-			echo "<div class=\"erroreNo\">Attenzione: il documento &egrave; stato registrato, ma l'allegato non &egrave; stato caricato. Controlla che il file non superi i 3 MB e riprova a inviarlo.</div>";
-			
+			$protocollo_completo = $objCore->getProtocolloCompleto($ultimoid);
+			$link_barcode = "javascript:apri('protocollo','../../common/barcode/make.php?protocollo=".$objCore->getProtocolloNumerico($protocollo_completo)."',500,600)";
+			echo "<div class=\"conferma\">";
+			echo "<div class=\"messaggio messaggio-ok\">".icona('ok')."<span>Documento protocollato.</span></div>";
+			echo etichettaProtocollo($protocollo_completo, $objCore->getProtocolloIngressoUscita($ultimoid), 'prot-grande');
+			if (!empty($allegato_non_caricato))
+				echo "<div class=\"messaggio messaggio-errore\">".icona('avviso')."<span>Il documento &egrave; stato protocollato, ma l&rsquo;allegato non &egrave; stato caricato. Controlla che il file non superi i 3 MB.</span></div>";
+			echo "<div class=\"conferma-azioni\"><a class=\"bottone\" href=\"".$link_barcode."\">".icona('codice-barre')."Stampa il codice a barre</a>";
+			echo "<a class=\"bottone secondario\" href=\"service_protocolla.php?tipo=".(int)$tipo."\">".icona('piu')."Protocolla un altro documento</a>";
+			echo "<a class=\"bottone secondario\" href=\"service_pannello.php\">Vai ai documenti</a></div>";
+			echo "</div>";
 		}else{
-			echo"<table border=\"0\" cellpadding=\"3\" cellspacing=\"1\" width=\"100%\">";
-			echo"<tr class=\"errorbox\">";
-			echo"<td width=\"16\" align=\"left\" valign=\"middle\"><img src=\"../../common/images/icon/icon_error.gif\" border=\"0\" />";
-			echo"</td>";
-			echo"<td align=\"left\">";
-			echo"<span class=\"smalltext\">Documento non registrato, vi preghiamo di riprovare o contattarci telefonicamente</span>";
-			echo"</td>";
-			echo"</tr>";
-			echo"</table>";
+			echo "<div class=\"messaggio messaggio-errore\">".icona('avviso')."<span>Il documento non &egrave; stato registrato. Controlla i dati e riprova.</span></div>";
 		}
 
 	}
 	?>
     </p>
-    <table width="80%" border="0" align="center">
-      <tr>
-        <td align="center"><a href="javascript:apri('protocollo','../common/barcode/make.php?protocollo=<?php echo $objCore->getProtocolloNumerico($objCore->getProtocolloCompleto($ultimoid))?>',500,600)"><img src="../../common/images/icon/barcode.png" width="97" height="48"></a></td>
-      </tr>
-      <tr>
-        <td align="center"><a href="javascript:apri('protocollo','../common/barcode/make.php?protocollo=<?php echo $objCore->getProtocolloNumerico($objCore->getProtocolloCompleto($ultimoid))?>',500,600)">genera codice a barre</a></td>
-      </tr>
-      </table>
+
   </fieldset>
  </p>
     

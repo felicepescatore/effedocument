@@ -85,9 +85,9 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <script language="JavaScript" src="../../common/script/ts_picker.js"></script>
 <title>Amministrazione effedocument</title>
 <script src="../../common/script/validation.js" language="JavaScript"></script>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
   <script language="JavaScript">
   function invia(){
   	document.formData.op.value="-1";
@@ -114,7 +114,7 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
   <div class="row"><fieldset>
  
     <legend>
-      <img src="../../common/images/layout/protocolla.png" width="60" height="60"> Inserisci un nuovo operatore</legend>
+       Inserisci un nuovo operatore</legend>
     <form action="inserisci_operatori.php" method="post" name="formData" id="formData" onSubmit="validate();return returnVal;">
       <input type="hidden" value="ins" name="op">
       <table width="100%"  border="0" cellspacing="1" cellpadding="2">
@@ -132,7 +132,7 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 				}
 			?>
             </select>
-              <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+              <?php echo obbligatorio(); ?></td>
         </tr>
         <?php if (isset($_POST['ruolo']) && isset($_POST['op']) && $_POST['ruolo'] != $objCore->getRuoloProtocollatoreId() && $_POST['op']==-1 && $_POST['ruolo'] != $objCore->getRuoloVisualizzatoreReportId() && $_POST['ruolo'] != $objCore->getRuoloSupervisoreId() && $_POST['ruolo'] != $objCore->getRuoloAmministratoreId()) {?>
         <tr>
@@ -147,7 +147,7 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 				}
 				?>
           </select>
-          <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+          <?php echo obbligatorio(); ?></td>
         </tr>
         <?php } ?>        
         <?php if (isset($_POST['op']) && isset($_POST['tipologia']) && $_POST['op']==-1 && $_POST['tipologia']!=-1 && $_POST['tipologia']!="" && $_POST['ruolo'] != $objCore->getRuoloProtocollatoreId()  && $_POST['ruolo'] != $objCore->getRuoloVisualizzatoreReportId() && $_POST['ruolo'] != $objCore->getRuoloSupervisoreId() && $_POST['ruolo'] != $objCore->getRuoloAmministratoreId()) {?>
@@ -161,7 +161,7 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 				}
 				?>
           </select>
-          <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+          <?php echo obbligatorio(); ?></td>
         </tr>
         <?php } ?>
 		<?php if (isset($_POST['ruolo']) && $_POST['ruolo'] != $objCore->getRuoloVisualizzatoreReportId() && $_POST['ruolo'] != $objCore->getRuoloAmministratoreId()) {?>
@@ -173,17 +173,17 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
         <tr>
           <td width="30%" align="left" valign="top" class="row2"><span class="smalltext">Nome: </span></td>
           <td width="70%"><input name="nome" type="text" size="25" class="swifttext" value="">
-              <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+              <?php echo obbligatorio(); ?></td>
         </tr>
         <tr>
           <td width="30%" align="left" valign="top" class="row2"><span class="smalltext">Cognome: </span></td>
           <td width="70%"><input name="cognome" type="text" size="25" class="swifttext" value="">
-              <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+              <?php echo obbligatorio(); ?></td>
         </tr>
         <tr>
           <td align="left" valign="top" class="row2"><span class="smalltext">Email: </span></td>
           <td><input name="email" type="text" size="25" class="swifttext" value="">
-              <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+              <?php echo obbligatorio(); ?></td>
         </tr>
         <tr>
           <td align="left" valign="top" class="row2">&nbsp;</td>
@@ -191,12 +191,12 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
         <tr>
           <td align="left" valign="top" class="row2"><span class="smalltext">Login:</span></td>
           <td><input name="login" type="text" class="swifttext" id="login" size="20">
-              <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+              <?php echo obbligatorio(); ?></td>
           <?php if (!$_SESSION['LDAP']){?>
         <tr>
           <td align="left" valign="top" class="row2"><span class="smalltext">Password: </span></td>
           <td><input name="password" type="password" size="20" class="swifttext">
-              <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+              <?php echo obbligatorio(); ?></td>
 		  <?php } ?>
         <tr>
           <td align="left" valign="top" class="row2">&nbsp;</td>

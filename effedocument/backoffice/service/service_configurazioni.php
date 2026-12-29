@@ -38,9 +38,9 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head><body>
 <div id="page">
@@ -48,11 +48,11 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <div id="spazio" style="padding:7px;font-size:14px;"></div>          
 <div align="center">
     <div class="row"><fieldset>
-      <legend><img src="../../common/images/layout/extra.png" width="60" height="60">Servizi aggiuntivi del Sistema</legend>
-      <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+      <legend>Servizi aggiuntivi del Sistema</legend>
+      <p></p>
     <blockquote>
           <form name="form1" method="post" action="service_configurazioni.php?op=updEnte">
-            <p><img src="../../common/images/icon/ente.gif" width="14" height="16"> </p>
+            <p><?php echo icona('edificio'); ?> </p>
             <p>Nome dell'ente
   <label>
     <input name="nomeente" type="text" value="<?php echo $objCore->getNomeEnte(); ?>" id="nomeente" size="80">
@@ -69,13 +69,13 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
             </p>
           </form>
           <p>&nbsp;</p>
-          <p><img src="../../common/images/icon/0.gif" width="22" height="16"> Autenticazione tramite LDAP 
+          <p><?php echo icona('chiave'); ?> Autenticazione tramite LDAP 
             <?php if ($_SESSION['LDAP']) echo "<b>attivata</b>";
 		  		else echo "<b>disattivata</b>";
 		   ?>
             <a href="service_configurazioni.php?op=modaut" onclick="return(confirm('Sicuro di voler modificare la modalità di autenticazione ??'))">[attiva/disattiva]</a></p>
-          <p><img src="../../common/images/icon/icon_error.gif" width="16" height="16"> <a href="service_extra.php?tipo=<?php echo $objCore->getExtraAvvisiId(); ?>">Avvisi</a></p>
-        <p><img src="../../common/images/icon/faq.gif" width="14" height="16"> <a href="service_extra.php?tipo=<?php echo $objCore->getExtraKnowledgebaseId(); ?>">FAQ, frequently asked question</a></p>
+          <p><?php echo icona('avviso'); ?> <a href="service_extra.php?tipo=<?php echo $objCore->getExtraAvvisiId(); ?>">Avvisi</a></p>
+        <p><?php echo icona('domanda'); ?> <a href="service_extra.php?tipo=<?php echo $objCore->getExtraKnowledgebaseId(); ?>">FAQ, frequently asked question</a></p>
         <p>&nbsp;</p>
       </blockquote>
     </fieldset>

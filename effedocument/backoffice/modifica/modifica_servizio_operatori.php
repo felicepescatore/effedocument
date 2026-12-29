@@ -24,18 +24,17 @@ $id=$_GET['id'];
   </script>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
 <body>
 <div id="page">
 <?php $menuSelezionato=6; include("../_include/bonav.php"); ?>
-<div id="spazio" style="padding:7px;font-size:14px;"><a href="../inserimento/inserisci_operatori.php">Inserisci operatori</a> ||
-<a href="../service/service/service_operatori.php">Vedi operatori</a></div>
+<div id="spazio" style="padding:7px;font-size:14px;"><a href="../inserimento/inserisci_operatori.php">Inserisci operatori</a> <a href="../service/service_operatori.php">Vedi operatori</a></div>
 <div align="center">                
-          <div class="row"><fieldset><legend></legend>
+          <div class="row"><fieldset>
           <p>
 <table width="60%">
 <tr>

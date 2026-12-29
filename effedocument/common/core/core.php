@@ -9,6 +9,7 @@ ini_set('default_charset', 'ISO-8859-1');
 require_once(__DIR__."/mysql_compat.php");
 session_start();
 include_once(__DIR__."/genera_log.class.php");
+include_once(__DIR__."/icone.php");
 
 //Configurarione realtiva alla visualizzazione degli Avvisi e delle Faq
 //======================================================================
@@ -89,12 +90,11 @@ function calcPriorita($data_document)
 
 
 	//calcolo la priorità e la ritorno
+	// (prima un documento vecchio esattamente 5, 10 o 15 giorni restava senza priorita')
 	if ($differenza < $_SESSION['temporale_priorita'][0]) return 0;
-	if (($differenza > $_SESSION['temporale_priorita'][0]) && ($differenza < $_SESSION['temporale_priorita'][1])) 
-		return 1;
-	if (($differenza > $_SESSION['temporale_priorita'][1]) && ($differenza < $_SESSION['temporale_priorita'][2]) )
-		return 2;
-	if ($differenza > $_SESSION['temporale_priorita'][2]) return 3;		
+	if ($differenza < $_SESSION['temporale_priorita'][1]) return 1;
+	if ($differenza < $_SESSION['temporale_priorita'][2]) return 2;
+	return 3;
 	
 }
 //Sezione relativa ai Report

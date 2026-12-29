@@ -22,9 +22,9 @@ else $tipo=0;
 <title>Amministrazione effedocument</title>
 <script src="../../common/script/validation.js" language="JavaScript"></script>
 <script src="../../common/script/effescript.js" language="JavaScript"></script>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
   <script language="JavaScript">
   function invia(){
@@ -55,9 +55,8 @@ else $tipo=0;
 <div align="center">                
   <div class="row"><fieldset>
  
-    <legend>
-      <img src="../../common/images/layout/protocolla.png" width="60" height="60"></legend>
-    <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+    
+    <p></p>
     <form action="service_protocolla_conferma.php?tipo=<?php echo $tipo ?>" method="post" name="formData" id="formData" onSubmit="validate();return returnVal;" enctype="multipart/form-data">
 <input type="hidden" name="op" value="ins"><table width="100%">
   <tr>
@@ -139,7 +138,7 @@ else $tipo=0;
 <tr>
   <td>Data ricezione:</td>
   <td><input name="data_invio" type="Text" id="data_invio" value="">
-    <a href="javascript:show_calendar('document.formData.data_invio', document.formData.data_invio.value);"><img src="../../common/images/icon/cal.gif" alt="Seleziona la data" width="30" border="0"></a></td>
+    <a href="javascript:show_calendar('document.formData.data_invio', document.formData.data_invio.value);"><?php echo icona('calendario', 'Scegli la data'); ?></a></td>
 </tr>
 <?php }?>
 <tr>
@@ -153,17 +152,17 @@ else $tipo=0;
 <tr>
   <td>Cognome Richiedente / Ragione Sociale:</td>
   <td><input name="cognome" type="text" id="cognome">
-    <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+    <?php echo obbligatorio(); ?></td>
 </tr>
 <tr>
   <td>Nome Richiedente / Ragione Sociale:</td>
   <td><input name="nome" type="text" id="nome">
-    <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+    <?php echo obbligatorio(); ?></td>
 </tr>
 <tr>
   <td>Email:</td>
   <td><input name="email" type="text" id="email">
-    <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+    <?php echo obbligatorio(); ?></td>
 </tr>
 <tr>
   <td>Telefono:</td>
@@ -176,7 +175,7 @@ else $tipo=0;
 <tr>
   <td>Oggetto:</td><td><label>
     <textarea name="oggetto" id="oggetto" cols="45" rows="5"></textarea>
-    <img src="../../common/images/icon/star.gif" width="16" height="16"></label></td></tr>
+    <?php echo obbligatorio(); ?></label></td></tr>
 <tr>
   <td>&nbsp;</td><td><label></label></td></tr>
 <tr>

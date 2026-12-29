@@ -16,23 +16,36 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <script language="JavaScript" src="../../common/script/ts_picker.js"></script>
 <script language="JavaScript" src="../../common/script/effescript.js"></script>  
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head><body>
 <div id="page">
 <?php $menuSelezionato=1; include("../_include/bonav.php"); ?>
 <div id="spazio" style="padding:7px;font-size:14px;"></div>          
 <div align="center">
-  <h1>Amministrazione</h1>
-  <p class="smalltext">Configura l'ente, gli uffici, i servizi e chi pu&ograve; accedere al sistema.</p>
-  <div class="azioni">
-    <a class="azione" href="service_servizi.php"><h2>Servizi</h2><p>Tipologie di richiesta e servizi offerti, con il loro workflow.</p></a>
-    <a class="azione" href="service_uffici.php"><h2>Uffici</h2><p>Gli uffici che ricevono e gestiscono i documenti.</p></a>
-    <a class="azione" href="service_operatori.php"><h2>Operatori</h2><p>Account, ruoli e servizi assegnati a ogni operatore.</p></a>
-    <a class="azione" href="service_utenti.php"><h2>Utenti</h2><p>I cittadini e le organizzazioni che hanno inviato documenti.</p></a>
-    <a class="azione" href="service_configurazioni.php"><h2>Configurazioni</h2><p>Dati dell'ente e accesso tramite LDAP.</p></a>
+<?php
+	$conta = function ($r) { return $r ? mysql_num_rows($r) : 0; };
+	$n_servizi = $conta($objCore->getServiziAttiviTutti());
+	$n_uffici = $conta($objCore->getUfficiAttivi());
+	$n_operatori = $conta($objCore->getOperatoriAttivi());
+	$n_utenti = $conta($objCore->getUtenti());
+	$voci_admin = array(
+		array('service_servizi.php', 'strati', 'Servizi', 'Tipologie di richiesta e servizi, con il workflow che seguono.', $n_servizi.($n_servizi==1 ? ' attivo' : ' attivi')),
+		array('service_uffici.php', 'edificio', 'Uffici', 'Gli uffici che ricevono e lavorano i documenti.', $n_uffici.($n_uffici==1 ? ' attivo' : ' attivi')),
+		array('service_operatori.php', 'persone', 'Operatori', 'Account, ruoli e servizi assegnati a ciascuno.', $n_operatori.($n_operatori==1 ? ' attivo' : ' attivi')),
+		array('service_utenti.php', 'persona', 'Utenti', 'Chi ha inviato almeno un documento.', $n_utenti.($n_utenti==1 ? ' utente' : ' utenti')),
+		array('service_extra.php?tipo='.$objCore->getExtraAvvisiId(), 'megafono', 'Avvisi', 'Comunicazioni pubblicate nel front office.', ''),
+		array('service_extra.php?tipo='.$objCore->getExtraKnowledgebaseId(), 'domanda', 'Domande frequenti', 'Le risposte che i cittadini trovano prima di scrivere.', ''),
+		array('service_configurazioni.php', 'ingranaggio', 'Configurazione', 'Dati dell&rsquo;ente e accesso con LDAP.', ''),
+	);
+?>
+  <p class="fo-intro" style="margin-bottom:22px">Da qui configuri l&rsquo;ente e decidi chi pu&ograve; lavorare sui documenti. Gli amministratori non vedono i documenti protocollati.</p>
+  <div class="azioni azioni-admin">
+<?php foreach ($voci_admin as $v) { ?>
+    <a class="azione" href="<?php echo $v[0]; ?>"><?php echo icona($v[1]); ?><h2><?php echo $v[2]; ?></h2><p><?php echo $v[3]; ?></p><?php if ($v[4] !== '') { ?><span class="conteggio"><?php echo $v[4]; ?></span><?php } ?></a>
+<?php } ?>
   </div>
 </div>
 <?php include("../_include/bofooter.php"); ?>

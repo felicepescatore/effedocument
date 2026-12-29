@@ -12,7 +12,6 @@ else {
 
 $id_ufficio=$objCore->getUfficioServizio($id_servizio);
 
-$image_page="document_open.png";
 ?>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" /> 
@@ -20,9 +19,9 @@ $image_page="document_open.png";
 	<script language="JavaScript" src="../../common/script/ts_picker.js"></script>
 	<script src="../../common/script/validation.js" language="JavaScript"></script>
 	<script src="../../common/script/effescript.js" language="JavaScript"></script>
-	<link rel="stylesheet" type="text/css" media="all" href="../../common/css/effecss.css?v=1.5.0-5759dd" />
+	<link rel="stylesheet" type="text/css" media="all" href="../../common/css/effecss.css?v=1.5.0-8b874b" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
  <script language="JavaScript">	
  	function init(){
 		define('cognome','string','Nome', null, null);
@@ -35,124 +34,35 @@ $image_page="document_open.png";
 <body onLoad="init();">
 <?php $level=2 ?>
 <?php include("../include/foheader.php"); ?>
-<div id="wrapper" class="fo-main">
-    	<div id="secWrapper">
-       	  <div id="container" class="clearfix">
-       	    <center>
-       	      <table width="830" border="0" cellspacing="0" cellpadding="0">
-       	        <tr>
-       	          <td colspan="2"><div class="qbtitle">
-       	            <div align="left">Doc Wizard, fase 2: fase di invio</div>
-     	            </div></td>
-   	            </tr>
-       	        <tr>
-       	          <td height="569" colspan="2" valign="top"><form action="docwizard3.php" method="post" id="formData" enctype="multipart/form-data" onsubmit="validate();return returnVal;">
-       	            <input type="hidden" value="ins" name="op" />
-       	            <?php
-			echo"<input type=\"hidden\" name=\"id_servizio\" value=\"$id_servizio\">";
-			echo"<input type=\"hidden\" name=\"id_ufficio\" value=\"$id_ufficio\">";
-			
-			?>
-       	            <br />
-       	            <fieldset class="swiftfieldset">
-       	              <legend>Dettagli Messaggio</legend>
-       	              <table width="100%">
-       	                <tr>
-       	                  <td>&nbsp;</td>
-       	                  <td>&nbsp;</td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Servizio Selezionato:</div></td>
-       	                  <td><div align="left"><?php echo $objCore->getServizioNome($id_servizio); ?></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Ufficio di Competenza:</div></td>
-       	                  <td><div align="left"><?php echo $objCore->getUfficioNome($objCore->getUfficioServizio($id_servizio)); ?></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td>&nbsp;</td>
-       	                  <td>&nbsp;</td>
-   	                    </tr>
-       	                <tr>
-       	                  <td colspan="2">&nbsp;</td>
-   	                    </tr>
-       	                <tr>
-       	                  <td colspan="2"><fieldset class="swiftfieldset">
-       	                    <legend>Dati relativi alla richiesta</legend>
-     	                    </fieldset></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Cognome Richiedente:</div></td>
-       	                  <td><div align="left">
-       	                    <input name="cognome" type="text" id="cognome" />
-       	                    <img src="../../common/images/icon/star.gif" alt="" width="16" height="16" /></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Nome Richiedente:</div></td>
-       	                  <td><div align="left">
-       	                    <input name="nome" type="text" id="nome" />
-       	                    <img src="../../common/images/icon/star.gif" alt="" width="16" height="16" /></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Email:</div></td>
-       	                  <td><div align="left">
-       	                    <input name="email" type="text" id="email" />
-       	                    <img src="../../common/images/icon/star.gif" alt="" width="16" height="16" /></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Telefono:</div></td>
-       	                  <td><div align="left">
-       	                    <input name="telefono" type="text" id="telefono" />
-     	                    </div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left"></div></td>
-       	                  <td><div align="left"></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Oggetto:</div></td>
-       	                  <td><label>
-       	                    <div align="left">
-       	                      <textarea name="oggetto" id="oggetto" cols="45" rows="5"></textarea>
-       	                      <img src="../../common/images/icon/star.gif" alt="" width="16" height="16" /></div>
-       	                    </label></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td></td>
-       	                  <td>&nbsp;</td>
-   	                    </tr>
-       	                <tr>
-       	                  <td></td>
-       	                  <td>&nbsp;</td>
-   	                    </tr>
-       	                <tr>
-       	                  <td><div align="left">Allega File:</div></td>
-       	                  <td><div align="left">
-       	                    <input name="file1" type="file" id="file1" />
-     	                    </div>
-       	                    <div align="left"><a href="javascript:apri('scansione','applet/test2.html',400,150);"></a></div></td>
-   	                    </tr>
-       	                <tr>
-       	                  <td>&nbsp;</td>
-       	                  <td>&nbsp;</td>
-   	                    </tr>
-       	                <tr>
-       	                  <td colspan="2">&nbsp;</td>
-   	                    </tr>
-   	                  </table>
-       	              <div align="center">
-       	                <input type="submit" name="submit" id="submit" value="Invia" />
-   	                  </div>
-   	                </fieldset>
-       	            <div align="center"><br />
-   	                </div>
-     	            </form></td>
-   	            </tr>
-   	          </table>
-       	    </center>
-       	  </div>
+<main id="wrapper" class="fo-main">
+  <?php echo passiGuida(2); ?>
+  <div class="scheda-guida">
+    <h1>Compila la richiesta</h1>
+    <dl class="riepilogo">
+      <dt>Servizio</dt><dd><?php echo $objCore->getServizioNome($id_servizio); ?></dd>
+      <dt>Ufficio</dt><dd><?php echo $objCore->getUfficioNome($objCore->getUfficioServizio($id_servizio)); ?></dd>
+    </dl>
+    <form action="docwizard3.php" method="post" id="formData" enctype="multipart/form-data" onsubmit="validate();return returnVal;">
+      <input type="hidden" value="ins" name="op" />
+<?php
+	echo "<input type=\"hidden\" name=\"id_servizio\" value=\"".(int)$id_servizio."\">";
+	echo "<input type=\"hidden\" name=\"id_ufficio\" value=\"".(int)$id_ufficio."\">";
+?>
+      <div class="campi-2">
+        <div class="campo"><label for="nome">Nome<?php echo obbligatorio(); ?></label><input name="nome" type="text" id="nome" autocomplete="given-name" /></div>
+        <div class="campo"><label for="cognome">Cognome<?php echo obbligatorio(); ?></label><input name="cognome" type="text" id="cognome" autocomplete="family-name" /></div>
+        <div class="campo"><label for="email">Email<?php echo obbligatorio(); ?></label><input name="email" type="email" id="email" autocomplete="email" /><span class="aiuto">La useremo per inviarti la risposta.</span></div>
+        <div class="campo"><label for="telefono">Telefono</label><input name="telefono" type="text" id="telefono" autocomplete="tel" /></div>
+      </div>
+      <div class="campo"><label for="oggetto">Oggetto della richiesta<?php echo obbligatorio(); ?></label><textarea name="oggetto" id="oggetto" rows="5"></textarea><span class="aiuto">Da 10 a 300 caratteri.</span></div>
+      <div class="campo"><label for="file1">Allegato</label><input name="file1" type="file" id="file1" /><span class="aiuto">Facoltativo, fino a 3 MB.</span></div>
+      <div class="piede-modulo">
+        <a class="bottone secondario" href="docwizard1.php"><?php echo icona('freccia-sinistra'); ?>Cambia servizio</a>
+        <button type="submit" name="submit" id="submit" class="primario">Invia la richiesta</button>
+      </div>
+    </form>
   </div>
-  <?php include("../include/folfooter.php"); ?>
-</div>
+</main>
+<?php include("../include/folfooter.php"); ?>
 </body>
 </html>

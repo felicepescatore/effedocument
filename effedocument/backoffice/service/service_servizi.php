@@ -18,24 +18,24 @@ else $attivi=1;
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head><body>
 <div id="page">
 <?php $menuSelezionato=11; include("../_include/bonav.php"); ?>
-<div id="spazio" style="padding:7px;font-size:14px;"><a href="../inserimento/inserisci_servizi.php">Inserisci Servizi</a><a href="service_ricerca.php"></a> || <a href="service_servizi.php?attivi=0">Visualizza Servizi non attivi</a></div>
+<div id="spazio" style="padding:7px;font-size:14px;"><a href="../inserimento/inserisci_servizi.php">Inserisci Servizi</a><a href="service_ricerca.php"></a> <a href="service_servizi.php?attivi=0">Visualizza Servizi non attivi</a></div>
 <div align="center">                
 <div class="row">
                  <p>                 
                  <div class="table"><fieldset>
-<legend><img src="../../common/images/layout/servizi.png" width="60" height="60">Servizi</legend>
-<p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+<legend>Servizi</legend>
+<p></p>
 <br><b>Tipologie Attive</b>
 <table width="100%">
 	<?php echo "<br>";
-    echo "<tr style=\"background-image:url(../../common/images/icon/bgfooter.gif);\">";
+    echo "<tr class=\"testa\">";
     echo "<td width=\"6\">modifica</td>";
     echo "<td width=\"6\">attiva/disattiva</td>";
     echo "<td><strong>nome</strong></td>";
@@ -47,9 +47,9 @@ else $attivi=1;
 	$result = $objCore->getTipologieAttive();
 	while($array=mysql_fetch_array($result)){
 		echo "<tr>";
-    	echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array['id']."&ufficio=".$array['id_ufficio']."&op=mod\"><img src=\"../../common/images/icon/pen16.gif\" border=0></a></td>";
-    	echo "<td> <a href=\"..\service\service_servizi.php?id=".$array['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare il servizio ??'))\"><img src=\"../../common/images/icon/move16.gif\" border=0></a></td>";
-  	  	echo "<td> <img src=\"../../common/images/icon/folder.png\" border=0>".$array['nome']."</td>";
+    	echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array['id']."&ufficio=".$array['id_ufficio']."&op=mod\">".icona('matita', 'Modifica')."</a></td>";
+    	echo "<td> <a href=\"../service/service_servizi.php?id=".$array['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare il servizio ??'))\">".icona('interruttore', 'Attiva o disattiva')."</a></td>";
+  	  	echo "<td> ".icona('cartella')."".$array['nome']."</td>";
 	    echo "<td>nessuno</td>";
 		echo "<td><b>".$objCore->getUfficioNome($objCore->getUfficioServizio($array['id_ufficio']))."</td>";		
 		echo "<td><b>".$objCore->getWokflowNome($array['workflow'])."</td>";
@@ -59,9 +59,9 @@ else $attivi=1;
     	
 		while($array_sub=mysql_fetch_array($result_sub)){
     		echo "<tr>";
-    		echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array_sub['id']."&ufficio=".$array['id_ufficio']."&op=mod\"><img src=\"../../common/images/icon/pen16.gif\" border=0></a></td>";
-    		echo "<td> <a href=\"..\service\service_servizi.php?id=".$array_sub['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare il servizio ??'))\"><img src=\"../../common/images/icon/move16.gif\" border=0></a></td>";			
-    		echo "<td> ----><img src=\"../../common/images/icon/folder.gif\" border=0>".$array_sub['nome']."</td>";
+    		echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array_sub['id']."&ufficio=".$array['id_ufficio']."&op=mod\">".icona('matita', 'Modifica')."</a></td>";
+    		echo "<td> <a href=\"../service/service_servizi.php?id=".$array_sub['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare il servizio ??'))\">".icona('interruttore', 'Attiva o disattiva')."</a></td>";			
+    		echo "<td>&#8627; ".icona('cartella')."".$array_sub['nome']."</td>";
 		    echo "<td>".$array['nome']."</td>";
     		echo "</tr>";
     	}
@@ -74,7 +74,7 @@ $array=mysql_fetch_array($result);
 <br><br><b>Tipologie non Attive</b>
 <table width="100%">
 	<?php echo "<br>";
-    echo "<tr style=\"background-image:url(../../common/images/icon/bgfooter.gif);\">";
+    echo "<tr class=\"testa\">";
     echo "<td width=\"6\">modifica</td>";
     echo "<td width=\"6\">attiva/disattiva</td>";
     echo "<td><strong>nome</strong></td>";
@@ -85,9 +85,9 @@ $array=mysql_fetch_array($result);
     
 	do{
 		echo "<tr>";
-    	echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array['id']."&ufficio=".$array['id_ufficio']."&op=mod\"><img src=\"../../common/images/icon/pen16.gif\" border=0></a></td>";
-    	echo "<td> <a href=\"..\service\service_servizi.php?id=".$array['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare servizio ??'))\"><img src=\"../../common/images/icon/move16.gif\" border=0></a></td>";
-  	  	echo "<td> <img src=\"../../common/images/icon/folder.png\" border=0>".$array['nome']."</td>";
+    	echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array['id']."&ufficio=".$array['id_ufficio']."&op=mod\">".icona('matita', 'Modifica')."</a></td>";
+    	echo "<td> <a href=\"../service/service_servizi.php?id=".$array['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare servizio ??'))\">".icona('interruttore', 'Attiva o disattiva')."</a></td>";
+  	  	echo "<td> ".icona('cartella')."".$array['nome']."</td>";
 	    echo "<td>nessuno</td>";
 		echo "<td><b>".$objCore->getUfficioNome($objCore->getUfficioServizio($array['id_ufficio']))."</td>";		
 		echo "<td><b>".$objCore->getWokflowNome($array['workflow'])."</td>";				
@@ -96,9 +96,9 @@ $array=mysql_fetch_array($result);
     	
 		while($array_sub=mysql_fetch_array($result_sub)){
     		echo "<tr>";
-    		echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array_sub['id']."&ufficio=".$array['id_ufficio']."&op=mod\"><img src=\"../../common/images/icon/pen16.gif\" border=0></a></td>";
-    		echo "<td> <a href=\"..\service\service_servizi.php?id=".$array_sub['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare servizio ??'))\"><img src=\"../../common/images/icon/move16.gif\" border=0></a></td>";			
-    		echo "<td> ----><img src=\"../../common/images/icon/folder.gif\" border=0>".$array_sub['nome']."</td>";
+    		echo "<td> <a href=\"../modifica/modifica_servizio.php?id=".$array_sub['id']."&ufficio=".$array['id_ufficio']."&op=mod\">".icona('matita', 'Modifica')."</a></td>";
+    		echo "<td> <a href=\"../service/service_servizi.php?id=".$array_sub['id']."&op=modstat\" onclick=\"return(confirm('Sei sicuro di abilitare/disabilitare servizio ??'))\">".icona('interruttore', 'Attiva o disattiva')."</a></td>";			
+    		echo "<td>&#8627; ".icona('cartella')."".$array_sub['nome']."</td>";
 		    echo "<td>".$array['nome']."</td>";
     		echo "</tr>";
     	}

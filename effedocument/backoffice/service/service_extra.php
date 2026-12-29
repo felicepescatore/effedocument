@@ -29,25 +29,25 @@ include("../_include/adminconfig.php");
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
 <body>
 <div id="page">
-<?php $menuSelezionato=4; include("../_include/bonav.php"); ?>
+<?php $menuSelezionato=($tipo==$objCore->getExtraAvvisiId()) ? 41 : 42; include("../_include/bonav.php"); ?>
 <div id="spazio" style="padding:7px;font-size:14px;">
-  <div align="left"><a href="../inserimento/inserisci_extra.php?tipo=<?php echo $tipo ?>">Inserisci <?php if($tipo==$objCore->getExtraAvvisiId())echo "Avviso"; else echo "Faq";?></a> || <a href="service_extra.php?tipo=<?php echo $tipo ?>&visibili=1">Mostra <?php if($tipo==$objCore->getExtraAvvisiId())echo "Avvisi"; else echo"Faq";?> Visibili</a> || <a href="service_extra.php?tipo=<?php echo $tipo ?>&visibili=0">Mostra <?php if($tipo==$objCore->getExtraAvvisiId()) echo "Avvisi"; else echo "Faq";?> non Visibili</a></div>
+  <div align="left"><a href="../inserimento/inserisci_extra.php?tipo=<?php echo $tipo ?>">Inserisci <?php if($tipo==$objCore->getExtraAvvisiId())echo "Avviso"; else echo "Faq";?></a> <a href="service_extra.php?tipo=<?php echo $tipo ?>&visibili=1">Mostra <?php if($tipo==$objCore->getExtraAvvisiId())echo "Avvisi"; else echo"Faq";?> Visibili</a> <a href="service_extra.php?tipo=<?php echo $tipo ?>&visibili=0">Mostra <?php if($tipo==$objCore->getExtraAvvisiId()) echo "Avvisi"; else echo "Faq";?> non Visibili</a></div>
 </div>          
 <div align="center">
     <div class="row"><fieldset>
-      <legend><img src="../../common/images/layout/extra.png" width="60" height="60"><?php if($tipo==$objCore->getExtraAvvisiId())echo "Avvisi"; else echo "Faq";?></legend>
-      <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+      <legend><?php if($tipo==$objCore->getExtraAvvisiId())echo "Avvisi"; else echo "Faq";?></legend>
+      <p></p>
 <br>
       <table width="100%" border="0">
 	<?php
-    echo "<tr style=\"background-image:url(../../common/images/icon/bgfooter.gif);\">";
+    echo "<tr class=\"testa\">";
     echo "<td width=\"6\"><b>visualizza/nascondi</b></td>";
     echo "<td width=\"6\"><b>cancella</b></td>";	
     echo "<td><b>titolo</b></td>";
@@ -57,8 +57,8 @@ include("../_include/adminconfig.php");
     echo "</tr>";
     while($array=mysql_fetch_array($result)){
 	    echo "<tr>";
-		echo"<td><a href=\"..\service\service_extra.php?tipo=".$tipo."&id=".$array['id']."&op=modd\" onclick=\"return(confirm('Sei sicuro di voler modificare lo stato ??'))\"><img src=\"../../common/images/icon/move16.gif\" border=0></a></td>";
-		echo"<td><a href=\"..\service\service_extra.php?tipo=".$tipo."&id=".$array['id']."&op=del\" onclick=\"return(confirm('Sei sicuro di volerne effettuare la cancellazione ??'))\"><img src=\"../../common/images/icon/delete.png\" border=0></a></td>";		
+		echo"<td><a href=\"../service/service_extra.php?tipo=".$tipo."&id=".$array['id']."&op=modd\" onclick=\"return(confirm('Sei sicuro di voler modificare lo stato ??'))\">".icona('interruttore', 'Attiva o disattiva')."</a></td>";
+		echo"<td><a href=\"../service/service_extra.php?tipo=".$tipo."&id=".$array['id']."&op=del\" onclick=\"return(confirm('Sei sicuro di volerne effettuare la cancellazione ??'))\">".icona('cestino', 'Elimina')."</a></td>";		
 	    echo "<td>".$array['titolo_domanda']."</td>";
    	 	echo "<td>".$array['breve']."</td>";
     	echo "<td>".$array['descrizione_risposta']."</td>";

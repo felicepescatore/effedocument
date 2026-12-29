@@ -20,9 +20,9 @@ else $id_servizio="";
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
   <script language="JavaScript">
   function invia(){
@@ -37,7 +37,7 @@ else $id_servizio="";
 <?php $menuSelezionato=1; include("../_include/bonav.php"); ?>
 <div id="spazio" style="padding:7px;font-size:14px;"></div>
 <div align="center">                
-	<div class="row"><fieldset><legend></legend>
+	<div class="row"><fieldset>
 <form action="modifica_document_servizio.php" method="post" name="formData" id="formData">
 <input type="hidden" name="op" value="modd">
 <input type="hidden" name="idx" value="<?php echo $id;?>">

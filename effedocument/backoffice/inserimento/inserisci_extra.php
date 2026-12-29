@@ -16,20 +16,18 @@ else $tipo="";
 
 if($tipo==$objCore->getExtraAvvisiId()){ 
 	$result = $objCore->getExtraVisibili($objCore->getExtraAvvisiId());
-	$image_page="avvisi.png";
 }
 else if($tipo==$objCore->getExtraKnowledgebaseId()){ 
 	$array = $objCore->getExtraVisibili($objCore->getExtraKnowledgebaseId());
-	$image_page="knowledge.png";
 }
 ?>
 <html>
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 <script src="../../common/script/validation.js" language="JavaScript"></script> 
  <script language="JavaScript">	
@@ -56,16 +54,16 @@ else if($tipo==$objCore->getExtraKnowledgebaseId()){
 </head>
 <body onLoad="init();">
 <div id="page">
-<?php $menuSelezionato=4; include("../_include/bonav.php"); ?>
+<?php $menuSelezionato=($tipo==$objCore->getExtraAvvisiId()) ? 41 : 42; include("../_include/bonav.php"); ?>
 <div id="spazio" style="padding:7px;font-size:14px;">
-<?php 	echo "<a href=\"..\service\service_extra.php?tipo=".$tipo."\">";
+<?php 	echo "<a href=\"../service/service_extra.php?tipo=".$tipo."\">";
 	if ($tipo==$objCore->getExtraAvvisiId()) echo"Vedi gli Avvisi</a>";
 	else echo"Vedi le Faq</a>";
-?>          
+?></div>          
  <div align="center">
  <div class="row">
    <fieldset>
-   <legend><strong><img src="../../common/images/layout/extra.png" width="60" height="60">Inserisci un <?php if ($tipo==$objCore->getExtraAvvisiId())echo"Avviso"; else echo "Faq";?></strong>   </legend>
+   <legend><strong>Inserisci un <?php if ($tipo==$objCore->getExtraAvvisiId())echo"Avviso"; else echo "Faq";?></strong>   </legend>
    <form action="" method="post" name="formData" id="formData" onSubmit="validate();return returnVal;">
      <input type="hidden" name="op" value="ins">
      <table width="100%">
@@ -106,17 +104,17 @@ else if($tipo==$objCore->getExtraKnowledgebaseId()){
        <tr>
          <td><?php if ($tipo==$objCore->getExtraAvvisiId()) echo "Titolo:"; else echo "Domanda:";?></td>
          <td><input type="text" name="titolo" size="70">
-             <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+             <?php echo obbligatorio(); ?></td>
        </tr>
        <tr>
          <td>Descrizione Breve:</td>
          <td><input type="text" name="breve" size="70">
-             <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+             <?php echo obbligatorio(); ?></td>
        </tr>
        <tr>
          <td valign="top"><?php if ($tipo==$objCore->getExtraAvvisiId()) echo "Descrizione Completa:"; else echo "Risposta:";?></td>
          <td><textarea rows=8 cols=70 wrap="off" name="descrizione"></textarea>
-             <img src="../../common/images/icon/star.gif" width="16" height="16"></td>
+             <?php echo obbligatorio(); ?></td>
        </tr>
        <!--<tr><td>data</td><td> <input type="text" name="data"></td></tr>-->
        <tr>

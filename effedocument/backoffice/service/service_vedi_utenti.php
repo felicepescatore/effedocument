@@ -15,9 +15,9 @@ include("../_include/adminconfig.php");
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Dettagli</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 <script>
 function change(nuovo_valore){

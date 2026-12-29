@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guida - eFFe Document</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 </head>
 <body class="guida">
-<header class="appbar">
+<header class="appbar guida-barra">
   <a class="home-sito" href="../../index.php" title="Home page del sito" aria-label="Home page del sito"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>
   <span class="brand"><span class="brand-mark" aria-hidden="true"></span>eFFe Document</span>
   <span class="guida-titolo">Guida, versione 1.5.0</span>
@@ -25,7 +25,7 @@
 <h2>Introduzione</h2>
 <p>eFFe Document &egrave; un'applicazione web open source per la gestione documentale: registra i documenti in ingresso e in uscita, assegna a ciascuno un numero di protocollo con codice a barre e ne segue la lavorazione attraverso un workflow, dall'arrivo fino alla risposta.</p>
 <figure class="figura">
-  <a href="effedoc_file/guida-01-pagina-iniziale.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-01-pagina-iniziale.png?v=1.5.0-5759dd" alt="Pagina iniziale di eFFe Document con gli accessi a Front Office, Back Office e Guida" loading="lazy"></a>
+  <a href="effedoc_file/guida-01-pagina-iniziale.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-01-pagina-iniziale.png?v=1.5.0-8b874b" alt="Pagina iniziale di eFFe Document con gli accessi a Front Office, Back Office e Guida" loading="lazy"></a>
   <figcaption>Figura 1. La pagina iniziale.</figcaption>
 </figure>
 <p>L'applicazione &egrave; composta da due parti:</p>
@@ -105,8 +105,8 @@
 
 <section id="backoffice">
 <h2>Back office</h2>
-<figure class="figura figura-stretta">
-  <a href="effedoc_file/guida-02-accesso.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-02-accesso.png?v=1.5.0-5759dd" alt="Schermata di accesso degli operatori" loading="lazy"></a>
+<figure class="figura">
+  <a href="effedoc_file/guida-02-accesso.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-02-accesso.png?v=1.5.0-8b874b" alt="Schermata di accesso degli operatori" loading="lazy"></a>
   <figcaption>Figura 2. Accesso degli operatori.</figcaption>
 </figure>
 <p>Ogni operatore entra con il proprio nome utente e la propria password. Dopo l'accesso vede solo le funzioni del suo ruolo.</p>
@@ -130,7 +130,7 @@
 <li>imposta i dati dell'ente e l'accesso tramite LDAP, in Configurazioni.</li>
 </ul>
 <figure class="figura">
-  <a href="effedoc_file/guida-03-amministrazione.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-03-amministrazione.png?v=1.5.0-5759dd" alt="Home dell&rsquo;amministrazione con gli accessi a servizi, uffici, operatori, utenti e configurazioni" loading="lazy"></a>
+  <a href="effedoc_file/guida-03-amministrazione.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-03-amministrazione.png?v=1.5.0-8b874b" alt="Home dell&rsquo;amministrazione con gli accessi a servizi, uffici, operatori, utenti e configurazioni" loading="lazy"></a>
   <figcaption>Figura 3. La home dell&rsquo;amministrazione.</figcaption>
 </figure>
 
@@ -144,7 +144,7 @@
 <li>filtra e cerca tra i documenti.</li>
 </ul>
 <figure class="figura">
-  <a href="effedoc_file/guida-04-pannello-responsabile.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-04-pannello-responsabile.png?v=1.5.0-5759dd" alt="Pannello del responsabile con i documenti del servizio" loading="lazy"></a>
+  <a href="effedoc_file/guida-04-pannello-responsabile.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-04-pannello-responsabile.png?v=1.5.0-8b874b" alt="Pannello del responsabile con i documenti del servizio" loading="lazy"></a>
   <figcaption>Figura 4. Il pannello del responsabile: la striscia colorata e l&rsquo;etichetta indicano la priorit&agrave;, in grigio i documenti chiusi.</figcaption>
 </figure>
 
@@ -156,11 +156,11 @@
 <li>filtra e cerca tra i documenti.</li>
 </ul>
 <figure class="figura">
-  <a href="effedoc_file/guida-05-pannello-protocollatore.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-05-pannello-protocollatore.png?v=1.5.0-5759dd" alt="Pannello del protocollatore con tutti i documenti" loading="lazy"></a>
+  <a href="effedoc_file/guida-05-pannello-protocollatore.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-05-pannello-protocollatore.png?v=1.5.0-8b874b" alt="Pannello del protocollatore con tutti i documenti" loading="lazy"></a>
   <figcaption>Figura 5. Il pannello del protocollatore, con i filtri per tipo, tipologia, priorit&agrave; e operatore.</figcaption>
 </figure>
 <figure class="figura">
-  <a href="effedoc_file/guida-06-protocollazione.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-06-protocollazione.png?v=1.5.0-5759dd" alt="Modulo di protocollazione di un documento in ingresso" loading="lazy"></a>
+  <a href="effedoc_file/guida-06-protocollazione.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-06-protocollazione.png?v=1.5.0-8b874b" alt="Modulo di protocollazione di un documento in ingresso" loading="lazy"></a>
   <figcaption>Figura 6. Protocollazione di un documento in ingresso.</figcaption>
 </figure>
 
@@ -178,7 +178,7 @@
 <h3 id="report">Visualizzatore report</h3>
 <p>Consulta e filtra i report statistici sui documenti, per ufficio, tipologia, modalit&agrave; di ricezione e periodo, e li esporta in PDF o Excel.</p>
 <figure class="figura">
-  <a href="effedoc_file/guida-07-report.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-07-report.png?v=1.5.0-5759dd" alt="Esempio di report con i documenti e gli stati di lavorazione" loading="lazy"></a>
+  <a href="effedoc_file/guida-07-report.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-07-report.png?v=1.5.0-8b874b" alt="Esempio di report con i documenti e gli stati di lavorazione" loading="lazy"></a>
   <figcaption>Figura 7. Un report.</figcaption>
 </figure>
 </section>
@@ -186,7 +186,7 @@
 <section id="frontoffice">
 <h2>Front office</h2>
 <figure class="figura">
-  <a href="effedoc_file/guida-08-front-office.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-08-front-office.png?v=1.5.0-5759dd" alt="Home del front office con le azioni principali" loading="lazy"></a>
+  <a href="effedoc_file/guida-08-front-office.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-08-front-office.png?v=1.5.0-8b874b" alt="Home del front office con le azioni principali" loading="lazy"></a>
   <figcaption>Figura 8. La home del front office.</figcaption>
 </figure>
 <p>Dal front office chi visita il sito pu&ograve;:</p>
@@ -201,17 +201,17 @@
 <li>Dalla home scegli <strong>Invia un documento</strong>.</li>
 <li>Scegli il servizio a cui &egrave; rivolta la richiesta.
 <figure class="figura">
-  <a href="effedoc_file/guida-09-scelta-servizio.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-09-scelta-servizio.png?v=1.5.0-5759dd" alt="Elenco dei servizi tra cui scegliere" loading="lazy"></a>
+  <a href="effedoc_file/guida-09-scelta-servizio.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-09-scelta-servizio.png?v=1.5.0-8b874b" alt="Elenco dei servizi tra cui scegliere" loading="lazy"></a>
   <figcaption>Figura 9. Scelta del servizio.</figcaption>
 </figure></li>
 <li>Compila il modulo con i tuoi dati e l'oggetto; se serve, allega un file (fino a 3 MB).
 <figure class="figura">
-  <a href="effedoc_file/guida-10-modulo.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-10-modulo.png?v=1.5.0-5759dd" alt="Modulo con i dati del richiedente" loading="lazy"></a>
+  <a href="effedoc_file/guida-10-modulo.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-10-modulo.png?v=1.5.0-8b874b" alt="Modulo con i dati del richiedente" loading="lazy"></a>
   <figcaption>Figura 10. Il modulo della richiesta.</figcaption>
 </figure></li>
 <li>Annota il numero di protocollo assegnato o stampa il codice a barre: serve per seguire la richiesta.
 <figure class="figura">
-  <a href="effedoc_file/guida-11-conferma.png?v=1.5.0-5759dd" target="_blank" rel="noopener"><img src="effedoc_file/guida-11-conferma.png?v=1.5.0-5759dd" alt="Conferma con il numero di protocollo e il codice a barre" loading="lazy"></a>
+  <a href="effedoc_file/guida-11-conferma.png?v=1.5.0-8b874b" target="_blank" rel="noopener"><img src="effedoc_file/guida-11-conferma.png?v=1.5.0-8b874b" alt="Conferma con il numero di protocollo e il codice a barre" loading="lazy"></a>
   <figcaption>Figura 11. La conferma con il numero di protocollo.</figcaption>
 </figure></li>
 </ol>

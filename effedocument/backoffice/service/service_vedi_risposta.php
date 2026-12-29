@@ -18,9 +18,9 @@ include("../_include/adminconfig.php");
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Dettagli</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
  <body>
@@ -31,7 +31,7 @@ include("../_include/adminconfig.php");
 						if(strlen($iddocument)>0) $array = $objCore->getDocument($iddocument);
 						if(strlen($idrisposta)>0) $array_risposta = $objCore->getDocumentRisposta($idrisposta);
 
-						echo "<b><fieldset><legend><img src=\"../common/images/document_open.png\" width=\"60\" height=\"60\"> Documento: ".$objCore->getProtocolloCompleto($array['id'])." [".visualizzaDataEuro($array['data'])."]</legend></b><br>";
+						echo "<b><fieldset><legend>".icona('documento')." Documento: ".$objCore->getProtocolloCompleto($array['id'])." [".visualizzaDataEuro($array['data'])."]</legend></b><br>";
 						echo "&nbsp;&nbsp;Risposta:&nbsp;  (".visualizzaDataEuro($array_risposta['data_risposta']).") ";
 						echo "<br>&nbsp;&nbsp;===============================<br>";
 						echo $array_risposta['testo']."<br><br>";

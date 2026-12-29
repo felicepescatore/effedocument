@@ -15,9 +15,9 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
  <body>
@@ -26,17 +26,17 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 <div id="spazio" style="padding:7px;font-size:14px;"></div>
  <div align="center">
   <div class="row"><fieldset><legend>
-  <img src="../../common/images/layout/utenti.png" width="60" height="60">Ci sono
+  Ci sono
 					    <?php
 						$result = $objCore->getUtenti();
 						
 						echo "<b>".mysql_num_rows($result)."</b> utenti che hanno fatto richieste";
 					?>
 				      </legend>
-      <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
+      <p></p>
       <table width="100%">
 <?php	echo "<br>";
-	echo "<tr style=\"background-image:url(../../common/images/icon/bgfooter.gif);\">";
+	echo "<tr class=\"testa\">";
 	echo "<td><b>cognome</b></td>";
 	echo "<td><b>nome</b></td>";
 	echo "<td><b>email</b></td>";

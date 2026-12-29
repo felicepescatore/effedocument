@@ -5,7 +5,7 @@
   }
   pronto(function () {
     // Menu su schermi piccoli
-    var bar = document.querySelector('.appbar');
+    var bar = document.querySelector('.sidebar');
     var btn = document.querySelector('.nav-toggle');
     if (bar && btn) {
       btn.addEventListener('click', function () {
@@ -15,7 +15,7 @@
     }
     // Le tabelle di dati scorrono in orizzontale invece di allargare la pagina
     var tabelle = Array.prototype.slice.call(document.querySelectorAll('table[border="1"], table.dati'));
-    var vecchie = document.querySelectorAll('tr[style*="bgfooter"]');
+    var vecchie = document.querySelectorAll('tr.testa');
     for (var v = 0; v < vecchie.length; v++) {
       var tab = vecchie[v].closest('table');
       if (tab && tabelle.indexOf(tab) === -1) tabelle.push(tab);

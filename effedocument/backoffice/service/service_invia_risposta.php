@@ -66,9 +66,9 @@ if ($_POST['action']=="send"){
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
 <body>
@@ -81,7 +81,7 @@ if ($_POST['action']=="send"){
 						if(strlen($iddocument)>0) $array = $objCore->getDocument($iddocument);
 						if(strlen($iddocument)>0) $array_risposta = $objCore->getDocumentRispostaApprovata($iddocument);
 
-						echo "<b><fieldset><legend><img src=\"images/document.png\" width=\"60\" height=\"60\"> Documento: ".$objCore->getProtocolloCompleto($array['id'])." [".visualizzaDataEuro($array['data'])."]</legend></b><br>";
+						echo "<b><fieldset><legend>".icona('documento')." Documento: ".$objCore->getProtocolloCompleto($array['id'])." [".visualizzaDataEuro($array['data'])."]</legend></b><br>";
 						echo "&nbsp;&nbsp;Risposta:&nbsp;  (".visualizzaDataEuro($array_risposta['data_risposta']).") ";
 						echo "<br>&nbsp;&nbsp;===============================<br>";
 						echo $array_risposta['testo']."<br><br>";

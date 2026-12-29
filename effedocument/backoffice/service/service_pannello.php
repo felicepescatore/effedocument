@@ -28,9 +28,9 @@ include("../_include/adminconfig.php");
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 <script language="JavaScript" src="../../common/script/effescript.js"></script>  
    <script language="JavaScript">
@@ -66,84 +66,66 @@ include("../_include/adminconfig.php");
 <div align="center">
     <div class="row">
     <fieldset>
-    <legend><img src="../../common/images/layout/pannello.png" width="60" height="60">Documenti di competenza</legend>
-    <p>
-      <?php
-					$numperpag=30;
-					if (empty( $minimo)){
-						$minimo = 0;
-					}
-					?>
-</p>
-    <p><img src="../../common/images/extra/longmenu_right.gif" width="455"></p>
-<table>
-                   <tr>
-                     <td>
-                     <form name="filter" id="filter">
-                           <a href="service_pannello.php">Mostra tutti</a> &nbsp; Filtra per 
-                            <select name="ingressouscita" size="1" id="ingressouscita" onChange="invia_ingressouscita()">
-                           <option name="ingressouscita" value="-1" id="tipologia">[ingresso/uscita]</option>
-                           <option value="0" <?php if ($ingressouscita==0) echo "selected" ?>>ingresso</option>
-                           <option value="1" <?php if ($ingressouscita==1) echo "selected" ?>>uscita</option>
-
-                           </select>
-
-				   <?php if ($objCore->getLoggedOperatoreRole()==$objCore->getRuoloProtocollatoreId()) {?>
-                           <select name="tipologia" size="1" id="tipologia" onChange="invia_tipologia()">
-                           <option name="tipologia" value="-1" id="tipologia">[tipologia]</option>
-                             <?php
-								$dati=$objCore->getTipologieAttive();
-								while($array=mysql_fetch_array($dati)){
-									echo"<option value=\"".$array['id']."\"";
-									if ($array['id']==$tipologia) echo "selected ";
-									echo ">".$array['nome']."</option>";
-								 }
-    			             ?>
-                           </select>
-                           <?php if (!empty($tipologia)){?>
-                           <select name="servizio" size="1" id="servizio" onChange="invia_servizio()">
-                           <option name="servizio" value="-1" id="servizio">[servizio]</option>
-                             <?php echo"<option value=\"-1\">Tutte</option>";
-								$dati=$objCore->getServiziAttivi($tipologia);
-								while($array=mysql_fetch_array($dati)){
-									echo"<option value=\"".$array['id']."\"";
-									if ($array['id']==$servizio) echo "selected ";
-									echo ">".$array['nome']."</option>";
-								}
-                 			?>
-                           </select>
-                           <?php } ?>
-                            
-                           <?php }?>                    
-                           <select name="priorita" size="1" id="priorita" onChange="invia_priorita()">
-                             <option name="priorita" value="-1" id="priorita">[priorita]</option>
-                             <?php echo"<option value=\"-1\">Tutte</option>";
-							  $array_priorita=$objCore->getListaPriorita();
-							  $num_priorita= count($array_priorita);
-							  for($i=0; $i<$num_priorita;$i++){
-								echo"<option value=\"$i\"";
-								if (isset($priorita) && ($i==$priorita)) echo "selected ";
-								echo ">".$array_priorita[$i]."</option>";
-							}
-						?>
-                           </select>
-                           <?php if (($objCore->getLoggedOperatoreRole()==$objCore->getRuoloResponsabileId()) || ($objCore->getLoggedOperatoreRole()==$objCore->getRuoloProtocollatoreId())) {?>
-                           <select name="operatore" size="1" id="operatore" onChange="invia_operatore()">
-                         <option name="operatore" value="-1" id="operatore">[operatore]</option>
-                         <?php echo"<option value=\"-1\">Tutti</option>";
-								if ($objCore->getLoggedOperatoreRole()==$objCore->getRuoloResponsabileId())
-									$result="";
-								else 
-									$result = $objCore->getOperatori();
-								while($array=mysql_fetch_array($result)){
-									echo "<option value=\"".$array['id']."\">".$array['nome']."</option>";
-								}
-                		?>
-                       </select>
-                       <?php }?> 
-                     </form>                       </td>
-              </table>
-      <p class="legenda"><span class="l-crit">critica</span><span class="l-high">urgente</span><span class="l-low">normale</span><span class="l-closed">documento chiuso</span></p>
+    <legend>Documenti di competenza</legend>
+    <form name="filter" id="filter" class="filtri">
+      <?php echo icona('filtro'); ?>
+      <label class="nascosto" for="ingressouscita">Ingresso o uscita</label>
+      <select name="ingressouscita" id="ingressouscita" onChange="invia_ingressouscita()">
+        <option value="-1">Ingresso e uscita</option>
+        <option value="0" <?php if (isset($ingressouscita) && $ingressouscita!=='' && $ingressouscita==0) echo "selected" ?>>Solo ingresso</option>
+        <option value="1" <?php if (isset($ingressouscita) && $ingressouscita==1) echo "selected" ?>>Solo uscita</option>
+      </select>
+<?php if ($objCore->getLoggedOperatoreRole()==$objCore->getRuoloProtocollatoreId()) { ?>
+      <label class="nascosto" for="tipologia">Tipologia</label>
+      <select name="tipologia" id="tipologia" onChange="invia_tipologia()">
+        <option value="-1">Tutte le tipologie</option>
+<?php
+	$dati=$objCore->getTipologieAttive();
+	while($array=mysql_fetch_array($dati)){
+		echo "<option value=\"".$array['id']."\"".((isset($tipologia) && $array['id']==$tipologia) ? " selected" : "").">".$array['nome']."</option>";
+	}
+?>
+      </select>
+<?php if (!empty($tipologia)) { ?>
+      <label class="nascosto" for="servizio">Servizio</label>
+      <select name="servizio" id="servizio" onChange="invia_servizio()">
+        <option value="-1">Tutti i servizi</option>
+<?php
+	$dati=$objCore->getServiziAttivi($tipologia);
+	while($array=mysql_fetch_array($dati)){
+		echo "<option value=\"".$array['id']."\"".((isset($servizio) && $array['id']==$servizio) ? " selected" : "").">".$array['nome']."</option>";
+	}
+?>
+      </select>
+<?php } ?>
+<?php } ?>
+      <label class="nascosto" for="priorita">Priorit&agrave;</label>
+      <select name="priorita" id="priorita" onChange="invia_priorita()">
+        <option value="-1">Tutte le priorit&agrave;</option>
+<?php
+	$array_priorita=$objCore->getListaPriorita();
+	$num_priorita=count($array_priorita);
+	for($i=0; $i<$num_priorita; $i++){
+		echo "<option value=\"$i\"".((isset($priorita) && $priorita!=='' && $i==$priorita) ? " selected" : "").">".ucfirst($array_priorita[$i])."</option>";
+	}
+?>
+      </select>
+<?php if (($objCore->getLoggedOperatoreRole()==$objCore->getRuoloResponsabileId()) || ($objCore->getLoggedOperatoreRole()==$objCore->getRuoloProtocollatoreId())) { ?>
+      <label class="nascosto" for="operatore">Operatore</label>
+      <select name="operatore" id="operatore" onChange="invia_operatore()">
+        <option value="-1">Tutti gli operatori</option>
+<?php
+	if ($objCore->getLoggedOperatoreRole()==$objCore->getRuoloResponsabileId()) $result="";
+	else $result = $objCore->getOperatori();
+	while($array=mysql_fetch_array($result)){
+		echo "<option value=\"".$array['id']."\"".((isset($operatore) && $array['id']==$operatore) ? " selected" : "").">".$array['nome']."</option>";
+	}
+?>
+      </select>
+<?php } ?>
+      <a class="bottone secondario" href="service_pannello.php">Azzera filtri</a>
+    </form>
+      <p class="legenda"><span class="l-crit">Critica, oltre 15 giorni</span><span class="l-high">Urgente, da 10 giorni</span><span class="l-low">Normale, da 5 giorni</span><span class="l-closed">Documento chiuso</span></p>
       <div class="table">
     <table class="dati" width="100%">
 	    <?php 

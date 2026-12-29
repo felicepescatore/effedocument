@@ -7,9 +7,9 @@ include("../common/core/core.php");
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<title>Effe Document</title>
-	<link rel="stylesheet" type="text/css" media="all" href="../common/css/effecss.css?v=1.5.0-5759dd" />
+	<link rel="stylesheet" type="text/css" media="all" href="../common/css/effecss.css?v=1.5.0-8b874b" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>        
+<script src="../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>        
 </head>
 <body>
 <?php include("include/foheader.php"); ?>
@@ -22,24 +22,24 @@ include("../common/core/core.php");
 </div>
 <div class="azioni">
   <a class="azione principale" href="wizard/docwizard1.php">
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M12 10v6"/></svg>
+    <?php echo icona('documento-piu'); ?>
     <h2>Invia un documento</h2>
     <p>Compila il modulo, allega un file e ricevi il numero di protocollo.</p>
   </a>
   <a class="azione" href="extra/extra.php?tipo=<?php echo $objCore->getExtraKnowledgebaseId() ?>">
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg>
+    <?php echo icona('domanda'); ?>
     <h2>Domande frequenti</h2>
     <p>Le risposte alle domande pi&ugrave; comuni, divise per argomento.</p>
   </a>
   <a class="azione" href="extra/extra.php?tipo=<?php echo $objCore->getExtraAvvisiId() ?>">
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg>
+    <?php echo icona('megafono'); ?>
     <h2>Avvisi</h2>
     <p>Comunicazioni e annunci pubblicati dagli uffici.</p>
   </a>
 </div>
 <div class="elenchi">
-  <section>
-    <div class="qbtitle">Ultimi avvisi</div>
+  <section class="elenco">
+    <h2>Ultimi avvisi</h2>
     <?php
 	$trovati=0;
 	$result = $objCore->getAvvisiHomePage();
@@ -47,11 +47,11 @@ include("../common/core/core.php");
 		$trovati++;
 		echo "<div class=\"navitem\"><a href=\"extra/extra_leggi.php?tipo=".$objCore->getExtraAvvisiId()."&id=".$array['id']."\">".$array['titolo_domanda']."</a> <small>".visualizzaDataEuro($array['data'])."</small></div>";
 	}
-	if ($trovati==0) echo "<p class=\"smalltext\">Nessun avviso pubblicato.</p>";
+	if ($trovati==0) echo "<p class=\"vuoto\">Per ora non ci sono avvisi.</p>";
     ?>
   </section>
-  <section>
-    <div class="qbtitle">Ultime domande frequenti</div>
+  <section class="elenco">
+    <h2>Ultime domande frequenti</h2>
     <?php
 	$trovati=0;
 	$result = $objCore->getKnowledgebaseHomePage();
@@ -59,7 +59,7 @@ include("../common/core/core.php");
 		$trovati++;
 		echo "<div class=\"navitem\"><a href=\"extra/extra_leggi.php?tipo=".$objCore->getExtraKnowledgebaseId()."&id=".$array['id']."\">".$array['titolo_domanda']."</a> <small>".visualizzaDataEuro($array['data'])."</small></div>";
 	}
-	if ($trovati==0) echo "<p class=\"smalltext\">Nessuna domanda pubblicata.</p>";
+	if ($trovati==0) echo "<p class=\"vuoto\">Per ora non ci sono domande frequenti.</p>";
     ?>
   </section>
 </div>

@@ -42,9 +42,9 @@ $content = freeRTE_Preload("<i>Inserisci un evenutale nota <b><br>di cambio stat
 <script language="JavaScript" type="text/javascript" src="../_rte/richtext_compressed.js"></script>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
  <style type="text/css">
 <!--
@@ -89,7 +89,7 @@ $content = freeRTE_Preload("<i>Inserisci un evenutale nota <b><br>di cambio stat
 </head><body>
 <div id="page">
 <?php $menuSelezionato=1; include("../_include/bonav.php"); ?>
-<div id="spazio" style="padding:7px;font-size:14px;"><a href="../service/service/service_pannello.php">Torna alla visualizzazione dei Documento</a></div>
+<div id="spazio" style="padding:7px;font-size:14px;"><a href="../service/service_pannello.php">Torna alla visualizzazione dei Documento</a></div>
 <div align="center">                
 	<div class="row">
                  <p>
@@ -150,7 +150,7 @@ function submitForm() {
 }
 
 //Usage: initRTE(imagesPath, includesPath, cssFile, genXHTML, encHTML)
-initRTE("rte/images/", "rte/", "", true);
+initRTE("../_rte/images/", "../_rte/", "", true);
 //-->
 </script>
 <script language="JavaScript" type="text/javascript">

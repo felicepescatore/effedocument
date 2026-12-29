@@ -10,19 +10,17 @@ $servizio=$_GET['servizio'];
 
 if($tipo==$objCore->getExtraAvvisiId()){ 
 	$result = $objCore->getExtraServizio($servizio,$objCore->getExtraAvvisiId());
-	$image_page="avvisi.png";
 }
 else if($tipo==$objCore->getExtraKnowledgebaseId()){ 
 	$result = $objCore->getExtraServizio($servizio,$objCore->getExtraKnowledgebaseId());
-	$image_page="knowledge.png";
 }
 ?>
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<title>EffE Document - Info</title>
-	<link rel="stylesheet" type="text/css" media="all" href="../../common/css/effecss.css?v=1.5.0-5759dd" />
+	<link rel="stylesheet" type="text/css" media="all" href="../../common/css/effecss.css?v=1.5.0-8b874b" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>      
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>      
 <style type="text/css">
 <!--
 .Stile1 {font-size: 12px}
@@ -32,36 +30,21 @@ else if($tipo==$objCore->getExtraKnowledgebaseId()){
 <body>
 <?php $level=2 ?>
 <?php include("../include/foheader.php"); ?>
-<div id="wrapper" class="fo-main">
-    	<div id="secWrapper">
-       	  <div id="container" class="clearfix">
-       	    <center>
-       	      <br />
-       	      <table width="830" border="0" cellspacing="0" cellpadding="0">
-       	        <tr>
-       	          <td ><div class="qbtitle">
-       	            <div align="left">
-       	              <?php if($tipo==$objCore->getExtraAvvisiId()) echo "Avvisi"; else echo "Knowledgebase";?>
-       	              relativi al servizio <b><?php echo $objCore->getServizioNome($servizio);?></b></div>
-     	            </div></td>
-       	          <td align="right" valign="top"><div class="qbtitle">Data  d'inserimento</div></td>
-   	            </tr>
-       	        <tr>
-       	          <td colspan="2"><?php echo "<br>";
-							while($array=mysql_fetch_array($result)){
-							echo "<tr class=\"qbrow1\">";
-							echo "<td align=\"left\" valign=\"top\" class=\"smalltext\"><img src=\"../../common/images/icon/newsitembig.gif\" border=\"0\" /><a href=\"extra_leggi.php?tipo=".$tipo."&id=".$array['id']."\"> ".$array['breve']."</a></td>";
-							echo "<td width=\"200\" align=\"right\" valign=\"top\" class=\"smalltext\">".visualizzaDataEuro($array['data'])."</td>";
-							echo "</tr>";
-							}
-							?></td>
-   	            </tr>
-   	          </table>
-       	      <br />
-       	    </center>
-       	  </div>
-  </div>
-</div>
+<main id="wrapper" class="fo-main">
+<?php $e_avvisi = ($tipo==$objCore->getExtraAvvisiId()); ?>
+  <p><a class="indietro" href="extra.php?tipo=<?php echo $tipo ?>"><?php echo icona('freccia-sinistra','','ico-sm'); ?> <?php echo $e_avvisi ? "Tutti gli avvisi" : "Tutte le domande frequenti"; ?></a></p>
+  <div class="fo-intro"><h1><?php echo ($e_avvisi ? "Avvisi" : "Domande frequenti")." su ".$objCore->getServizioNome($servizio); ?></h1></div>
+  <section class="elenco">
+<?php
+	$trovati=0;
+	while($array=mysql_fetch_array($result)){
+		$trovati++;
+		echo "<div class=\"navitem\"><a href=\"extra_leggi.php?tipo=".$tipo."&id=".$array['id']."\">".($array['titolo_domanda']!="" ? $array['titolo_domanda'] : $array['breve'])."</a> <small>".visualizzaDataEuro($array['data'])."</small></div>";
+	}
+	if ($trovati==0) echo "<p class=\"vuoto\">Per questo servizio non c&rsquo;&egrave; ancora nulla di pubblicato.</p>";
+?>
+  </section>
+</main>
 <?php include("../include/folfooter.php"); ?>
 </body>
 </html>

@@ -27,9 +27,9 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
 	</script>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
 <body onLoad="init();">
@@ -380,7 +380,7 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
               href="http://finanzalocale.interno.it/ind_fin/7/siracusa.html">
                   </MAP>
       <fieldset>
-        <legend><img src="../../common/images/layout/servizi.png" width="60" height="60">Nuovo Servizio per il quale si pu&ograve; richiedere assistenza</legend>
+        <legend>Nuovo Servizio per il quale si pu&ograve; richiedere assistenza</legend>
                  <br>
           <!-- pagina inserimento dati by phpdbwizard -->
         <form action="" method="post" id="formData"  onSubmit="validate();return returnVal;">
@@ -421,7 +421,7 @@ applySecurity($objCore->getLoggedOperatoreRole(), $arr, $objCore);
             </tr>
             <tr>
               <td>Nome</td>
-              <td><input type="text" name="nome"> <img src="../../common/images/icon/star.gif" width="16" height="16">                       </td>
+              <td><input type="text" name="nome"> <?php echo obbligatorio(); ?>                       </td>
             </tr>
             <tr>
               <td>&nbsp;</td>

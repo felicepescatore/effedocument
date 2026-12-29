@@ -47,7 +47,11 @@ Il template grafico del 2010, a larghezza fissa e pensato per schermi desktop, �
 
 - **Identità visiva:** nero `#202020` e ocra `#C9A22A` del marchio FP. Il taglio obliquo del logo è l'unico elemento decorativo e compare nel marchio, nella voce di menu attiva e nella pagina iniziale.
 - **Carattere:** Atkinson Hyperlegible, progettato per la leggibilità, incluso nel pacchetto (`common/fonts`, licenza SIL OFL). Non viene caricato da servizi esterni.
-- **Backoffice:** un'unica intestazione (`backoffice/_include/bonav.php`) con operatore collegato e menu a schede, al posto di quella copiata in ogni pagina. Nel pannello le priorità sono indicate da una striscia laterale e da un'etichetta, con una legenda; i documenti chiusi sono in grigio.
+- **Backoffice:** layout da applicazione con barra laterale scura (`backoffice/_include/bonav.php`): menu con icone, operatore collegato in basso, titolo della pagina in alto e i pulsanti d'azione della pagina sotto il titolo. Il menu dell'amministratore include Avvisi e Domande frequenti.
+- **Documenti:** ogni numero di protocollo è un'etichetta con il taglio obliquo del marchio e una freccia per ingresso o uscita. Le righe mostrano pratica, stato con data, priorità, operatore, allegato e le azioni (dettagli, codice a barre, risposta) come icone. Le priorità sono indicate da una striscia laterale e da un'etichetta, con una legenda; i documenti chiusi sono in grigio.
+- **Icone:** un unico set vettoriale disegnato per l'applicazione (`common/core/icone.php`) sostituisce le icone GIF e PNG del 2010.
+- **Front office:** invio di un documento in tre passi (servizio, richiesta, protocollo) con i servizi presentati come schede e una pagina di conferma con il protocollo in evidenza; avvisi e domande frequenti riscritti come elenchi leggibili.
+- **Scheda di dettaglio:** la finestra del documento mostra oggetto, pratica, priorità, allegato e lo storico degli stati come una linea del tempo.
 - **Pagine nuove:** pagina iniziale, accesso operatori, home dell'amministrazione e home del front office.
 - **Smartphone:** menu a scomparsa, form su una colonna, tabelle di dati che scorrono in orizzontale (`common/script/effe-ui.js`).
 - **Contrasto e tastiera:** contrasti adeguati, focus visibile da tastiera, stampa senza menu.

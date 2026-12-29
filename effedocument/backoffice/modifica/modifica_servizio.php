@@ -24,9 +24,9 @@ if (!$array_servizi)
 <head>
 <meta http-equiv="content-type" content="text/html;charset=ISO-8859-1">
 <title>Amministrazione effedocument</title>
-<link href="../../common/css/effecss.css?v=1.5.0-5759dd" rel="stylesheet">
+<link href="../../common/css/effecss.css?v=1.5.0-8b874b" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="../../common/script/effe-ui.js?v=1.5.0-5759dd" defer></script>
+<script src="../../common/script/effe-ui.js?v=1.5.0-8b874b" defer></script>
 
 </head>
 <body>
@@ -36,7 +36,7 @@ if (!$array_servizi)
 <div align="center">                
  <div class="row">
  <fieldset>
-   <legend><img src="../../common/images/layout/servizi.png" width="60" height="60">Modifica il nome del servizio 
+   <legend>Modifica il nome del servizio 
     <?php if ($array_servizi['id_padre']==0) echo " (tipologia di document)";
 		else echo " (sotto tipologie)";
 	?>
