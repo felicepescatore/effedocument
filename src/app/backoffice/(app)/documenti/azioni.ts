@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { richiediRuolo, RUOLI_DOCUMENTI } from "@/lib/sessione";
-import { collaboratoreInLavorazione, documento, etichetta, responsabileServizio, supervisore, risposte, configurazione, nomeOrganizzazione } from "@/lib/dati";
+import { collaboratoreInLavorazione, puoVedere, documento, etichetta, responsabileServizio, supervisore, risposte, configurazione, nomeOrganizzazione } from "@/lib/dati";
 import { STATI, STATO, WF, RUOLO, puoAvanzare, puoCambiareAssegnatario, puoCambiareServizio, puoRispondere, prossimoStato, sceltePossibili } from "@/lib/dominio";
 import { salvaAllegato } from "@/lib/file";
 import { registra } from "@/lib/registro";
@@ -17,7 +17,7 @@ const oggi = () => new Date().toISOString().slice(0, 10);
 export async function avanzaStato(_p: Esito, form: FormData): Promise<Esito> {
   const op = await richiediRuolo(...RUOLI_DOCUMENTI);
   const id = Number(form.get("id"));
-  const d = await documento(id);
+  const d = (await puoVedere(op, id)) ? await documento(id) : null;
   if (!d) return { errore: "Documento non trovato." };
   if (!puoAvanzare(op, d.workflow, d.stato, d.id_assegnatario)) return { errore: "Non puoi far avanzare questo documento nello stato attuale." };
 
@@ -68,7 +68,7 @@ export async function cambiaAssegnatario(_p: Esito, form: FormData): Promise<Esi
   const op = await richiediRuolo(RUOLO.RESPONSABILE, RUOLO.PROTOCOLLATORE, RUOLO.SUPERVISORE);
   const id = Number(form.get("id"));
   const nuovo = Number(form.get("operatore"));
-  const d = await documento(id);
+  const d = (await puoVedere(op, id)) ? await documento(id) : null;
   if (!d) return { errore: "Documento non trovato." };
   if (!puoCambiareAssegnatario(op, d)) return { errore: "Non puoi riassegnare questo documento." };
   const [ok] = await sql`
@@ -86,7 +86,7 @@ export async function cambiaServizio(_p: Esito, form: FormData): Promise<Esito> 
   const op = await richiediRuolo(RUOLO.RESPONSABILE, RUOLO.PROTOCOLLATORE);
   const id = Number(form.get("id"));
   const servizio = Number(form.get("servizio"));
-  const d = await documento(id);
+  const d = (await puoVedere(op, id)) ? await documento(id) : null;
   if (!d) return { errore: "Documento non trovato." };
   if (!puoCambiareServizio(op, d)) return { errore: "Non puoi cambiare il servizio di questo documento." };
   const [s] = await sql<{ id_ufficio: number | null }[]>`select id_ufficio from servizi where id = ${servizio} and abilitato and id_padre is not null`;
@@ -106,7 +106,7 @@ export async function cambiaServizio(_p: Esito, form: FormData): Promise<Esito> 
 export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
   const op = await richiediRuolo(RUOLO.RESPONSABILE, RUOLO.COLLABORATORE, RUOLO.SUPERVISORE);
   const id = Number(form.get("id"));
-  const d = await documento(id);
+  const d = (await puoVedere(op, id)) ? await documento(id) : null;
   if (!d) return { errore: "Documento non trovato." };
   if (!puoRispondere(op, d)) return { errore: "La risposta si invia quando il documento è validato." };
   if (!d.email_utente) return { errore: "Il richiedente non ha un indirizzo email." };

@@ -83,7 +83,6 @@ export default async function Documenti({ searchParams }: { searchParams: SP }) 
                 </select>
               </>
             )}
-            <noscript><button type="submit">Applica</button></noscript>
             {filtrato && <Link className="bottone secondario piccolo-btn" href="/backoffice/documenti">Azzera filtri</Link>}
           </FiltriAuto>
           <p className="legenda"><span className="l-crit">Critica, oltre 15 giorni</span><span className="l-high">Urgente, da 10 giorni</span><span className="l-low">Normale, da 5 giorni</span><span className="l-closed">Documento chiuso</span></p>

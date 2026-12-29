@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { richiediRuolo, RUOLI_DOCUMENTI } from "@/lib/sessione";
-import { documento, sigla } from "@/lib/dati";
+import { documento, sigla, puoVedere } from "@/lib/dati";
 import { STATI, STATO, maiuscola, prossimoStato, puoAvanzare, sceltePossibili } from "@/lib/dominio";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Avanzamento dello stato" };
 export default async function Stato({ params }: { params: Promise<{ id: string }> }) {
   const op = await richiediRuolo(...RUOLI_DOCUMENTI);
   const id = Number((await params).id);
+  if (!Number.isInteger(id) || !(await puoVedere(op, id))) notFound();
   const [d, s] = await Promise.all([documento(id), sigla()]);
   if (!d) notFound();
   const puo = puoAvanzare(op, d.workflow, d.stato, d.id_assegnatario);

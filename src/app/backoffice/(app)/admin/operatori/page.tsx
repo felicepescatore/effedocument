@@ -20,7 +20,7 @@ export default async function Operatori({ searchParams }: { searchParams: Promis
       <Testata titolo="Operatori" azioni={<Link className="bottone" href="/backoffice/admin/operatori/nuovo"><Icona nome="piu" />Nuovo operatore</Link>} />
       <div className="contenuto">
         {(await searchParams).fatto && <Messaggio>Operatore salvato.</Messaggio>}
-        <div className="scroll-tabella">
+        <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
           <table className="dati">
             <thead><tr><th>Operatore</th><th>Nome utente</th><th>Ruolo</th><th>Servizi</th><th>Stato</th><th><span className="nascosto">Azioni</span></th></tr></thead>
             <tbody>

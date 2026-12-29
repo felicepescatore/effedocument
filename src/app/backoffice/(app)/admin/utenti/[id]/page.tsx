@@ -25,7 +25,7 @@ export default async function Utente({ params }: { params: Promise<{ id: string 
       <div className="contenuto">
         <section className="pannello pannello-stretto">
           <dl className="riepilogo"><dt>Email</dt><dd>{u.email}</dd><dt>Telefono</dt><dd>{u.telefono || "—"}</dd><dt>Documenti</dt><dd>{docs.length}</dd></dl>
-          <div className="scroll-tabella">
+          <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
             <table className="dati">
               <thead><tr><th>Protocollo</th><th>Data</th><th>Servizio</th><th>Stato</th></tr></thead>
               <tbody>

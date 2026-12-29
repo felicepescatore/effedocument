@@ -16,7 +16,7 @@ export default async function Barcode({ params }: { params: Promise<{ numero: st
   return (
     <main className="etichetta-barcode">
       <p className="sotto">{conf.ente}</p>
-      <p className="etichetta-prot">Protocollo <strong>{protocolloCompleto(conf.ente_sigla, Number(numero))}</strong></p>
+      <h1 className="etichetta-prot">Protocollo <strong>{protocolloCompleto(conf.ente_sigla, Number(numero))}</strong></h1>
       <div className="barcode" dangerouslySetInnerHTML={{ __html: svg }} />
       <Stampa />
     </main>

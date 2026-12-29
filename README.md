@@ -96,7 +96,8 @@ Test:
   (su un database usa e getta, perché le tabelle vengono cancellate);
 - con il server avviato e Playwright installato (`pip install playwright`):
   `EFFE_URL=http://localhost:3000 DATABASE_URL=... python3 test/primo-amministratore.py` su un database vuoto, poi
-  `python3 test/dati-esempio.py` (caricamento e cancellazione dei dati di esempio) e
+  `python3 test/dati-esempio.py` (caricamento cancellazione dei dati disempio),
+  `python3 test/permessi.py` (documenti e allegati non visibili, limite degli invii dallo sportello) e
   `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
   validazione, supervisore, protocollo in uscita, report).
 

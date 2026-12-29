@@ -16,12 +16,12 @@ export function Sidebar({ voci, nome, ruolo, login, idRuolo, esci }: { voci: Voc
       <div className="sidebar-testa">
         <Link className="brand" href={voci[0]?.href ?? "/backoffice"}><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
         <Link className="home-sito" href="/" title="Pagina iniziale del sito"><Icona nome="casa" titolo="Pagina iniziale del sito" /></Link>
-        <button type="button" className="nav-toggle" aria-expanded={aperta} onClick={() => setAperta(!aperta)}>
+        <button type="button" className="nav-toggle" aria-controls="menu-principale" aria-expanded={aperta} onClick={() => setAperta(!aperta)}>
           <Icona nome={aperta ? "chiudi" : "menu"} titolo={aperta ? "Chiudi il menu" : "Apri il menu"} />
         </button>
       </div>
       <div className="sidebar-utente"><UtenteBadge login={login} ruolo={idRuolo} /></div>
-      <nav className="nav" aria-label="Menu principale">
+      <nav className="nav" id="menu-principale" aria-label="Menu principale">
         <ul>
           {voci.map((v) => (
             <li key={v.href}>

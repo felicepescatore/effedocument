@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { richiediRuolo, RUOLI_DOCUMENTI } from "@/lib/sessione";
-import { collaboratoriServizio, documento, nomeOperatore, sigla } from "@/lib/dati";
+import { collaboratoriServizio, documento, nomeOperatore, sigla, puoVedere } from "@/lib/dati";
 import { puoCambiareAssegnatario } from "@/lib/dominio";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Cambia operatore" };
 export default async function Assegnatario({ params }: { params: Promise<{ id: string }> }) {
   const op = await richiediRuolo(...RUOLI_DOCUMENTI);
   const id = Number((await params).id);
+  if (!Number.isInteger(id) || !(await puoVedere(op, id))) notFound();
   const [d, s] = await Promise.all([documento(id), sigla()]);
   if (!d) notFound();
   const collaboratori = await collaboratoriServizio(d.id_servizio);

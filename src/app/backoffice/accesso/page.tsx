@@ -47,12 +47,12 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="accesso">
-      <div className="accesso-lato">
+      <div className="accesso-lato" role="complementary" aria-label="Presentazione">
         <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
         <h2>Documenti protocollati, gestiti ed archiviati in un unico posto.</h2>
         <p>Area riservata agli operatori{nomeOrganizzazione(conf) ? ` di ${nomeOrganizzazione(conf)}` : ""}: protocolla, assegna e segui ogni documento fino alla risposta.</p>
       </div>
-      <div className="accesso-modulo">
+      <main className="accesso-modulo" id="contenuto">
         <div className={`accesso-box${stato === "primo-utente" || recupero ? " larga" : ""}`}>
           <h1>{titolo}</h1>
           {sotto && <p className="sotto-titolo">{sotto}</p>}
@@ -63,7 +63,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
             <img src="/img/logofp.png" alt="FP" width={46} height={46} />
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

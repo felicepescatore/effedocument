@@ -18,7 +18,7 @@ export default async function Uffici({ searchParams }: { searchParams: Promise<{
       <Testata titolo="Uffici" azioni={<Link className="bottone" href="/backoffice/admin/uffici/nuovo"><Icona nome="piu" />Nuovo ufficio</Link>} />
       <div className="contenuto">
         {(await searchParams).fatto && <Messaggio>Ufficio salvato.</Messaggio>}
-        <div className="scroll-tabella">
+        <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
           <table className="dati">
             <thead><tr><th>Nome</th><th>Descrizione</th><th>Servizi</th><th>Stato</th><th><span className="nascosto">Azioni</span></th></tr></thead>
             <tbody>

@@ -35,7 +35,7 @@ export default async function ElencoExtra({ params, searchParams }: { params: P;
           <Link className={`bottone piccolo-btn ${mostra === false ? "" : "secondario"}`} href={`${P}?mostra=nascosti`}>Nascosti</Link>
           <Link className={`bottone piccolo-btn ${mostra === null ? "" : "secondario"}`} href={`${P}?mostra=tutti`}>Tutti</Link>
         </div>
-        <div className="scroll-tabella">
+        <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
           <table className="dati">
             <thead><tr><th>{sez.tipo ? "Domanda" : "Titolo"}</th><th>Servizio</th><th>Data</th><th>Stato</th><th><span className="nascosto">Azioni</span></th></tr></thead>
             <tbody>

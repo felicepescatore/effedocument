@@ -41,7 +41,7 @@ export default async function Guida() {
             ))}
           </ol>
         </nav>
-        <main className="guida-testo">
+        <main className="guida-testo" id="contenuto">
           <h1>Guida di eFFe Document</h1>
           <p className="guida-sommario">Come funziona il sistema: workflow, numero di protocollo, ruoli del back office e invio dei documenti dallo sportello.</p>
           <div dangerouslySetInnerHTML={{ __html: GUIDA }} />

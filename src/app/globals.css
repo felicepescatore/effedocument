@@ -526,3 +526,12 @@ a.riquadro:hover { border-color: var(--ink); color: var(--ink); }
 .sidebar .utente-badge { white-space: normal; align-items: flex-start; line-height: 1.35; padding-left: 39px; overflow: visible; }
 .sidebar .utente-badge .ico { margin-top: 1px; }
 @media (max-width: 760px) { .sidebar-utente { padding-bottom: 8px; } }
+
+/* accessibilita' */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sidebar :focus-visible, .lancio-hero :focus-visible, .fascia-scura :focus-visible, .accesso-lato :focus-visible, .guida-barra :focus-visible, .azione.principale:focus-visible { outline-color: var(--gold); }
+.salta { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--gold); color: var(--ink); padding: 10px 16px; border-radius: var(--r-1); font-weight: 700; text-decoration: none; }
+.salta:focus { top: 12px; }
+main:focus { outline: none; }
+.etichetta-prot { font-size: 1.15rem; font-weight: 400; }
+td .allegato { max-width: none; }

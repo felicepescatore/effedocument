@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { richiediRuolo, RUOLI_DOCUMENTI } from "@/lib/sessione";
-import { documento, risposte, sigla } from "@/lib/dati";
+import { documento, risposte, sigla, puoVedere } from "@/lib/dati";
 import { puoRispondere, dataIt } from "@/lib/dominio";
 import { emailConfigurata } from "@/lib/email";
 import { Testata, Messaggio } from "@/components/Pagina";
@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Invia la risposta" };
 export default async function Risposta({ params }: { params: Promise<{ id: string }> }) {
   const op = await richiediRuolo(...RUOLI_DOCUMENTI);
   const id = Number((await params).id);
+  if (!Number.isInteger(id) || !(await puoVedere(op, id))) notFound();
   const [d, s, risp] = await Promise.all([documento(id), sigla(), risposte(id)]);
   if (!d) notFound();
   const r = risp[0];

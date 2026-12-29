@@ -8,7 +8,7 @@ export function TabellaDocumenti({ righe, op, sigla, vuoto = "Nessun documento d
   const conOperatore = vedeOperatore(op.ruolo);
   const conRisposta = op.ruolo !== RUOLO.PROTOCOLLATORE;
   return (
-    <div className="scroll-tabella">
+    <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
       <table className="dati">
         <thead>
           <tr>
@@ -44,7 +44,7 @@ export function TabellaDocumenti({ righe, op, sigla, vuoto = "Nessun documento d
                   </td>
                 )}
                 <td>{d.allegato
-                  ? <a className="allegato" href={`/allegati/${encodeURIComponent(d.allegato)}`} title={d.allegato}><Icona nome="graffetta" /><span>{d.allegato}</span></a>
+                  ? <a className="allegato" href={`/allegati/${encodeURIComponent(d.allegato)}`} title={d.allegato}><Icona nome="graffetta" /><span className="nascosto">Apri l&apos;allegato {d.allegato}</span></a>
                   : <span className="sotto">nessuno</span>}</td>
                 <td>
                   <span className="azioni-riga">

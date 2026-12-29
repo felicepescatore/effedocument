@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { richiediRuolo, RUOLI_DOCUMENTI } from "@/lib/sessione";
-import { documento, serviziAttivi, sigla } from "@/lib/dati";
+import { documento, serviziAttivi, sigla, puoVedere } from "@/lib/dati";
 import { puoCambiareServizio } from "@/lib/dominio";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Cambia servizio" };
 export default async function Servizio({ params }: { params: Promise<{ id: string }> }) {
   const op = await richiediRuolo(...RUOLI_DOCUMENTI);
   const id = Number((await params).id);
+  if (!Number.isInteger(id) || !(await puoVedere(op, id))) notFound();
   const [d, s, servizi] = await Promise.all([documento(id), sigla(), serviziAttivi()]);
   if (!d) notFound();
   const gruppi = Map.groupBy(servizi, (x) => x.tipologia);

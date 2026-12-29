@@ -7,8 +7,9 @@ export default async function LayoutSportello({ children }: { children: React.Re
   const op = databaseConfigurato ? await operatoreCorrente().catch(() => null) : null;
   return (
     <>
+      <a className="salta" href="#contenuto">Vai al contenuto</a>
       <SiteBar utente={op ? { login: op.login, ruolo: op.ruolo } : null} />
-      <main className="fo-main">{children}</main>
+      <main className="fo-main" id="contenuto" tabIndex={-1}>{children}</main>
       <Piede />
     </>
   );

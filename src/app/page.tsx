@@ -25,7 +25,8 @@ export default async function Home() {
   const ente = nomeOrganizzazione(conf);
   return (
     <div className="lancio">
-      <main>
+      <a className="salta" href="#contenuto">Vai al contenuto</a>
+      <main id="contenuto" tabIndex={-1}>
         {op ? <HomeOperatore op={op} conf={conf} /> : <HomePubblica ente={ente} />}
       </main>
       <footer className="piede">

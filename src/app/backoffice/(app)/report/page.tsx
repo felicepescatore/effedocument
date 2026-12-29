@@ -68,9 +68,9 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
             {report.sezioni.map((s, i) => (
               <div key={i} className="gruppo-report">
                 {s.titolo && <h3>{s.titolo}</h3>}
-                <div className="scroll-tabella">
+                <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
                   <table className="dati">
-                    <thead><tr>{s.colonne.map((c, j) => <th key={j} className={j > 0 && (typeof (s.righe[0] ?? s.totale)?.[j] === "number" || String((s.righe[0] ?? s.totale)?.[j]).endsWith("%")) ? "num" : ""}>{c}</th>)}</tr></thead>
+                    <thead><tr>{s.colonne.map((c, j) => <th key={j} scope="col" className={j > 0 && (typeof (s.righe[0] ?? s.totale)?.[j] === "number" || String((s.righe[0] ?? s.totale)?.[j]).endsWith("%")) ? "num" : ""}>{c || <span className="nascosto">Voce</span>}</th>)}</tr></thead>
                     <tbody>
                       {s.righe.length === 0 && <tr><td className="vuoto" colSpan={s.colonne.length}>Nessun documento.</td></tr>}
                       {s.righe.map((r, j) => <tr key={j}>{r.map((v, x) => x === 0 ? <td key={x}><strong>{v}</strong></td> : <td key={x} className={typeof v === "number" || String(v).endsWith("%") ? "num" : ""}>{v}</td>)}</tr>)}

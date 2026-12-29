@@ -26,7 +26,7 @@ export default async function Utenti({ searchParams }: { searchParams: Promise<{
           <input id="q" name="q" type="search" defaultValue={q} placeholder="Nome, cognome o email" />
           <button type="submit"><Icona nome="cerca" />Cerca</button>
         </form>
-        <div className="scroll-tabella">
+        <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
           <table className="dati">
             <thead><tr><th>Nome</th><th>Email</th><th>Telefono</th><th className="num">Documenti</th><th><span className="nascosto">Azioni</span></th></tr></thead>
             <tbody>
