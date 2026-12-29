@@ -54,7 +54,7 @@ async function HomePubblica({ ente }: { ente: string }) {
         <div className="lancio-in">
           <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document <span>versione 2.0.0</span></p>
           <h1>Gestione documentale con workflow e protocollo, dall&apos;arrivo alla risposta.</h1>
-          <p className="lancio-testo">{ente ? `Lo sportello documenti di ${ente}: invia` : "Invia"} una richiesta o un documento e ricevi subito il numero di protocollo. Ogni pratica passa poi a chi se ne occupa, fino alla risposta.</p>
+          <p className="lancio-testo">{ente ? `Lo sportello documenti di ${ente}: invia` : "Invia"} una richiesta o un documento e ricevi subito il numero di protocollo.</p>
           <div className="lancio-azioni">
             <Link className="bottone primario" href="/sportello/invia"><Icona nome="documento-piu" />Invia un documento</Link>
             <Link className="bottone lancio-secondario" href="/backoffice"><Icona nome="lucchetto" />Area operatori</Link>
