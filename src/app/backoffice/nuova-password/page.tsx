@@ -18,7 +18,7 @@ export default async function NuovaPassword() {
   return (
     <div className="accesso">
       <div className="accesso-lato" role="complementary" aria-label="Presentazione">
-        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
+        <Link className="brand" href={DASHBOARD} title="La mia dashboard"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
         <h2>Prima di iniziare, scegli una password tua.</h2>
         <p>L&apos;amministratore ti ha dato una password temporanea: vale solo per questo accesso.</p>
       </div>

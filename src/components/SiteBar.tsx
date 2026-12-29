@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Icona } from "./icone";
 import { UtenteBadge } from "./UtenteBadge";
 import { BarraSessione } from "./BarraSessione";
+import { DASHBOARD } from "@/lib/percorsi";
 
 export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } | null }) {
   const p = usePathname();
@@ -15,7 +16,7 @@ export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } 
       {utente && <div className="striscia-sessione"><div className="sitebar-in"><BarraSessione /></div></div>}
       <div className="sitebar-in">
         <span className="brand-blocco">
-          <Link className="brand" href="/sportello"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
+          <Link className="brand" href={utente ? DASHBOARD : "/"} title={utente ? "La mia dashboard" : "Pagina iniziale"}><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
           {utente && <UtenteBadge login={utente.login} ruolo={utente.ruolo} chiaro />}
         </span>
         <nav aria-label="Sezioni">
