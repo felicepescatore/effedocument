@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { Icona } from "@/components/icone";
-import { Dashboard } from "@/components/Dashboard";
+import { redirect } from "next/navigation";
+import { DASHBOARD } from "@/lib/percorsi";
 import { databaseConfigurato } from "@/lib/db";
 import { operatoreCorrente } from "@/lib/sessione";
 import { configurazione, nomeOrganizzazione, serviziAttivi } from "@/lib/dati";
@@ -21,14 +22,15 @@ async function sicuro<T>(f: () => Promise<T>, vuoto: T): Promise<T> {
 }
 
 export default async function Home() {
-  const op = await sicuro(operatoreCorrente, null);
+  // una sola vista per gli operatori: la loro dashboard
+  if (await sicuro(operatoreCorrente, null)) redirect(DASHBOARD);
   const conf = await sicuro(configurazione, null);
   const ente = nomeOrganizzazione(conf);
   return (
     <div className="lancio">
       <a className="salta" href="#contenuto">Vai al contenuto</a>
       <main id="contenuto" tabIndex={-1}>
-        {op ? <Dashboard op={op} conf={conf} variante="home" /> : <HomePubblica ente={ente} />}
+        <HomePubblica ente={ente} />
       </main>
       <footer className="piede">
         <span>Copyright © 2010-2026 <a href="http://www.felicepescatore.it" target="_blank" rel="noopener">felicepescatore.it</a>. Codice disponibile con licenza PolyForm Strict 1.0.0.</span>

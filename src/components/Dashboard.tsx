@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { esci } from "@/lib/esci";
 import { Icona, Protocollo, type NomeIcona } from "./icone";
 import { databaseConfigurato, sql } from "@/lib/db";
-import { paginaIniziale, type Operatore } from "@/lib/sessione";
+import type { Operatore } from "@/lib/sessione";
 import { nomeOperatore, nomeOrganizzazione, numeriOperatore, praticheAperte, type Configurazione, type RigaDocumento } from "@/lib/dati";
-import { PRIORITA, RUOLI, RUOLO, STATI, dataIt, maiuscola, protocolloCompleto, puoAvanzare } from "@/lib/dominio";
+import { PRIORITA, RUOLO, STATI, dataIt, maiuscola, protocolloCompleto, puoAvanzare } from "@/lib/dominio";
 
 /** Legge i dati senza mai far fallire la pagina. */
 async function sicuro<T>(f: () => Promise<T>, vuoto: T): Promise<T> {
@@ -15,7 +14,7 @@ async function sicuro<T>(f: () => Promise<T>, vuoto: T): Promise<T> {
 /* ---------------- operatori collegati ---------------- */
 type Riquadro = { valore: number | string; etichetta: string; href?: string; accento?: boolean };
 
-export async function Dashboard({ op, conf, variante, children }: { op: Operatore; conf: Configurazione | null; variante: "home" | "area"; children?: React.ReactNode }) {
+export async function Dashboard({ op, conf, children }: { op: Operatore; conf: Configurazione | null; children?: React.ReactNode }) {
   const sigla = conf?.ente_sigla ?? "";
   const nome = op.nome || nomeOperatore(op) || op.login;
   const ora = new Date().toLocaleString("it-IT", { hour: "numeric", hour12: false, timeZone: "Europe/Rome" });
@@ -84,7 +83,7 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
   }
 
   const pulsanti = azioni.map(([h, t, i], k) => (
-    <Link key={h} className={`bottone ${k === 0 ? "primario" : variante === "home" ? "lancio-secondario" : "secondario"}`} href={h}><Icona nome={i} />{t}</Link>
+    <Link key={h} className={`bottone ${k === 0 ? "primario" : "secondario"}`} href={h}><Icona nome={i} />{t}</Link>
   ));
   const contenuto = (
     <>
@@ -100,33 +99,11 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
       {corpo}
     </>
   );
-  if (variante === "area") {
-    return (
-      <>
-        <header className="topbar"><h1>{saluto}, {nome}.</h1></header>
-        <div className="barra-azioni">{pulsanti}</div>
-        <div className="contenuto">{contenuto}{children}</div>
-      </>
-    );
-  }
   return (
     <>
-      <section className="lancio-hero compatto">
-        <div className="lancio-in">
-          <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document <span>{RUOLI[op.ruolo]}</span></p>
-          <h1>{saluto}, {nome}.</h1>
-          <div className="lancio-azioni">
-            <Link className="bottone primario" href={paginaIniziale(op.ruolo)}><Icona nome="casa" />La mia dashboard</Link>
-            {azioni.slice(0, 2).map(([h, t, i]) => <Link key={h} className="bottone lancio-secondario" href={h}><Icona nome={i} />{t}</Link>)}
-            <Link className="bottone lancio-secondario" href="/guida"><Icona nome="libro" />Guida</Link>
-            <form action={esci}><button type="submit" className="bottone lancio-secondario"><Icona nome="esci" />Esci</button></form>
-          </div>
-        </div>
-      </section>
-      <section className="lancio-in fascia">
-        {contenuto}
-        <AreaSportello />
-      </section>
+      <header className="topbar"><h1>{saluto}, {nome}.</h1></header>
+      <div className="barra-azioni">{pulsanti}</div>
+      <div className="contenuto">{contenuto}{children}<AreaSportello /></div>
     </>
   );
 }

@@ -12,7 +12,7 @@ export default async function PaginaDashboard() {
   const conf = await configurazione().catch(() => null);
   return (
     <>
-      <Dashboard op={op} conf={conf} variante="area">{op.ruolo === RUOLO.AMMINISTRATORE && <SchedeAdmin />}</Dashboard>
+      <Dashboard op={op} conf={conf}>{op.ruolo === RUOLO.AMMINISTRATORE && <SchedeAdmin />}</Dashboard>
     </>
   );
 }
