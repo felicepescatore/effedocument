@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Guida" };
 
 const INDICE: [string, string, [string, string][]][] = [
   ["introduzione", "Introduzione", []],
+  ["per-iniziare", "Per iniziare", [["avvio", "Il primo accesso"], ["configura", "Configura l'organizzazione"], ["prova", "Prova con i dati di esempio"], ["demo-pubblica", "Demo pubblica"], ["ripulisci", "Ripartire puliti"], ["se-non-entri", "Se qualcuno non entra"]]],
   ["pubblicazione", "Pubblicazione", []],
   ["workflow", "I workflow", [["wf-semplice", "Workflow semplice"], ["wf-avanzato", "Workflow avanzato"]]],
   ["protocollo", "Il numero di protocollo", []],
