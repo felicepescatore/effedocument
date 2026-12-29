@@ -117,3 +117,16 @@ Differenze rispetto alla versione PHP:
 - le note e le risposte sono testo semplice (niente editor HTML);
 - il numero di protocollo viene assegnato dentro una transazione, quindi due invii contemporanei non prendono lo stesso numero;
 - il registro delle operazioni sta nella tabella `registro` invece che in un file.
+
+## Licenza
+
+Copyright © 2010-2026 Felice Pescatore ([felicepescatore.it](https://www.felicepescatore.it)).
+
+Dalla versione 2.0.0 eFFe Document è distribuito con la licenza **PolyForm Strict 1.0.0** (testo completo in
+[`LICENSE.md`](LICENSE.md), originale su [polyformproject.org](https://polyformproject.org/licenses/strict/1.0.0)).
+In breve: il codice si può leggere e usare per scopi personali, di studio, di ricerca o comunque non commerciali,
+anche da enti pubblici, scuole e organizzazioni non profit. Non si può modificare, ridistribuire né usare a fini
+commerciali senza un accordo con l'autore. Questo riassunto non sostituisce il testo della licenza.
+
+Le versioni PHP fino alla 1.5.0 (ramo `versione-php`) restano con la licenza GPL con cui sono state pubblicate.
+I caratteri Atkinson Hyperlegible in `public/fonts` hanno la loro licenza (SIL Open Font License, file accanto).
