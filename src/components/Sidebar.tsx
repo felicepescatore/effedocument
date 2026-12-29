@@ -16,7 +16,6 @@ export function Sidebar({ voci, nome, ruolo, login, idRuolo, esci }: { voci: Voc
     <aside className={`sidebar${aperta ? " aperta" : ""}`}>
       <div className="sidebar-testa">
         <Link className="brand" href={DASHBOARD} title="La mia dashboard"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
-        <Link className="home-sito" href="/sportello" title="Sportello pubblico"><Icona nome="edificio" titolo="Sportello pubblico" /></Link>
         <button type="button" className="nav-toggle" aria-controls="menu-principale" aria-expanded={aperta} onClick={() => setAperta(!aperta)}>
           <Icona nome={aperta ? "chiudi" : "menu"} titolo={aperta ? "Chiudi il menu" : "Apri il menu"} />
         </button>
