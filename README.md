@@ -71,6 +71,21 @@ Se il database contiene già dei dati, la pagina lo dice prima del caricamento: 
 mescolerebbero con quelli esistenti. Dalla stessa pagina si cancellano con un clic, dopo aver visto che cosa verrà tolto:
 i dati di esempio e i documenti finiti nei servizi di esempio. Gli amministratori e i dati veri restano.
 
+### Modalità demo
+
+Per usare il sito come demo pubblica, dall'amministrazione apri «Dati di esempio» e attiva la
+**modalità demo** (solo su un sito senza dati veri). Da quel momento:
+
+- in cima a ogni pagina compare la striscia «Sito dimostrativo» e la pagina di accesso mostra gli
+  operatori di prova (`protocollo`, `responsabile`, `collaboratore`, `supervisore`, `report`, password uguale al nome utente);
+- ogni notte alle 3 (ora italiana) i dati di esempio vengono cancellati e ricaricati, con tutto ciò che i
+  visitatori vi hanno aggiunto. Non serve configurare nulla su Vercel: se ne accorge la prima visita dopo
+  le 3. Dalla stessa pagina c'è anche «Ripristina adesso»;
+- gli operatori di prova non possono cambiare la propria password;
+- le risposte ai richiedenti non partono per email: vengono solo segnate come inviate.
+
+Gli amministratori non sono mai toccati e restano gli unici ad accedere all'amministrazione.
+
 ### Variabili d'ambiente
 
 | Variabile | Obbligatoria | A cosa serve |
@@ -106,7 +121,8 @@ Test:
   `EFFE_URL=http://localhost:3000 DATABASE_URL=... python3 test/primo-amministratore.py` su un database vuoto, poi
   `python3 test/dati-esempio.py` (caricamento cancellazione dei dati disempio),
   `python3 test/permessi.py` (documenti e allegati non visibili, limite degli invii dallo sportello),
-  `python3 test/password-temporanea.py` (dashboard ed «Esci» da ogni pagina, password temporanea) e
+  `python3 test/password-temporanea.py` (dashboard ed «Esci» da ogni pagina, password temporanea),
+  `python3 test/demo.py` (modalità demo) e
   `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
   validazione, supervisore, protocollo in uscita, report).
 

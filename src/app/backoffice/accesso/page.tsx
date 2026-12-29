@@ -7,6 +7,9 @@ import { statoIniziale } from "@/lib/proprietario";
 import { configurazione, nomeOrganizzazione } from "@/lib/dati";
 import { Icona } from "@/components/icone";
 import { ModuloAccesso } from "./ModuloAccesso";
+import { demoAttiva } from "@/lib/demo";
+
+const PROVA: [string, string][] = [["protocollo", "registra i documenti"], ["responsabile", "assegna e valida"], ["collaboratore", "lavora le pratiche"], ["supervisore", "autorizza le risposte"], ["report", "consulta i report"]];
 import { PrimoUtente } from "./PrimoUtente";
 
 export const metadata: Metadata = { title: "Accesso operatori" };
@@ -23,6 +26,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
   const parametri = await searchParams;
   const recupero = stato === "accesso" && parametri.recupero === "1";
   const conf = stato === "accesso" ? await configurazione() : null;
+  const demo = stato === "accesso" && await demoAttiva();
 
   let titolo = "Accedi", sotto = "", corpo: React.ReactNode;
   if (stato === "non-attiva") {
@@ -42,6 +46,12 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
     corpo = (
       <>
         {parametri.uscito === "1" && <p className="messaggio messaggio-ok" role="status"><Icona nome="ok" />Sei uscito. Per lavorare di nuovo, accedi.</p>}
+        {demo && (
+          <div className="credenziali-demo">
+            <p><strong>Sito dimostrativo.</strong> Entra con uno degli operatori di prova: la password è uguale al nome utente.</p>
+            <ul>{PROVA.map(([l, r]) => <li key={l}><code>{l}</code> <span>{r}</span></li>)}</ul>
+          </div>
+        )}
         <ModuloAccesso />
         <p className="recupero"><Link href="/backoffice/accesso?recupero=1">Sono l&apos;unico amministratore e non riesco a entrare</Link></p>
       </>

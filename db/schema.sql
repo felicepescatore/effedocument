@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS configurazione (
   ldap_dn       varchar(200) NOT NULL DEFAULT '',
   email_mittente varchar(200) NOT NULL DEFAULT ''
 );
+-- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_ripristino timestamptz;
 
 CREATE TABLE IF NOT EXISTS uffici (
   id          serial PRIMARY KEY,

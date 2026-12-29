@@ -181,3 +181,28 @@ export async function cancellaEsempio(_p: Esito, f: FormData): Promise<Esito> {
   revalidatePath("/", "layout");
   redirect(`/backoffice/admin/esempio?cancellati=1`);
 }
+
+// ---------------- modalita' demo ----------------
+export async function impostaDemo(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const attiva = f.get("attiva") === "1";
+  if (attiva && f.get("conferma") !== "on") return { errore: "Spunta la casella per confermare." };
+  await sql`insert into configurazione (id, demo) values (1, ${attiva}) on conflict (id) do update set demo = excluded.demo`;
+  if (attiva) {
+    const { ripristinaDemo } = await import("@/lib/demo");
+    await ripristinaDemo();
+  }
+  await registra(`modalità demo ${attiva ? "attivata" : "disattivata"}`, op.id);
+  revalidatePath("/", "layout");
+  redirect(`/backoffice/admin/esempio?demo=${attiva ? 1 : 0}`);
+}
+
+export async function ripristinaDemoOra(): Promise<Esito> {
+  const op = await admin();
+  const { demoAttiva, ripristinaDemo } = await import("@/lib/demo");
+  if (!(await demoAttiva())) return { errore: "La modalità demo non è attiva." };
+  await ripristinaDemo();
+  await registra("demo ripristinata a mano", op.id);
+  revalidatePath("/", "layout");
+  redirect("/backoffice/admin/esempio?ripristinata=1");
+}

@@ -4,12 +4,19 @@ import { configurazione } from "@/lib/dati";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
 import { cambiaPassword } from "./azioni";
+import { operatoreDiProva } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "Cambia password" };
 
 export default async function Password() {
   const op = await richiediRuolo();
   const conf = await configurazione();
+  if (await operatoreDiProva(op.login)) return (
+    <>
+      <Testata titolo="Cambia password" />
+      <div className="contenuto"><section className="pannello pannello-stretto"><Messaggio tipo="info">Sito dimostrativo: la password degli operatori di prova non si può cambiare, così resta valida per chiunque voglia provare.</Messaggio></section></div>
+    </>
+  );
   return (
     <>
       <Testata titolo="Cambia password" />

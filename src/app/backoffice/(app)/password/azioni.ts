@@ -2,10 +2,12 @@
 import { sql } from "@/lib/db";
 import { richiediRuolo, chiudiSessioniDi } from "@/lib/sessione";
 import { registra } from "@/lib/registro";
+import { operatoreDiProva } from "@/lib/demo";
 import { MIN_PASSWORD, improntaPassword, verificaPassword } from "@/lib/password";
 
 export async function cambiaPassword(_p: { errore?: string; ok?: string }, form: FormData) {
   const op = await richiediRuolo();
+  if (await operatoreDiProva(op.login)) return { errore: "Sito dimostrativo: la password degli operatori di prova non si può cambiare, così resta valida per tutti." };
   const attuale = String(form.get("attuale") ?? "");
   const nuova = String(form.get("nuova") ?? "");
   const conferma = String(form.get("conferma") ?? "");

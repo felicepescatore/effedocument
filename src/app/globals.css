@@ -561,3 +561,16 @@ td .allegato { max-width: none; }
 .password-valore { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .password-valore code { font-size: 1.35rem; letter-spacing: .06em; font-weight: 700; background: var(--paper); padding: 6px 10px; border-radius: var(--r-1); user-select: all; }
 .reimposta .sotto { display: block; margin-bottom: 12px; }
+/* modalita' demo */
+.avviso-demo { background: var(--gold-tint); border-bottom: 1px solid var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 6px 16px; flex-wrap: wrap; padding: 8px 16px; font-size: .92rem; text-align: center; }
+.avviso-demo p { margin: 0; }
+.avviso-demo a { color: var(--ink); font-weight: 700; }
+.credenziali-demo { border: 1px solid var(--gold); background: var(--gold-tint); border-radius: var(--r-1); padding: 12px 14px; margin-bottom: 18px; font-size: .92rem; }
+.credenziali-demo p { margin: 0 0 8px; }
+.credenziali-demo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.credenziali-demo code { font-weight: 700; background: var(--paper); padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.credenziali-demo span { color: var(--muted); }
+.elenco-punti { margin: 0 0 14px; padding-left: 20px; }
+.elenco-punti li { margin: 4px 0; }
+.azioni-modulo { display: flex; gap: 12px; flex-wrap: wrap; }
+.azioni-modulo form .piede-modulo { border: 0; padding: 0; margin: 0; }

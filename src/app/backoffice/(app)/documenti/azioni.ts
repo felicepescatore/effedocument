@@ -1,4 +1,5 @@
 "use server";
+import { demoAttiva } from "@/lib/demo";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
@@ -110,13 +111,14 @@ export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
   if (!d) return { errore: "Documento non trovato." };
   if (!puoRispondere(op, d)) return { errore: "La risposta si invia quando il documento è validato." };
   if (!d.email_utente) return { errore: "Il richiedente non ha un indirizzo email." };
-  if (!emailConfigurata()) return { errore: "L'invio email non è configurato: imposta le variabili SMTP_HOST, SMTP_USER, SMTP_PASSWORD ed EMAIL_MITTENTE." };
+  const demo = await demoAttiva();
+  if (!demo && !emailConfigurata()) return { errore: "L'invio email non è configurato: imposta le variabili SMTP_HOST, SMTP_USER, SMTP_PASSWORD ed EMAIL_MITTENTE." };
   const [r] = await risposte(id);
   if (!r) return { errore: "Non c'è una risposta da inviare." };
   const prot = await etichetta(d.protocollo);
   const conf = await configurazione();
   const [cc] = await sql<{ email: string }[]>`select email from operatori where id = ${d.id_assegnatario}`;
-  try {
+  if (!demo) try {
     await inviaEmail({
       a: d.email_utente, cc: cc?.email || undefined, mittente: conf.email_mittente || undefined,
       oggetto: `Risposta${nomeOrganizzazione(conf) ? " di " + nomeOrganizzazione(conf) : ""} relativa al documento ${prot}`,
@@ -127,7 +129,7 @@ export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
     return { errore: "Invio non riuscito: controlla la configurazione SMTP e riprova." };
   }
   await sql`update risposte set inviata = now() where id = ${r.id}`;
-  await registra(`${prot}: risposta inviata a ${d.email_utente}`, op.id);
+  await registra(`${prot}: risposta ${demo ? "segnata come inviata (demo, nessuna email)" : "inviata"} a ${d.email_utente}`, op.id);
   revalidatePath(`/backoffice/documenti/${id}`);
   redirect(`/backoffice/documenti/${id}?inviata=1`);
 }

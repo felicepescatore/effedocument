@@ -5,7 +5,8 @@ import { RUOLO } from "@/lib/dominio";
 import { cancellaDatiEsempio, datiEsempioPresenti } from "@/lib/dati-esempio.mjs";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
-import { caricaEsempio, cancellaEsempio } from "../azioni";
+import { caricaEsempio, cancellaEsempio, impostaDemo, ripristinaDemoOra } from "../azioni";
+import { ORA_RIPRISTINO, demoAttiva } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "Dati di esempio" };
 
@@ -20,10 +21,12 @@ function Elenco({ c }: { c: Record<string, number> }) {
   return <ul className="conteggi">{l.map(([n, molti, uno]) => <li key={molti}><strong>{n}</strong> {n === 1 ? uno : molti}</li>)}</ul>;
 }
 
-export default async function DatiEsempio({ searchParams }: { searchParams: Promise<{ caricati?: string; cancellati?: string }> }) {
+export default async function DatiEsempio({ searchParams }: { searchParams: Promise<{ caricati?: string; cancellati?: string; demo?: string; ripristinata?: string }> }) {
   await richiediRuolo(RUOLO.AMMINISTRATORE);
   const sp = await searchParams;
   const presenti = await datiEsempioPresenti(sql);
+  const demo = await demoAttiva();
+  const [{ ultimo }] = await sql<{ ultimo: Date | null }[]>`select (select demo_ripristino from configurazione where id = 1) ultimo`;
   // che cosa c'e' gia' nel database (gli amministratori non contano)
   const [esistenti] = await sql<Record<string, number>[]>`
     select (select count(*)::int from documenti) documenti, (select count(*)::int from operatori where ruolo <> 0) operatori,
@@ -38,6 +41,37 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
       <div className="contenuto">
         {sp.caricati && <Messaggio>Dati di esempio caricati: {Number(sp.caricati)} documenti, 5 operatori, 3 uffici, 3 tipologie con 5 servizi, avvisi e domande frequenti. Per provarli esci ed entra per esempio come «responsabile», password «responsabile».</Messaggio>}
         {sp.cancellati && <Messaggio>Dati di esempio cancellati. Gli amministratori e i dati che non venivano dall&apos;esempio sono rimasti.</Messaggio>}
+
+        {sp.demo === "1" && <Messaggio>Modalità demo attiva: i dati di esempio sono stati appena ripristinati.</Messaggio>}
+        {sp.demo === "0" && <Messaggio>Modalità demo disattivata. I dati restano come sono: se non ti servono più, cancellali qui sotto.</Messaggio>}
+        {sp.ripristinata && <Messaggio>Demo ripristinata: i dati sono tornati quelli di esempio.</Messaggio>}
+
+        <section className="pannello pannello-stretto">
+          <h2>Modalità demo</h2>
+          {demo ? (
+            <>
+              <p><strong>Attiva.</strong> Il sito si presenta come dimostrativo e chiunque può entrare con gli operatori di prova.</p>
+              <ul className="elenco-punti">
+                <li>Ogni notte alle {ORA_RIPRISTINO} i dati di esempio vengono cancellati e ricaricati, insieme a quanto i visitatori vi hanno aggiunto.{ultimo && ` Ultimo ripristino: ${ultimo.toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" })}.`}</li>
+                <li>Gli operatori di prova non possono cambiare la propria password.</li>
+                <li>Le risposte ai richiedenti non partono per email: vengono solo segnate come inviate.</li>
+              </ul>
+              <div className="azioni-modulo">
+                <ModuloAzione azione={ripristinaDemoOra} pulsante="Ripristina adesso" pulsanteClasse="secondario"><span /></ModuloAzione>
+                <ModuloAzione azione={impostaDemo} pulsante="Disattiva la modalità demo" pulsanteClasse="secondario"><input type="hidden" name="attiva" value="0" /></ModuloAzione>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>Trasforma il sito in una demo pubblica: carica i dati di esempio, mostra a tutti come entrare con gli operatori di prova, li ripristina ogni notte alle {ORA_RIPRISTINO}, impedisce di cambiarne la password e non invia email.</p>
+              <ModuloAzione azione={impostaDemo} pulsante="Attiva la modalità demo">
+                <input type="hidden" name="attiva" value="1" />
+                <p className="sotto">Usala solo su un sito che non contiene dati veri: ogni notte tutto ciò che sta nei servizi di esempio viene cancellato. Gli amministratori non vengono toccati e restano gli unici con accesso all&apos;amministrazione.</p>
+                <label className="scelta"><input type="checkbox" name="conferma" required />Questo sito non contiene dati veri: attiva la demo</label>
+              </ModuloAzione>
+            </>
+          )}
+        </section>
 
         <section className="pannello pannello-stretto">
           <h2>Che cosa contengono</h2>
