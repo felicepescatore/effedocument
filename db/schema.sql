@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS servizi_operatori (
   PRIMARY KEY (id_servizio, id_operatore)
 );
 
--- Chi ha inviato almeno un documento (cittadini, organizzazioni)
+-- Chi ha inviato almeno un documento (utenti, organizzazioni)
 CREATE TABLE IF NOT EXISTS utenti (
   id       serial PRIMARY KEY,
   nome     varchar(80)  NOT NULL DEFAULT '',
