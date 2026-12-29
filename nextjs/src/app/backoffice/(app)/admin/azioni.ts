@@ -1,0 +1,135 @@
+"use server";
+import bcrypt from "bcryptjs";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { sql } from "@/lib/db";
+import { richiediRuolo } from "@/lib/sessione";
+import { RUOLO, RUOLI, dataIso } from "@/lib/dominio";
+import { registra } from "@/lib/registro";
+import { EMAIL_RE } from "@/lib/protocollo";
+
+export type Esito = { errore?: string; ok?: string };
+const admin = () => richiediRuolo(RUOLO.AMMINISTRATORE);
+const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const idOpz = (f: FormData, k: string) => { const n = Number(f.get(k)); return Number.isInteger(n) && n > 0 ? n : null; };
+
+/** Attiva o disattiva una riga (abilitaDisabilita della versione PHP) */
+export async function abilita(tabella: "uffici" | "servizi" | "operatori" | "extra", id: number, percorso: string) {
+  const op = await admin();
+  if (tabella === "operatori" && id === op.id) return; // non ci si disattiva da soli
+  if (tabella === "uffici") await sql`update uffici set abilitato = not abilitato where id = ${id}`;
+  if (tabella === "servizi") await sql`update servizi set abilitato = not abilitato where id = ${id}`;
+  if (tabella === "operatori") await sql`update operatori set abilitato = not abilitato where id = ${id}`;
+  if (tabella === "extra") await sql`update extra set abilitato = not abilitato where id = ${id}`;
+  await registra(`${tabella} ${id}: attivazione cambiata`, op.id);
+  revalidatePath(percorso);
+}
+
+export async function eliminaExtra(id: number, percorso: string) {
+  const op = await admin();
+  await sql`delete from extra where id = ${id}`;
+  await registra(`extra ${id} eliminato`, op.id);
+  revalidatePath(percorso);
+}
+
+// ---------------- uffici ----------------
+export async function salvaUfficio(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const id = idOpz(f, "id");
+  const nome = t(f, "nome"), descrizione = t(f, "descrizione"), abilitato = f.get("abilitato") === "on";
+  if (!nome) return { errore: "Scrivi il nome dell'ufficio." };
+  if (nome.length > 40) return { errore: "Il nome può avere al massimo 40 caratteri." };
+  if (id) await sql`update uffici set nome = ${nome}, descrizione = ${descrizione}, abilitato = ${abilitato} where id = ${id}`;
+  else await sql`insert into uffici (nome, descrizione, abilitato) values (${nome}, ${descrizione}, ${abilitato})`;
+  await registra(`ufficio "${nome}" ${id ? "modificato" : "inserito"}`, op.id);
+  redirect("/backoffice/admin/uffici?fatto=1");
+}
+
+// ---------------- servizi e tipologie ----------------
+export async function salvaServizio(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const id = idOpz(f, "id");
+  const nome = t(f, "nome"), padre = idOpz(f, "padre"), ufficio = idOpz(f, "ufficio");
+  const workflow = f.get("workflow") === "1" ? 1 : 0, abilitato = f.get("abilitato") === "on";
+  if (!nome) return { errore: padre ? "Scrivi il nome del servizio." : "Scrivi il nome della tipologia." };
+  if (padre) {
+    const [p] = await sql`select 1 from servizi where id = ${padre} and id_padre is null`;
+    if (!p || padre === id) return { errore: "Scegli la tipologia a cui appartiene il servizio." };
+  }
+  if (id) {
+    if (padre) { const [figli] = await sql`select 1 from servizi where id_padre = ${id} limit 1`; if (figli) return { errore: "Questa tipologia contiene dei servizi: non può diventare a sua volta un servizio." }; }
+    await sql`update servizi set nome = ${nome}, id_padre = ${padre}, id_ufficio = ${ufficio}, workflow = ${workflow}, abilitato = ${abilitato} where id = ${id}`;
+  } else {
+    await sql`insert into servizi (nome, id_padre, id_ufficio, workflow, abilitato) values (${nome}, ${padre}, ${ufficio}, ${workflow}, ${abilitato})`;
+  }
+  await registra(`${padre ? "servizio" : "tipologia"} "${nome}" ${id ? "modificato" : "inserito"}`, op.id);
+  redirect("/backoffice/admin/servizi?fatto=1");
+}
+
+// ---------------- operatori ----------------
+export async function salvaOperatore(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const id = idOpz(f, "id");
+  const nome = t(f, "nome"), cognome = t(f, "cognome"), email = t(f, "email"), login = t(f, "login"), password = String(f.get("password") ?? "");
+  const ruolo = Number(f.get("ruolo"));
+  const abilitato = f.get("abilitato") === "on";
+  const servizi = f.getAll("servizi").map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  if (!nome || !cognome) return { errore: "Scrivi nome e cognome." };
+  if (!/^[A-Za-z0-9._@-]{3,40}$/.test(login)) return { errore: "Il nome utente deve avere da 3 a 40 caratteri tra lettere, numeri e . _ - @" };
+  if (email && !EMAIL_RE.test(email)) return { errore: "L'indirizzo email non è valido." };
+  if (!(ruolo >= 0 && ruolo < RUOLI.length)) return { errore: "Scegli il ruolo." };
+  if (!id && password.length < 8) return { errore: "La password deve avere almeno 8 caratteri." };
+  if (id && password && password.length < 8) return { errore: "La nuova password deve avere almeno 8 caratteri." };
+  if (id === op.id && (ruolo !== RUOLO.AMMINISTRATORE || !abilitato)) return { errore: "Non puoi togliere a te stesso il ruolo di amministratore né disattivarti." };
+  const [doppio] = await sql`select 1 from operatori where lower(login) = lower(${login}) and id <> ${id ?? 0}`;
+  if (doppio) return { errore: `Il nome utente "${login}" è già usato da un altro operatore.` };
+
+  const hash = password ? await bcrypt.hash(password, 10) : null;
+  await sql.begin(async (tx) => {
+    let idOp = id;
+    if (id) {
+      await tx`update operatori set nome = ${nome}, cognome = ${cognome}, email = ${email}, login = ${login}, ruolo = ${ruolo}, abilitato = ${abilitato}
+               ${hash ? tx`, password = ${hash}` : tx``} where id = ${id}`;
+    } else {
+      const [r] = await tx<{ id: number }[]>`insert into operatori (nome, cognome, email, login, ruolo, abilitato, password)
+        values (${nome}, ${cognome}, ${email}, ${login}, ${ruolo}, ${abilitato}, ${hash}) returning id`;
+      idOp = r.id;
+    }
+    await tx`delete from servizi_operatori where id_operatore = ${idOp}`;
+    // i servizi contano per responsabili, collaboratori e supervisori
+    if ([RUOLO.RESPONSABILE, RUOLO.COLLABORATORE, RUOLO.SUPERVISORE].includes(ruolo as 1 | 2 | 5))
+      for (const s of new Set(servizi)) await tx`insert into servizi_operatori (id_servizio, id_operatore) values (${s}, ${idOp}) on conflict do nothing`;
+  });
+  await registra(`operatore "${login}" ${id ? "modificato" : "inserito"}`, op.id);
+  redirect("/backoffice/admin/operatori?fatto=1");
+}
+
+// ---------------- avvisi e domande frequenti ----------------
+export async function salvaExtra(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const id = idOpz(f, "id");
+  const tipo = f.get("tipo") === "1" ? 1 : 0;
+  const titolo = t(f, "titolo"), breve = t(f, "breve"), testo = t(f, "testo"), servizio = idOpz(f, "servizio"), abilitato = f.get("abilitato") === "on";
+  const data = dataIso(t(f, "data")) ?? new Date().toISOString().slice(0, 10);
+  if (!titolo) return { errore: tipo ? "Scrivi la domanda." : "Scrivi il titolo dell'avviso." };
+  if (!testo) return { errore: tipo ? "Scrivi la risposta." : "Scrivi il testo dell'avviso." };
+  if (id) await sql`update extra set titolo = ${titolo}, breve = ${breve}, testo = ${testo}, id_servizio = ${servizio}, abilitato = ${abilitato}, data = ${data} where id = ${id} and tipo = ${tipo}`;
+  else await sql`insert into extra (tipo, titolo, breve, testo, id_servizio, abilitato, data) values (${tipo}, ${titolo}, ${breve}, ${testo}, ${servizio}, ${abilitato}, ${data})`;
+  await registra(`${tipo ? "domanda frequente" : "avviso"} "${titolo}" ${id ? "modificato" : "inserito"}`, op.id);
+  redirect(`/backoffice/admin/${tipo ? "faq" : "avvisi"}?fatto=1`);
+}
+
+// ---------------- configurazione ----------------
+export async function salvaConfigurazione(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const ente = t(f, "ente"), sigla = t(f, "sigla"), ldap = f.get("ldap") === "on", server = t(f, "ldap_server"), dn = t(f, "ldap_dn"), mittente = t(f, "email_mittente");
+  if (!ente) return { errore: "Scrivi il nome dell'ente." };
+  if (!/^[A-Za-z]{1,4}$/.test(sigla)) return { errore: "La sigla deve avere da 1 a 4 lettere: precede il numero di protocollo." };
+  if (ldap && !/^ldaps?:\/\//.test(server)) return { errore: "Con l'accesso LDAP serve l'indirizzo del server, ad esempio ldaps://ldap.ente.it" };
+  if (mittente && !EMAIL_RE.test(mittente)) return { errore: "L'indirizzo del mittente non è valido." };
+  await sql`insert into configurazione (id, ente, ente_sigla, ldap, ldap_server, ldap_dn, email_mittente) values (1, ${ente}, ${sigla}, ${ldap}, ${server}, ${dn}, ${mittente})
+            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla, ldap = excluded.ldap, ldap_server = excluded.ldap_server, ldap_dn = excluded.ldap_dn, email_mittente = excluded.email_mittente`;
+  await registra("configurazione aggiornata", op.id);
+  revalidatePath("/", "layout");
+  return { ok: "Configurazione salvata." };
+}
