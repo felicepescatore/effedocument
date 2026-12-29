@@ -42,7 +42,7 @@ export default async function Configurazione() {
 
         <section className="pannello pannello-stretto" id="casella">
           <h2>Configurazione email</h2>
-          <p className="sotto">È la casella da cui partono le risposte ai richiedenti. Va bene una casella che hai già; su Microsoft 365 e Google Workspace serve una password per le app.</p>
+          <p className="sotto">È la casella da cui partono le risposte ai richiedenti. Va bene una casella che hai già; se il tuo provider usa la verifica in due passaggi, serve una password per le app.</p>
           {casella.origine === "nessuna" && <Messaggio tipo="info">Nessuna casella impostata: le risposte ai richiedenti non possono ancora partire.</Messaggio>}
           {casella.origine === "variabili" && <Messaggio tipo="info">Ora le email partono dalla casella delle variabili d&apos;ambiente del sito ({casella.host}). Se la imposti qui, vale questa.</Messaggio>}
           <ModuloAzione azione={salvaCasella} pulsante="Salva la configurazione email">
