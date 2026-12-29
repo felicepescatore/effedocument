@@ -11,10 +11,11 @@ async def entra(b, u, p):
     await pg.goto(B + "/backoffice/accesso"); await pg.fill("#login", u); await pg.fill("#password", p); await pg.click("button[type=submit]"); await pg.wait_for_load_state("networkidle")
     return pg
 
-async def invia(b, oggetto):
+async def invia(b, oggetto, allegato=None):
     s = await (await b.new_context()).new_page()
     await s.goto(B + "/sportello/invia"); await s.click("a.servizio:has-text('Certificati')"); await s.wait_for_selector("#nome")
     await s.fill("#nome", "Ugo"); await s.fill("#cognome", "Neri"); await s.fill("#email", "ugo.neri@example.com"); await s.fill("#oggetto", oggetto)
+    if allegato: await s.set_input_files("#allegato", allegato)
     await s.click("main button[type=submit]"); await s.wait_for_url(re.compile("ricevuta"))
 
 async def main():
@@ -33,11 +34,19 @@ async def main():
         r = await entra(b, "responsabile", "responsabile")
         await r.goto(B + "/backoffice/password"); assert await r.locator("text=non si può cambiare").count() == 1 and await r.locator("#nuova").count() == 0
         print("OK gli operatori di prova non cambiano la password")
-        await invia(b, "Richiesta di un visitatore della demo, da togliere")
+        open("/tmp/effe-demo.pdf", "wb").write(b"%PDF-1.4\n%demo\n")
+        await invia(b, "Richiesta di un visitatore della demo, da togliere", "/tmp/effe-demo.pdf")
+        nome = leggi("select allegato from documenti where oggetto like '%visitatore della demo%'")
+        cartella = os.environ.get("EFFE_UPLOADS", "uploads"); file = os.path.join(cartella, nome)
+        assert nome and os.path.exists(file), file
+        os.utime(file, (time.time() - 7200, time.time() - 7200))  # caricato due ore fa
+        recente = os.path.join(cartella, "invio-appena-caricato.pdf"); open(recente, "wb").write(b"x")  # un invio in corso
         assert int(leggi("select count(*) from documenti")) == int(iniziali) + 1
         await ad.goto(B + "/backoffice/admin/esempio"); await ad.get_by_role("button", name="Ripristina adesso").click(); await ad.wait_for_url(re.compile("ripristinata=1"))
         assert leggi("select count(*) from documenti") == iniziali and leggi("select count(*) from documenti where oggetto like '%visitatore della demo%'") == "0"
-        print("OK «Ripristina adesso» toglie quanto aggiunto dai visitatori e ricarica gli esempi")
+        assert not os.path.exists(file), "l'allegato del visitatore doveva sparire"
+        assert os.path.exists(recente), "un file caricato da meno di un'ora resta"; os.remove(recente)
+        print("OK «Ripristina adesso» toglie quanto aggiunto dai visitatori, compresi i loro allegati, e ricarica gli esempi")
         await invia(b, "Altra richiesta di un visitatore, per la notte")
         leggi("update configurazione set demo_ripristino = now() - interval '2 days'")
         await anon.goto(B + "/sportello")

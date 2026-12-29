@@ -79,7 +79,7 @@ Per usare il sito come demo pubblica, dall'amministrazione apri «Dati di esempi
 - in cima a ogni pagina compare la striscia «Sito dimostrativo» e la pagina di accesso mostra gli
   operatori di prova (`protocollo`, `responsabile`, `collaboratore`, `supervisore`, `report`, password uguale al nome utente);
 - ogni notte alle 3 (ora italiana) i dati di esempio vengono cancellati e ricaricati, con tutto ciò che i
-  visitatori vi hanno aggiunto. Non serve configurare nulla su Vercel: se ne accorge la prima visita dopo
+  visitatori vi hanno aggiunto, allegati compresi (in Vercel Blob restano solo i file ancora usati). Non serve configurare nulla su Vercel: se ne accorge la prima visita dopo
   le 3. Dalla stessa pagina c'è anche «Ripristina adesso»;
 - gli operatori di prova non possono cambiare la propria password;
 - le risposte ai richiedenti non partono per email: vengono solo segnate come inviate.

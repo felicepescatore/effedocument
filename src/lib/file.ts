@@ -1,7 +1,7 @@
 import "server-only";
-import { mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile, readdir, stat, unlink } from "node:fs/promises";
 import path from "node:path";
-import { put, get } from "@vercel/blob";
+import { put, get, list, del } from "@vercel/blob";
 import { MAX_ALLEGATO } from "./dominio";
 
 const CARTELLA = path.join(process.cwd(), "uploads");
@@ -64,4 +64,32 @@ function tipoDaEstensione(n: string) {
   return ({ pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", txt: "text/plain; charset=utf-8",
     doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", zip: "application/zip",
     xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", odt: "application/vnd.oasis.opendocument.text" } as Record<string, string>)[e] ?? "application/octet-stream";
+}
+
+/**
+ * Cancella gli allegati che nessun documento, assegnazione o risposta usa piu'.
+ * Tocca solo i file caricati da almeno un'ora, per non togliere quelli di un invio in corso.
+ * Restituisce quanti ne ha cancellati.
+ */
+export async function cancellaAllegatiOrfani(usati: Set<string>, oreMinime = 1): Promise<number> {
+  const limite = Date.now() - oreMinime * 3600_000;
+  let cancellati = 0;
+  if (usaBlob()) {
+    let cursor: string | undefined;
+    do {
+      const pagina = await list({ prefix: "allegati/", cursor, limit: 1000 });
+      const via = pagina.blobs.filter((b) => !usati.has(b.pathname.slice("allegati/".length)) && b.uploadedAt.getTime() < limite).map((b) => b.url);
+      if (via.length) { await del(via); cancellati += via.length; }
+      cursor = pagina.hasMore ? pagina.cursor : undefined;
+    } while (cursor);
+    return cancellati;
+  }
+  let nomi: string[] = [];
+  try { nomi = await readdir(CARTELLA); } catch { return 0; }
+  for (const n of nomi) {
+    if (usati.has(n)) continue;
+    const f = path.join(CARTELLA, n);
+    try { if ((await stat(f)).mtimeMs < limite) { await unlink(f); cancellati++; } } catch { /* gia' tolto */ }
+  }
+  return cancellati;
 }

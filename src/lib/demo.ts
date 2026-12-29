@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { databaseConfigurato, sql } from "./db";
 import { improntaPassword } from "./password";
+import { cancellaAllegatiOrfani } from "./file";
 import { LOGIN_ESEMPIO, caricaDatiEsempio, cancellaDatiEsempio } from "./dati-esempio.mjs";
 
 /** Ora (Europe/Rome) a cui ogni notte la demo torna ai dati di esempio. */
@@ -23,12 +24,20 @@ export async function operatoreDiProva(login: string): Promise<boolean> {
   return (await demoAttiva()) && LOGIN_ESEMPIO.includes(login.toLowerCase());
 }
 
-/** Toglie i dati di esempio (e quanto vi si e' aggiunto) e li ricarica da capo. */
+/** Toglie i dati di esempio (e quanto vi si e' aggiunto), li ricarica da capo e cancella i file rimasti senza documento. */
 export async function ripristinaDemo(): Promise<void> {
   await cancellaDatiEsempio(sql);
   await caricaDatiEsempio(sql, improntaPassword);
   await sql`delete from tentativi`;
   await sql`update configurazione set demo_ripristino = now() where id = 1`;
+  try {
+    const righe = await sql<{ nome: string }[]>`
+      select allegato as nome from documenti where allegato <> '' union select allegato from assegnazioni where allegato <> ''
+      union select allegato from risposte where allegato <> ''`;
+    await cancellaAllegatiOrfani(new Set(righe.map((r) => r.nome)));
+  } catch (e) {
+    console.error("pulizia degli allegati della demo non riuscita", e);
+  }
 }
 
 /**
