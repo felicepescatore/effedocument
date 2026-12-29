@@ -1,14 +1,119 @@
-Nato nel 2010 e rinnovato nel 2026, eFFe Document è la gestione documentale open source per enti e uffici: i cittadini inviano richieste da uno sportello online e ricevono subito il protocollo con codice a barre, gli uffici le lavorano con workflow semplici o avanzati fino alla risposta. PHP 8.5, MySQL, sicuro e responsive.
+# eFFe Document 2.0.0
 
-Consente di:
+Riscrittura di eFFe Document in **TypeScript con Next.js e React**, con database **PostgreSQL**.
+Replica le funzioni della versione PHP del 2010 (l'ultima, la 1.5.0, resta nel ramo `versione-php` e nel tag `v1.5.0`): sportello pubblico con
+invio delle richieste e protocollo immediato, protocollo in ingresso e in uscita, workflow semplice e
+avanzato, assegnazioni, risposte via email, ricerca, report con esportazione in PDF ed Excel,
+codice a barre, amministrazione di servizi, uffici, operatori, avvisi e domande frequenti, accesso LDAP.
 
-- gestire i documenti in ingresso/uscita della propria organizzare
-- gestire il flusso interno dei documenti attraverso due workflow integrati;
-- gestire la protocollazione con la generazione del bar code;
-- assegnare utenze specifiche ai vari task del workflow;
-- realizzare un sistema automatizzato di ticketing online
-.... molto altro
-  
-Tutte le informazioni per iniziare velocemente ad usare il software sono presenti nella Guida Veloce.
+Si pubblica gratis su **Vercel** (piano Hobby) con un database **Neon** (piano Free).
 
-eFFe Document è rilasciato con licenza GPL
+## Pubblicare su Vercel con Neon
+
+Serve un account GitHub con accesso a questo repository. Bastano pochi minuti e nessuna riga di comando.
+
+1. Su [vercel.com](https://vercel.com) entra con GitHub e scegli **Add New → Project**, poi importa il repository `effedocument`
+   lasciando le impostazioni proposte (il framework, Next.js, viene riconosciuto da solo). Premi **Deploy**.
+2. Nel progetto apri **Storage → Create Database → Neon** (Postgres), accetta i valori proposti e collegalo al progetto.
+   Vercel aggiunge da solo la variabile `DATABASE_URL`.
+3. Sempre in **Storage**, crea un **Blob** store e collegalo: serve per gli allegati.
+4. Apri **Deployments** e scegli **Redeploy** sull'ultimo deploy, perché le nuove variabili valgano.
+
+Le tabelle si creano da sole (alla build e, se serve, alla prima richiesta). Da quel momento ogni push su `main`
+pubblica una nuova versione.
+
+### Il primo amministratore
+
+Dopo l'installazione non esiste nessun utente e non ci sono password iniziali. Il sito riconosce il proprietario
+perché è l'unico che può leggere il database:
+
+1. apri `/backoffice` (o *Area operatori* dalla pagina iniziale): compare **Crea il primo utente**;
+2. premi **Prepara il codice**: il sito lo scrive nel database e non lo mostra;
+3. su Vercel apri **Storage**, il database, la tabella `codice_proprietario` e copia il valore di `codice`
+   (oppure esegui `select codice from public.codice_proprietario;`);
+4. nella pagina scrivi codice, nome, cognome, nome utente e password (almeno 12 caratteri) e premi **Crea ed entra**.
+
+Il codice vale un'ora e una volta sola. Se l'unico amministratore non riesce più a entrare, dalla pagina di accesso
+c'è **Sono l'unico amministratore e non riesco a entrare**: stesso modulo, con il nome utente esistente ne cambia la
+password e chiude le sue sessioni aperte.
+
+Se qualcosa non va:
+
+- **«Non ancora attiva»**: manca `DATABASE_URL`, oppure non hai ripubblicato dopo averla aggiunta;
+- **compare l'accesso invece di «Crea il primo utente»**: il database contiene già degli utenti; se è quello giusto, usa il recupero;
+- **la tabella del codice è vuota**: non hai premuto «Prepara il codice», il codice è già stato usato o stai guardando un altro database o un altro ramo di Neon;
+- **«I dati non sono corretti»**: codice sbagliato o scaduto, preparane un altro.
+
+### Dati di esempio
+
+Per provare il sistema senza inserire tutto a mano, l'amministratore può caricare i dati di esempio dalla
+**Panoramica** (pulsante *Carica i dati di esempio*): 3 uffici, 3 tipologie con 5 servizi (una con workflow avanzato),
+un operatore per ruolo, 9 documenti in stati diversi, avvisi e domande frequenti. Sono gli stessi della demo interattiva.
+Gli operatori di prova hanno password uguale al nome utente:
+
+| Nome utente | Ruolo |
+| --- | --- |
+| protocollo | protocollatore |
+| responsabile | responsabile del servizio |
+| collaboratore | collaboratore |
+| supervisore | supervisore |
+| report | visualizzatore report |
+
+I dati si aggiungono a quelli esistenti: non caricarli su un sito con dati veri, e disattiva gli operatori di prova
+quando non servono più.
+
+### Variabili d'ambiente
+
+| Variabile | Obbligatoria | A cosa serve |
+| --- | --- | --- |
+| `DATABASE_URL` | sì | Database PostgreSQL. Con Neon la aggiunge Vercel. |
+| `BLOB_READ_WRITE_TOKEN` o `BLOB_STORE_ID` | in produzione | Allegati su Vercel Blob (privato). Li aggiunge Vercel collegando lo store. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | per le email | Server per inviare le risposte ai richiedenti. |
+| `EMAIL_MITTENTE` | per le email | Indirizzo del mittente (altrimenti quello in *Configurazione*). |
+| `EFFE_DATI_ESEMPIO` | no | Con `1`, `npm run db:setup` carica anche i dati di esempio. |
+
+Limiti dei piani gratuiti: Vercel Hobby è per uso non commerciale; Neon Free offre 1 GB di dati per progetto e
+sospende il database dopo 5 minuti senza richieste (la prima pagina dopo una pausa impiega qualche secondo).
+Il caricamento degli allegati è limitato a 3 MB, come nella versione PHP.
+
+## Sviluppo in locale
+
+Servono Node.js 22 o successivo e PostgreSQL.
+
+```bash
+cp .env.example .env.local      # imposta DATABASE_URL
+npm install
+npm run db:setup                # tabelle (EFFE_DATI_ESEMPIO=1 per i dati di esempio)
+npm run dev                     # http://localhost:3000
+```
+
+In locale gli allegati vanno nella cartella `uploads/`.
+
+Test:
+
+- `TEST_DATABASE_URL=postgres://.../effe_test npm test`: il primo amministratore e il codice del proprietario
+  (su un database usa e getta, perché le tabelle vengono cancellate);
+- con il server avviato e Playwright installato (`pip install playwright`):
+  `EFFE_URL=http://localhost:3000 DATABASE_URL=... python3 test/primo-amministratore.py` su un database vuoto, poi
+  `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
+  validazione, supervisore, protocollo in uscita, report).
+
+## Com'è fatto
+
+- `src/app/sportello`: l'area pubblica (invio in tre passi, avvisi, domande frequenti, ricerca).
+- `src/app/backoffice`: accesso, documenti, workflow, protocollo, ricerca, report, amministrazione.
+- `src/lib/dominio.ts`: stati, ruoli, priorità e regole del workflow, identiche a `common/core/core.php`.
+- `src/lib/dati.ts`, `src/lib/protocollo.ts`, `src/lib/report.ts`: accesso al database, protocollazione, report.
+- `db/schema.sql`: struttura del database; `src/lib/dati-esempio.mjs`: dati di esempio.
+- `src/lib/proprietario.ts`, `src/app/api/proprietario`: creazione del primo amministratore.
+
+Differenze rispetto alla versione PHP:
+
+- nessun utente o password predefiniti: il primo amministratore si crea con il codice del proprietario;
+- password degli operatori salvate solo come impronta (scrypt), di almeno 12 caratteri; sessioni nel database
+  (nel cookie un segreto casuale, nel database solo la sua impronta), chiuse quando cambia la password;
+- al massimo 10 tentativi di accesso falliti ogni 15 minuti dallo stesso indirizzo;
+- gli allegati si aprono solo da operatori collegati;
+- le note e le risposte sono testo semplice (niente editor HTML);
+- il numero di protocollo viene assegnato dentro una transazione, quindi due invii contemporanei non prendono lo stesso numero;
+- il registro delle operazioni sta nella tabella `registro` invece che in un file.

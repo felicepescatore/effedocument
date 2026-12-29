@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { operatoreCorrente, paginaIniziale } from "@/lib/sessione";
+import { databaseConfigurato, preparaTabelle, sql } from "@/lib/db";
+import { statoIniziale } from "@/lib/proprietario";
+import { configurazione } from "@/lib/dati";
+import { Icona } from "@/components/icone";
+import { ModuloAccesso } from "./ModuloAccesso";
+import { PrimoUtente } from "./PrimoUtente";
+
+export const metadata: Metadata = { title: "Accesso operatori" };
+export const dynamic = "force-dynamic";
+
+export default async function Accesso({ searchParams }: { searchParams: Promise<{ recupero?: string }> }) {
+  // la schermata la decide il server a ogni apertura
+  const stato = await statoIniziale(databaseConfigurato ? sql : null, preparaTabelle);
+  if (stato === "accesso" || stato === "primo-utente") {
+    const op = await operatoreCorrente();
+    if (op) redirect(paginaIniziale(op.ruolo));
+  }
+  const recupero = stato === "accesso" && (await searchParams).recupero === "1";
+  const conf = stato === "accesso" ? await configurazione() : null;
+
+  let titolo = "Accedi", sotto = "", corpo: React.ReactNode;
+  if (stato === "non-attiva") {
+    titolo = "Non ancora attiva";
+    corpo = <p className="messaggio messaggio-info"><Icona nome="info" />Il sito non ha ancora un database. Collegalo al progetto (su Vercel: Storage, Neon) e pubblica di nuovo.</p>;
+  } else if (stato === "riprova") {
+    titolo = "Riprova tra poco";
+    corpo = <p className="messaggio messaggio-errore"><Icona nome="avviso" />Il database non risponde. Se usi il piano gratuito di Neon può stare ripartendo dopo una pausa: ricarica la pagina tra qualche secondo.</p>;
+  } else if (stato === "primo-utente" || recupero) {
+    titolo = recupero ? "Recupera l'accesso" : "Crea il primo utente";
+    sotto = recupero
+      ? "Con un nome utente che esiste già ne cambi la password e lo riattivi come amministratore; con uno nuovo crei un altro amministratore."
+      : "Il sito è appena installato e non ha ancora utenti. Dimostra di essere il proprietario con un codice che si legge solo dal database.";
+    corpo = <PrimoUtente recupero={recupero} />;
+  } else {
+    sotto = conf?.ldap ? "Usa le credenziali di rete dell'ente." : "Usa il nome utente e la password che ti ha dato l'amministratore.";
+    corpo = (
+      <>
+        <ModuloAccesso />
+        <p className="recupero"><Link href="/backoffice/accesso?recupero=1">Sono l&apos;unico amministratore e non riesco a entrare</Link></p>
+      </>
+    );
+  }
+
+  return (
+    <div className="accesso">
+      <div className="accesso-lato">
+        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
+        <h2>Protocollo e pratiche dell&apos;ente in un unico posto.</h2>
+        <p>Area riservata agli operatori{conf?.ente ? ` di ${conf.ente}` : ""}: protocolla, assegna e segui ogni documento fino alla risposta.</p>
+      </div>
+      <div className="accesso-modulo">
+        <div className={`accesso-box${stato === "primo-utente" || recupero ? " larga" : ""}`}>
+          <h1>{titolo}</h1>
+          {sotto && <p className="sotto-titolo">{sotto}</p>}
+          {corpo}
+          <div className="accesso-piede">
+            {recupero ? <Link className="indietro" href="/backoffice/accesso">Torna all&apos;accesso</Link> : <Link className="indietro" href="/">Torna al sito</Link>}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/logofp.png" alt="FP" width={46} height={46} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
