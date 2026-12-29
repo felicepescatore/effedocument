@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ultimiExtra } from "@/lib/extra";
-import { configurazione } from "@/lib/dati";
+import { configurazione, nomeOrganizzazione } from "@/lib/dati";
 import { ElencoExtra } from "@/components/ElencoExtra";
 import { Icona } from "@/components/icone";
 
@@ -13,7 +13,7 @@ export default async function Sportello() {
   return (
     <>
       <div className="fo-intro">
-        <h1>Sportello documenti{conf.ente ? ` di ${conf.ente}` : ""}</h1>
+        <h1>Sportello documenti{nomeOrganizzazione(conf) ? ` di ${nomeOrganizzazione(conf)}` : ""}</h1>
         <p>Invia una richiesta o un documento agli uffici: ricevi subito un numero di protocollo. Prima di scrivere, controlla se la tua domanda ha già una risposta tra le domande frequenti.</p>
       </div>
       <div className="azioni">

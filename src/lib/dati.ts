@@ -11,6 +11,9 @@ export const configurazione = cache(async (): Promise<Configurazione> => {
   return c ?? { ente: "", ente_sigla: "", ldap: false, ldap_server: "", ldap_dn: "", email_mittente: "" };
 });
 
+/** Nome dell'organizzazione da mostrare: vuoto finche' resta quello provvisorio. */
+export const nomeOrganizzazione = (c: Configurazione | null | undefined) => (c?.ente && c.ente !== "La mia organizzazione" ? c.ente : "");
+
 export async function sigla() { return (await configurazione()).ente_sigla; }
 
 export type RigaDocumento = {
@@ -165,3 +168,20 @@ export async function etichetta(numero: number) { return protocolloCompleto(awai
 
 export const nomeOperatore = (o: { nome?: string | null; cognome?: string | null } | null | undefined) =>
   o ? `${o.nome ?? ""} ${o.cognome ?? ""}`.trim() : "";
+
+/** Pratiche aperte visibili all'operatore (per la pagina iniziale), le piu' urgenti prima. */
+export async function praticheAperte(op: Operatore, limite = 300) {
+  return sql<RigaDocumento[]>`${SELECT_DOC} where ${visibili(op)} and a.stato <> ${STATO.EVASO}
+    order by ${PRIORITA_SQL} desc, d.data asc, d.id asc limit ${limite}`;
+}
+
+/** Numeri per la pagina iniziale: quanto e' stato chiuso negli ultimi 30 giorni e protocollato oggi tra cio' che l'operatore vede. */
+export async function numeriOperatore(op: Operatore) {
+  const [r] = await sql<{ evase: number; oggi: number; mie_evase: number }[]>`
+    select count(*) filter (where a.stato = ${STATO.EVASO} and a.data >= current_date - 30)::int as evase,
+           count(*) filter (where d.data = current_date)::int as oggi,
+           count(*) filter (where a.stato = ${STATO.EVASO} and a.data >= current_date - 30
+             and exists (select 1 from assegnazioni x where x.id_documento = d.id and x.id_operatore = ${op.id}))::int as mie_evase
+    from documenti d join ${ULTIMA} a on a.id_documento = d.id where ${visibili(op)}`;
+  return r;
+}

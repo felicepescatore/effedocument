@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { richiediRuolo, RUOLI_DOCUMENTI } from "@/lib/sessione";
-import { collaboratoreInLavorazione, documento, etichetta, responsabileServizio, supervisore, risposte, configurazione } from "@/lib/dati";
+import { collaboratoreInLavorazione, documento, etichetta, responsabileServizio, supervisore, risposte, configurazione, nomeOrganizzazione } from "@/lib/dati";
 import { STATI, STATO, WF, RUOLO, puoAvanzare, puoCambiareAssegnatario, puoCambiareServizio, puoRispondere, prossimoStato, sceltePossibili } from "@/lib/dominio";
 import { salvaAllegato } from "@/lib/file";
 import { registra } from "@/lib/registro";
@@ -119,7 +119,7 @@ export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
   try {
     await inviaEmail({
       a: d.email_utente, cc: cc?.email || undefined, mittente: conf.email_mittente || undefined,
-      oggetto: `Risposta${conf.ente ? " di " + conf.ente : ""} relativa al documento ${prot}`,
+      oggetto: `Risposta${nomeOrganizzazione(conf) ? " di " + nomeOrganizzazione(conf) : ""} relativa al documento ${prot}`,
       testo: r.testo, allegato: r.allegato || undefined,
     });
   } catch (e) {

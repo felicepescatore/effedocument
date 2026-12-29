@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icona } from "./icone";
+import { UtenteBadge } from "./UtenteBadge";
 
-export function SiteBar() {
+export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } | null }) {
   const p = usePathname();
   const attiva = p.startsWith("/sportello/invia") ? "invia" : p.startsWith("/sportello/avvisi") ? "avvisi"
     : p.startsWith("/sportello/faq") || p.startsWith("/sportello/cerca") ? "faq" : p === "/sportello" ? "sportello" : "";
@@ -11,7 +12,10 @@ export function SiteBar() {
   return (
     <header className="sitebar">
       <div className="sitebar-in">
-        <Link className="brand" href="/sportello"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
+        <span className="brand-blocco">
+          <Link className="brand" href="/sportello"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
+          {utente && <UtenteBadge login={utente.login} ruolo={utente.ruolo} chiaro />}
+        </span>
         <nav aria-label="Sezioni">
           <Link href="/sportello" aria-current={cur("sportello")}>Sportello</Link>
           <Link href="/sportello/invia" aria-current={cur("invia")}>Invia un documento</Link>

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { operatoreCorrente, paginaIniziale } from "@/lib/sessione";
 import { databaseConfigurato, preparaTabelle, sql } from "@/lib/db";
 import { statoIniziale } from "@/lib/proprietario";
-import { configurazione } from "@/lib/dati";
+import { configurazione, nomeOrganizzazione } from "@/lib/dati";
 import { Icona } from "@/components/icone";
 import { ModuloAccesso } from "./ModuloAccesso";
 import { PrimoUtente } from "./PrimoUtente";
@@ -50,7 +50,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
       <div className="accesso-lato">
         <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
         <h2>Documenti protocollati, gestiti ed archiviati in un unico posto.</h2>
-        <p>Area riservata agli operatori{conf?.ente ? ` di ${conf.ente}` : ""}: protocolla, assegna e segui ogni documento fino alla risposta.</p>
+        <p>Area riservata agli operatori{nomeOrganizzazione(conf) ? ` di ${nomeOrganizzazione(conf)}` : ""}: protocolla, assegna e segui ogni documento fino alla risposta.</p>
       </div>
       <div className="accesso-modulo">
         <div className={`accesso-box${stato === "primo-utente" || recupero ? " larga" : ""}`}>

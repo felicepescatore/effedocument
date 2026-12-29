@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Icona } from "./icone";
 import type { Voce } from "@/lib/menu";
+import { UtenteBadge } from "./UtenteBadge";
 
-export function Sidebar({ voci, nome, ruolo, esci }: { voci: Voce[]; nome: string; ruolo: string; esci: () => Promise<void> }) {
+export function Sidebar({ voci, nome, ruolo, login, idRuolo, esci }: { voci: Voce[]; nome: string; ruolo: string; login: string; idRuolo: number; esci: () => Promise<void> }) {
   const percorso = usePathname();
   const [aperta, setAperta] = useState(false);
   // la voce attiva e' quella col prefisso piu' lungo che corrisponde al percorso
@@ -19,6 +20,7 @@ export function Sidebar({ voci, nome, ruolo, esci }: { voci: Voce[]; nome: strin
           <Icona nome={aperta ? "chiudi" : "menu"} titolo={aperta ? "Chiudi il menu" : "Apri il menu"} />
         </button>
       </div>
+      <div className="sidebar-utente"><UtenteBadge login={login} ruolo={idRuolo} /></div>
       <nav className="nav" aria-label="Menu principale">
         <ul>
           {voci.map((v) => (

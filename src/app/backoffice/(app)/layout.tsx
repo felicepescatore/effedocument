@@ -16,7 +16,7 @@ export default async function LayoutBackoffice({ children }: { children: React.R
   const op = await richiediRuolo();
   return (
     <div className="app">
-      <Sidebar voci={vociMenu(op.ruolo)} nome={nomeOperatore(op) || op.login} ruolo={RUOLI[op.ruolo]} esci={esci} />
+      <Sidebar voci={vociMenu(op.ruolo)} nome={nomeOperatore(op) || op.login} ruolo={RUOLI[op.ruolo]} login={op.login} idRuolo={op.ruolo} esci={esci} />
       <div className="main">
         {children}
         <Piede />

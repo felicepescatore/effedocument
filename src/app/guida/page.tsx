@@ -3,6 +3,9 @@ import Link from "next/link";
 import { Piede } from "@/components/Piede";
 import { Icona } from "@/components/icone";
 import { GUIDA } from "./contenuto";
+import { UtenteBadge } from "@/components/UtenteBadge";
+import { databaseConfigurato } from "@/lib/db";
+import { operatoreCorrente } from "@/lib/sessione";
 
 export const metadata: Metadata = { title: "Guida" };
 
@@ -15,12 +18,17 @@ const INDICE: [string, string, [string, string][]][] = [
   ["frontoffice", "Sportello", [["nuovo-documento", "Inviare un documento"]]],
 ];
 
-export default function Guida() {
+export const dynamic = "force-dynamic";
+
+export default async function Guida() {
+  const op = databaseConfigurato ? await operatoreCorrente().catch(() => null) : null;
   return (
     <>
       <header className="guida-barra">
-        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
-        <span className="guida-titolo">Guida</span>
+        <span className="brand-blocco">
+          <span><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link><span className="guida-titolo">Guida</span></span>
+          {op && <UtenteBadge login={op.login} ruolo={op.ruolo} />}
+        </span>
         <Link className="torna" href="/backoffice"><Icona nome="lucchetto" />Area operatori</Link>
         <Link className="torna torna-2" href="/"><Icona nome="casa" />Pagina iniziale</Link>
       </header>
