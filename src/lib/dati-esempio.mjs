@@ -2,18 +2,15 @@
 // Si caricano a comando dall'amministrazione (Panoramica, "Carica i dati di esempio")
 // oppure all'installazione con EFFE_DATI_ESEMPIO=1. Si aggiungono a quelli esistenti.
 
-export const LOGIN_ESEMPIO = ["protocollo", "responsabile", "collaboratore", "supervisore", "report"];
+export const LOGIN_ESEMPIO = ["protocollo", "responsabile", "collaboratore", "supervisore"];
+// operatori di esempio di versioni precedenti, tolti anch'essi quando si cancellano gli esempi
+const LOGIN_VECCHI = ["report"];
 
-const UFFICI = [
-  ["Protocollo generale", "Piano terra"],
-  ["Ufficio tecnico", "Primo piano"],
-  ["Tributi", "Secondo piano"],
-];
-// [nome, ufficio, workflow] e, per ciascuna, i servizi [nome, responsabile?]
+// [nome, workflow] e, per ciascuna, i servizi
 const TIPOLOGIE = [
-  ["Edilizia", "Ufficio tecnico", 0, ["Accesso agli atti", "SCIA e permessi"]],
-  ["Tributi", "Tributi", 1, ["Rimborso TARI", "Accertamenti IMU"]],
-  ["Servizi demografici", "Protocollo generale", 0, ["Certificati"]],
+  ["Edilizia", 0, ["Accesso agli atti", "SCIA e permessi"]],
+  ["Tributi", 1, ["Rimborso TARI", "Accertamenti IMU"]],
+  ["Servizi demografici", 0, ["Certificati"]],
 ];
 // [login, ruolo, nome, cognome, servizi]
 const OPERATORI = [
@@ -21,7 +18,6 @@ const OPERATORI = [
   ["responsabile", 1, "Giorgio", "Leone", ["Accesso agli atti", "SCIA e permessi", "Rimborso TARI", "Accertamenti IMU"]],
   ["collaboratore", 2, "Mario", "Rossi", ["Accesso agli atti", "SCIA e permessi", "Rimborso TARI", "Accertamenti IMU"]],
   ["supervisore", 5, "Anna", "Bianchi", ["Rimborso TARI", "Accertamenti IMU"]],
-  ["report", 4, "Elisa", "Marino", []],
 ];
 // [nome, cognome, email, servizio, oggetto, giorni fa, modalita, allegato, passi [stato, login, testo]]
 const DOCUMENTI = [
@@ -62,18 +58,12 @@ export async function caricaDatiEsempio(sql, hash) {
   await sql.begin(async (tx) => {
     const giorno = (n) => tx`(current_date - ${n}::int)`;
     const segna = (tabella, id) => tx`insert into dati_esempio (tabella, id) values (${tabella}, ${id}) on conflict do nothing`;
-    const uffici = {};
-    for (const [nome, descrizione] of UFFICI) {
-      const [u] = await tx`insert into uffici (nome, descrizione) values (${nome}, ${descrizione}) returning id`;
-      uffici[nome] = u.id;
-      await segna("uffici", u.id);
-    }
     const servizi = {};
-    for (const [nome, ufficio, wf, figli] of TIPOLOGIE) {
-      const [t] = await tx`insert into servizi (nome, id_ufficio, workflow) values (${nome}, ${uffici[ufficio]}, ${wf}) returning id`;
+    for (const [nome, wf, figli] of TIPOLOGIE) {
+      const [t] = await tx`insert into servizi (nome, workflow) values (${nome}, ${wf}) returning id`;
       await segna("servizi", t.id);
       for (const f of figli) {
-        const [s] = await tx`insert into servizi (nome, id_ufficio, workflow, id_padre) values (${f}, ${uffici[ufficio]}, 0, ${t.id}) returning id, id_ufficio`;
+        const [s] = await tx`insert into servizi (nome, workflow, id_padre) values (${f}, 0, ${t.id}) returning id`;
         servizi[f] = s;
         await segna("servizi", s.id);
       }
@@ -92,16 +82,20 @@ export async function caricaDatiEsempio(sql, hash) {
       return u.id;
     };
     const documento = async (tipo, [nome, cognome, email, serv, oggetto, giorni, mod, allegato]) => {
-      await tx`select pg_advisory_xact_lock(4242, ${tipo})`;
-      const [{ n }] = await tx`select coalesce(max(protocollo), 0) + 1 as n from documenti where protocollo_tipo = ${tipo}`;
-      const [d] = await tx`insert into documenti (id_ufficio, id_servizio, id_utente, protocollo_tipo, protocollo, modalita_ricezione, oggetto, allegato, data)
-        values (${servizi[serv].id_ufficio}, ${servizi[serv].id}, ${await utente(nome, cognome, email)}, ${tipo}, ${n}, ${mod}, ${oggetto}, ${allegato ?? ""}, ${giorno(giorni)}) returning id`;
+      // numerazione unica per ingresso e uscita, che riparte ogni anno (come nell'app)
+      await tx`select pg_advisory_xact_lock(4242, 0)`;
+      const [{ n }] = await tx`select coalesce(max(protocollo), 0) + 1 as n from documenti where extract(year from data) = extract(year from ${giorno(giorni)})`;
+      const [d] = await tx`insert into documenti (id_servizio, id_utente, protocollo_tipo, protocollo, modalita_ricezione, oggetto, allegato, data)
+        values (${servizi[serv].id}, ${await utente(nome, cognome, email)}, ${tipo}, ${n}, ${mod}, ${oggetto}, ${allegato ?? ""}, ${giorno(giorni)}) returning id`;
       documenti++;
       await segna("documenti", d.id);
       return d.id;
     };
-    for (const caso of DOCUMENTI) {
-      const id = await documento(0, caso);
+    // in ordine di data, cosi' i numeri di protocollo crescono con il tempo
+    const tutti = [...DOCUMENTI.map((c) => [0, c]), [1, USCITA]].sort((x, y) => y[1][5] - x[1][5]);
+    for (const [tipo, caso] of tutti) {
+      const id = await documento(tipo, caso);
+      if (tipo === 1) { await tx`insert into assegnazioni (id_documento, id_operatore, stato, data) values (${id}, ${operatori.responsabile}, 1, ${giorno(caso[5])})`; continue; }
       const giorni = caso[5];
       for (const [k, [stato, login, testo]] of caso[8].entries()) {
         const quando = giorno(Math.max(0, giorni - k));
@@ -110,8 +104,6 @@ export async function caricaDatiEsempio(sql, hash) {
         if (stato === 3) await tx`insert into risposte (id_documento, id_assegnazione, testo, data_risposta) values (${id}, ${a.id}, ${testo}, ${quando})`;
       }
     }
-    const idU = await documento(1, USCITA);
-    await tx`insert into assegnazioni (id_documento, id_operatore, stato, data) values (${idU}, ${operatori.responsabile}, 1, ${giorno(USCITA[5])})`;
     for (const [tipo, titolo, breve, testo, serv, giorni] of EXTRA) {
       const [e] = await tx`insert into extra (tipo, titolo, breve, testo, id_servizio, data) values (${tipo}, ${titolo}, ${breve}, ${testo}, ${serv ? servizi[serv].id : null}, ${giorno(giorni)}) returning id`;
       await segna("extra", e.id);
@@ -125,7 +117,7 @@ class Prova extends Error {}
 /**
  * Toglie i dati di esempio: le righe segnate al caricamento (o, per i caricamenti fatti prima
  * che esistesse il segno, quelle riconosciute dai nomi) e cio' che dipende da loro, cioe' i documenti
- * dei servizi di esempio e del loro storico. Non tocca mai gli amministratori, ne' uffici, servizi
+ * dei servizi di esempio e del loro storico. Non tocca mai gli amministratori, ne' servizi
  * e richiedenti che nel frattempo sono stati usati da dati veri.
  * Con { prova: true } calcola soltanto che cosa verrebbe tolto, senza cambiare nulla.
  */
@@ -140,15 +132,14 @@ export async function cancellaDatiEsempio(sql, { prova = false } = {}) {
 
       // operatori: mai gli amministratori
       let operatori = nessunSegno
-        ? await lista(tx`select id from operatori where login in ${tx(LOGIN_ESEMPIO)} and ruolo <> 0`)
+        ? await lista(tx`select id from operatori where login in ${tx([...LOGIN_ESEMPIO, ...LOGIN_VECCHI])} and ruolo <> 0`)
         : await lista(tx`select id from operatori where id in ${tx([0, ...ids("operatori")])} and ruolo <> 0`);
-      let servizi = ids("servizi"), uffici = ids("uffici"), utenti = ids("utenti"), extra = ids("extra");
+      let servizi = ids("servizi"), utenti = ids("utenti"), extra = ids("extra");
       if (nessunSegno) {
-        const tip = TIPOLOGIE.map((t) => t[0]), figli = TIPOLOGIE.flatMap((t) => t[3]);
+        const tip = TIPOLOGIE.map((t) => t[0]), figli = TIPOLOGIE.flatMap((t) => t[2]);
         const tipologie = await lista(tx`select t.id from servizi t where t.id_padre is null and t.nome in ${tx(tip)}
           and exists (select 1 from servizi c where c.id_padre = t.id and c.nome in ${tx(figli)})`);
         servizi = [...tipologie, ...await lista(tx`select id from servizi where id_padre in ${tx([0, ...tipologie])} and nome in ${tx(figli)}`)];
-        uffici = await lista(tx`select id from uffici where nome in ${tx(UFFICI.map((u) => u[0]))}`);
         utenti = await lista(tx`select id from utenti where email in ${tx([...DOCUMENTI.map((d) => d[2]), USCITA[2]])}`);
         extra = await lista(tx`select id from extra where titolo in ${tx(EXTRA.map((e) => e[1]))}`);
       }
@@ -169,11 +160,9 @@ export async function cancellaDatiEsempio(sql, { prova = false } = {}) {
         and not exists (select 1 from documenti d where d.id_servizio = s.id) returning id`).length;
       nServizi += (await tx`delete from servizi s where s.id in ${tx(S)} and s.id_padre is null
         and not exists (select 1 from servizi c where c.id_padre = s.id) and not exists (select 1 from documenti d where d.id_servizio = s.id) returning id`).length;
-      const nUffici = (await tx`delete from uffici u where u.id in ${tx([0, ...uffici])}
-        and not exists (select 1 from servizi s where s.id_ufficio = u.id) and not exists (select 1 from documenti d where d.id_ufficio = u.id) returning id`).length;
       const nUtenti = (await tx`delete from utenti u where u.id in ${tx(U)} and not exists (select 1 from documenti d where d.id_utente = u.id) returning id`).length;
       await tx`delete from dati_esempio`;
-      esito = { documenti: documenti.length, operatori: nOperatori, servizi: nServizi, uffici: nUffici, utenti: nUtenti, extra: nExtra };
+      esito = { documenti: documenti.length, operatori: nOperatori, servizi: nServizi, utenti: nUtenti, extra: nExtra };
       if (prova) throw new Prova();
     });
   } catch (e) {

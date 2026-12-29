@@ -366,13 +366,6 @@ a.indietro:hover { color: var(--ink); }
   .pannello { box-shadow: none; }
 }
 
-/* etichetta del codice a barre */
-.etichetta-barcode { margin: 40px auto; padding: 28px 32px; background: var(--paper); border: 1px dashed var(--line); border-radius: var(--r-2); width: min(420px, calc(100% - 32px)); text-align: center; }
-.etichetta-barcode .sotto { margin: 0; }
-.etichetta-prot { font-size: 1.15rem; margin: 4px 0 14px; }
-.barcode svg { width: 100%; max-width: 300px; height: auto; }
-.etichetta-barcode .stampa { margin-top: 18px; }
-@media print { .etichetta-barcode { border: 0; margin: 0 auto; } .etichetta-barcode .stampa { display: none; } }
 
 /* ---------- guida ---------- */
 .guida-titolo { color: #b9bdc4; font-size: .92rem; margin-left: 4px; }
@@ -577,3 +570,12 @@ td .allegato { max-width: none; }
 /* casella di invio */
 .campi-porta { display: grid; grid-template-columns: minmax(0, 3fr) minmax(90px, 1fr); gap: 0 16px; }
 .prova-casella { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+/* ricerca nell'elenco documenti */
+.cerca-documenti { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 260px; }
+.cerca-documenti input { width: 100%; min-width: 0; }
+/* scelta del report */
+.scelte-report { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.scelta-report { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--r-1); padding: 12px 14px; cursor: pointer; background: var(--paper); }
+.scelta-report:has(input:checked) { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--gold); }
+.scelta-report input { margin-top: 3px; }
+.scelta-report .sotto { display: block; margin-top: 2px; }

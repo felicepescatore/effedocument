@@ -1,10 +1,14 @@
 # eFFe Document 2.0.0
 
 Riscrittura di eFFe Document in **TypeScript con Next.js e React**, con database **PostgreSQL**.
-Replica le funzioni della versione PHP del 2010 (l'ultima, la 1.5.0, resta nel ramo `versione-php` e nel tag `v1.5.0`): sportello pubblico con
-invio delle richieste e protocollo immediato, protocollo in ingresso e in uscita, workflow semplice e
-avanzato, assegnazioni, risposte via email, ricerca, report con esportazione in PDF ed Excel,
-codice a barre, amministrazione di servizi, uffici, operatori, avvisi e domande frequenti.
+Nasce dalla versione PHP del 2010 (l'ultima, la 1.5.0, resta nel ramo `versione-php` e nel tag `v1.5.0`): sportello pubblico con
+invio delle richieste e protocollo immediato, protocollo in ingresso e in uscita con numerazione unica annuale,
+workflow semplice e avanzato, assegnazioni, risposte via email, ricerca nell'elenco dei documenti, report con
+esportazione in Excel, amministrazione di servizi, operatori, avvisi e domande frequenti.
+
+Rispetto alla versione PHP non ci sono più gli uffici (bastano tipologie e servizi), il ruolo «visualizzatore report»
+(i report li vedono amministratore e supervisore), il codice a barre, l'esportazione in PDF, il fax tra le modalità di
+ricezione (sostituito dalla PEC) e l'accesso con LDAP.
 
 Si pubblica gratis su **Vercel** (piano Hobby) con un database **Neon** (piano Free).
 
@@ -60,7 +64,7 @@ al primo accesso, l'operatore deve sceglierne una sua di almeno 12 caratteri pri
 ### Dati di esempio
 
 Per provare il sistema senza inserire tutto a mano, l'amministratore può caricare i dati di esempio dalla pagina
-**Dati di esempio** dell'amministrazione, dopo *Configurazione*: 3 uffici, 3 tipologie con 5 servizi (una con workflow avanzato),
+**Dati di esempio** dell'amministrazione, dopo *Configurazione*: 3 tipologie con 5 servizi (una con workflow avanzato),
 un operatore per ruolo, 9 documenti in stati diversi, avvisi e domande frequenti. Sono gli stessi della demo interattiva.
 Gli operatori di prova hanno password uguale al nome utente:
 
@@ -70,7 +74,6 @@ Gli operatori di prova hanno password uguale al nome utente:
 | responsabile | responsabile del servizio |
 | collaboratore | collaboratore |
 | supervisore | supervisore |
-| report | visualizzatore report |
 
 Se il database contiene già dei dati, la pagina lo dice prima del caricamento: i dati di esempio si aggiungerebbero e si
 mescolerebbero con quelli esistenti. Dalla stessa pagina si cancellano con un clic, dopo aver visto che cosa verrà tolto:
@@ -134,8 +137,8 @@ Test:
 
 ## Com'è fatto
 
-- `src/app/sportello`: l'area pubblica (invio in tre passi, avvisi, domande frequenti, ricerca).
-- `src/app/backoffice`: accesso, documenti, workflow, protocollo, ricerca, report, amministrazione.
+- `src/app/sportello`: l'area pubblica (invio in tre passi, avvisi, domande frequenti e ricerca tra le domande).
+- `src/app/backoffice`: accesso, dashboard, documenti, workflow, protocollo, report, amministrazione.
 - `src/lib/dominio.ts`: stati, ruoli, priorità e regole del workflow, identiche a `common/core/core.php`.
 - `src/lib/dati.ts`, `src/lib/protocollo.ts`, `src/lib/report.ts`: accesso al database, protocollazione, report.
 - `db/schema.sql`: struttura del database; `src/lib/dati-esempio.mjs`: dati di esempio.

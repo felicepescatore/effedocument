@@ -24,9 +24,9 @@ async def main():
             r = await coll.goto(f"{B}/backoffice/documenti/{doc}{pagina}"); assert r.status == 404, (pagina, r.status)
         print("OK il collaboratore non vede il documento di un altro servizio, nemmeno dalle pagine di lavoro")
         r = await coll.request.get(f"{B}/allegati/{all_}"); assert r.status == 404, r.status; print("OK e non ne apre l'allegato")
-        for u in ["report", "supervisore"]:
+        for u in ["supervisore"]:
             q = await entra(b, u); r = await q.request.get(f"{B}/allegati/{all_}"); assert r.status == 404, (u, r.status)
-        print("OK report e supervisore non aprono allegati di documenti che non vedono")
+        print("OK il supervisore non apre allegati di documenti che non vede")
         pr = await entra(b, "protocollo"); r = await pr.request.get(f"{B}/allegati/{all_}"); assert r.status == 200 and "sandbox" in r.headers.get("content-security-policy", ""); print("OK il protocollatore lo apre, in una pagina isolata")
         # limite degli invii: 10 ogni 15 minuti dallo stesso indirizzo (il primo invio sopra conta)
         for i in range(10):

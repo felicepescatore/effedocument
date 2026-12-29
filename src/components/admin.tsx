@@ -3,7 +3,7 @@ import { Icona } from "./icone";
 import { abilita, eliminaExtra } from "@/app/backoffice/(app)/admin/azioni";
 
 /** Pulsante a icona che attiva o disattiva una riga. */
-export function Interruttore({ tabella, id, attivo, percorso }: { tabella: "uffici" | "servizi" | "operatori" | "extra"; id: number; attivo: boolean; percorso: string }) {
+export function Interruttore({ tabella, id, attivo, percorso }: { tabella: "servizi" | "operatori" | "extra"; id: number; attivo: boolean; percorso: string }) {
   const titolo = attivo ? "Disattiva" : "Attiva";
   return (
     <form action={abilita.bind(null, tabella, id, percorso)}>

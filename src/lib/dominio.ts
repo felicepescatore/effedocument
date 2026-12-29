@@ -3,8 +3,11 @@
 export const STATI = ["assegnazione", "assegnato", "lavorazione", "predisposto", "validato", "autorizzato", "evaso"] as const;
 export const STATO = { ASSEGNAZIONE: 0, ASSEGNATO: 1, LAVORAZIONE: 2, PREDISPOSTO: 3, VALIDATO: 4, AUTORIZZATO: 5, EVASO: 6 } as const;
 
-export const RUOLI = ["amministratore", "responsabile servizio", "collaboratore servizio", "protocollatore", "visualizzatore report", "supervisore"] as const;
-export const RUOLO = { AMMINISTRATORE: 0, RESPONSABILE: 1, COLLABORATORE: 2, PROTOCOLLATORE: 3, REPORT: 4, SUPERVISORE: 5 } as const;
+// il 4 era il "visualizzatore report": i report ora li vedono amministratore e supervisore
+export const RUOLI = ["amministratore", "responsabile servizio", "collaboratore servizio", "protocollatore", "supervisore", "supervisore"] as const;
+export const RUOLO = { AMMINISTRATORE: 0, RESPONSABILE: 1, COLLABORATORE: 2, PROTOCOLLATORE: 3, SUPERVISORE: 5 } as const;
+/** I ruoli che si possono assegnare, nell'ordine in cui si mostrano. */
+export const RUOLI_ATTIVI = [RUOLO.AMMINISTRATORE, RUOLO.RESPONSABILE, RUOLO.COLLABORATORE, RUOLO.PROTOCOLLATORE, RUOLO.SUPERVISORE] as const;
 
 export const WORKFLOW = ["semplice", "avanzato"] as const;
 export const WF = { SEMPLICE: 0, AVANZATO: 1 } as const;
@@ -13,7 +16,7 @@ export const PRIORITA = ["bassa", "normale", "urgente", "critica"] as const;
 /** giorni dalla protocollazione oltre i quali la priorita' sale */
 export const SOGLIE_PRIORITA = [5, 10, 15] as const;
 
-export const MODALITA_RICEZIONE = ["Web", "E-mail", "Fax", "Posta ordinaria", "Posta raccomandata"] as const;
+export const MODALITA_RICEZIONE = ["Web", "E-mail", "PEC", "Posta ordinaria", "Posta raccomandata"] as const;
 export const TIPO_PROTOCOLLO = ["ingresso", "uscita"] as const;
 export const EXTRA = { AVVISO: 0, FAQ: 1 } as const;
 
@@ -65,7 +68,14 @@ export function rispostaInviabile(workflow: number, stato: number): boolean {
   return (stato === STATO.VALIDATO && workflow === WF.SEMPLICE) || (stato === STATO.AUTORIZZATO && workflow === WF.AVANZATO);
 }
 
-export function protocolloCompleto(sigla: string, numero: number | string) { return `${sigla}${numero}`; }
+/**
+ * Numero di protocollo da mostrare: sigla, progressivo e anno, ad esempio VF17/2026.
+ * La numerazione e' unica per ingresso e uscita e riparte da 1 ogni anno.
+ */
+export function protocolloCompleto(sigla: string, numero: number | string, data?: Date | string | number | null) {
+  const anno = typeof data === "number" ? data : data ? new Date(typeof data === "string" && data.length === 10 ? data + "T00:00:00" : data).getFullYear() : null;
+  return anno ? `${sigla}${numero}/${anno}` : `${sigla}${numero}`;
+}
 
 export function dataIt(d: Date | string | null | undefined): string {
   if (!d) return "";

@@ -9,7 +9,7 @@ import { Icona } from "@/components/icone";
 import { ModuloAccesso } from "./ModuloAccesso";
 import { demoAttiva } from "@/lib/demo";
 
-const PROVA: [string, string][] = [["protocollo", "registra i documenti"], ["responsabile", "assegna e valida"], ["collaboratore", "lavora le pratiche"], ["supervisore", "autorizza le risposte"], ["report", "consulta i report"]];
+const PROVA: [string, string][] = [["protocollo", "registra i documenti"], ["responsabile", "assegna e valida"], ["collaboratore", "lavora le pratiche"], ["supervisore", "autorizza le risposte e vede i report"]];
 import { PrimoUtente } from "./PrimoUtente";
 
 export const metadata: Metadata = { title: "Accesso operatori" };

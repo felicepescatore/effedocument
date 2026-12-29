@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import { richiediRuolo } from "@/lib/sessione";
-import { sql } from "@/lib/db";
 import { RUOLO, MODALITA_RICEZIONE } from "@/lib/dominio";
 import { serviziAttivi, tipologie } from "@/lib/dati";
-import { GRUPPI, TIPI_REPORT, generaReport } from "@/lib/report";
+import { REPORT, STATI_REPORT, generaReport } from "@/lib/report";
 import { leggiFiltriReport } from "@/lib/filtriReport";
-import { Testata, Messaggio } from "@/components/Pagina";
+import { Testata } from "@/components/Pagina";
 import { Icona } from "@/components/icone";
-import { SceltaReport } from "./SceltaReport";
 
 export const metadata: Metadata = { title: "Report" };
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
+const RUOLI_REPORT = [RUOLO.AMMINISTRATORE, RUOLO.SUPERVISORE];
+const numerico = (v: unknown) => typeof v === "number" || v === "—" || String(v).endsWith("%");
+
 export default async function Report({ searchParams }: { searchParams: SP }) {
-  await richiediRuolo(RUOLO.REPORT);
+  await richiediRuolo(...RUOLI_REPORT);
   const sp = await searchParams;
   const f = leggiFiltriReport(sp);
-  const [uffici, tip, serv] = await Promise.all([sql<{ id: number; nome: string }[]>`select id, nome from uffici where abilitato order by nome`, tipologie(), serviziAttivi()]);
-  const valido = f && TIPI_REPORT[f.gruppo]?.[f.tipo] !== undefined;
-  const report = valido ? await generaReport(f) : null;
+  const [tip, serv] = await Promise.all([tipologie(), serviziAttivi()]);
+  const report = f ? await generaReport(f) : null;
   const qs = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (typeof v === "string" ? [[k, v]] : []))).toString();
 
   return (
@@ -29,10 +29,17 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
         <section className="pannello">
           <h2>Scegli il report</h2>
           <form method="get">
-            <SceltaReport gruppi={[...GRUPPI]} tipi={TIPI_REPORT} gruppo={f?.gruppo ?? 0} tipo={f?.tipo ?? 0} />
+            <div className="scelte-report">
+              {REPORT.map((r, i) => (
+                <label key={r.titolo} className="scelta-report">
+                  <input type="radio" name="report" value={i} defaultChecked={(f?.report ?? 0) === i} />
+                  <span><strong>{r.titolo}</strong><span className="sotto">{r.testo}</span></span>
+                </label>
+              ))}
+            </div>
             <div className="campi-3">
-              <div className="campo"><label htmlFor="ufficio">Ufficio</label>
-                <select id="ufficio" name="ufficio" defaultValue={f?.ufficio ?? -1}><option value={-1}>Tutti gli uffici attivi</option>{uffici.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}</select></div>
+              <div className="campo"><label htmlFor="stato">Pratiche</label>
+                <select id="stato" name="stato" defaultValue={f?.stato ?? 0}>{STATI_REPORT.map((s, i) => <option key={s} value={i}>{s}</option>)}</select></div>
               <div className="campo"><label htmlFor="protocollo">Protocollo</label>
                 <select id="protocollo" name="protocollo" defaultValue={f?.protocollo ?? -1}><option value={-1}>Ingresso e uscita</option><option value={0}>Ingresso</option><option value={1}>Uscita</option></select></div>
               <div className="campo"><label htmlFor="modalita">Modalità di ricezione</label>
@@ -49,20 +56,18 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
             </div>
             <div className="piede-modulo">
               <a className="bottone secondario" href="/backoffice/report">Azzera</a>
-              <button type="submit" className="primario"><Icona nome="grafico" />Genera il report</button>
+              <button type="submit" className="primario"><Icona nome="grafico" />Mostra il report</button>
             </div>
           </form>
         </section>
 
-        {f && !valido && <Messaggio tipo="errore">Questo tipo di report non esiste: scegline uno dall&apos;elenco.</Messaggio>}
         {report && (
           <section className="pannello">
             <div className="dettaglio-testa">
               <h2 style={{ margin: 0 }}>{report.titolo}</h2>
               <span className="sotto">{report.filtri}, generato il {report.generato}</span>
-              <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-                <a className="bottone secondario piccolo-btn" href={`/backoffice/esporta?formato=pdf&${qs}`}><Icona nome="scarica" />Esporta in PDF</a>
-                <a className="bottone secondario piccolo-btn" href={`/backoffice/esporta?formato=xlsx&${qs}`}><Icona nome="scarica" />Esporta in Excel</a>
+              <span style={{ marginLeft: "auto" }}>
+                <a className="bottone secondario piccolo-btn" href={`/backoffice/esporta?${qs}`}><Icona nome="scarica" />Scarica in Excel</a>
               </span>
             </div>
             {report.sezioni.map((s, i) => (
@@ -70,12 +75,12 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
                 {s.titolo && <h3>{s.titolo}</h3>}
                 <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
                   <table className="dati">
-                    <thead><tr>{s.colonne.map((c, j) => <th key={j} scope="col" className={j > 0 && (typeof (s.righe[0] ?? s.totale)?.[j] === "number" || String((s.righe[0] ?? s.totale)?.[j]).endsWith("%")) ? "num" : ""}>{c || <span className="nascosto">Voce</span>}</th>)}</tr></thead>
+                    <thead><tr>{s.colonne.map((c, j) => <th key={j} scope="col" className={j > 0 && (s.righe.some((r) => typeof r[j] === "number") || numerico((s.righe[0] ?? s.totale)?.[j])) ? "num" : ""}>{c || <span className="nascosto">Voce</span>}</th>)}</tr></thead>
                     <tbody>
-                      {s.righe.length === 0 && <tr><td className="vuoto" colSpan={s.colonne.length}>Nessun documento.</td></tr>}
-                      {s.righe.map((r, j) => <tr key={j}>{r.map((v, x) => x === 0 ? <td key={x}><strong>{v}</strong></td> : <td key={x} className={typeof v === "number" || String(v).endsWith("%") ? "num" : ""}>{v}</td>)}</tr>)}
+                      {s.righe.length === 0 && <tr><td className="vuoto" colSpan={s.colonne.length}>Nessun documento con questi filtri.</td></tr>}
+                      {s.righe.map((r, j) => <tr key={j}>{r.map((v, x) => x === 0 ? <td key={x}><strong>{v}</strong></td> : <td key={x} className={numerico(v) ? "num" : ""}>{v}</td>)}</tr>)}
                     </tbody>
-                    {s.totale && <tfoot><tr>{s.totale.map((v, x) => <td key={x} className={x ? "num" : ""}>{v}</td>)}</tr></tfoot>}
+                    {s.totale && s.righe.length > 0 && <tfoot><tr>{s.totale.map((v, x) => <td key={x} className={x ? "num" : ""}>{v}</td>)}</tr></tfoot>}
                   </table>
                 </div>
               </div>

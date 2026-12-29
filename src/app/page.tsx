@@ -85,7 +85,7 @@ async function HomePubblica({ ente }: { ente: string }) {
           <ol className="come-funziona">
             <li><span className="n">1</span><h3>Scegli il servizio</h3><p>Trovi i servizi divisi per area. Prima di scrivere puoi controllare le domande frequenti.</p></li>
             <li><span className="n">2</span><h3>Compila e invia</h3><p>Nome, email e oggetto della richiesta; se serve, allega un file fino a 3 MB.</p></li>
-            <li><span className="n">3</span><h3>Ricevi il protocollo</h3><p>Il numero arriva subito, con il codice a barre da stampare: serve per seguire la pratica.</p></li>
+            <li><span className="n">3</span><h3>Ricevi il protocollo</h3><p>Il numero arriva subito: serve per seguire la pratica.</p></li>
             <li><span className="n">4</span><h3>Ottieni la risposta</h3><p>La richiesta viene lavorata e verificata, poi la risposta arriva all&apos;indirizzo email indicato.</p></li>
           </ol>
         </div>

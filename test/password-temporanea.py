@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         # 1. dashboard ed esci da ogni pagina, per ogni ruolo
-        for u in ["protocollo", "responsabile", "collaboratore", "supervisore", "report"]:
+        for u in ["protocollo", "responsabile", "collaboratore", "supervisore"]:
             pg = await entra(b, u, u)
             assert pg.url.rstrip("/").endswith("/backoffice"), (u, pg.url)
             assert await pg.locator(".nav a:has-text('Dashboard')[aria-current=page]").count() == 1, u
@@ -55,7 +55,7 @@ async def main():
         # 3. al primo accesso deve sceglierne una nuova: nessuna altra pagina finché non lo fa
         pg = await entra(b, "collaboratore", codice)
         assert "/backoffice/nuova-password" in pg.url, pg.url
-        for pagina in ["/backoffice", "/backoffice/documenti", "/backoffice/ricerca"]:
+        for pagina in ["/backoffice", "/backoffice/documenti", "/backoffice/password"]:
             await pg.goto(B + pagina); assert "/backoffice/nuova-password" in pg.url, pagina
         await pg.goto(B + "/sportello"); assert await pg.get_by_role("link", name="La mia dashboard").count() == 0
         await pg.goto(B + "/backoffice/nuova-password")

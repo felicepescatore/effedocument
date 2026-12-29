@@ -9,7 +9,7 @@ import { salvaServizio } from "../../azioni";
 
 export const metadata: Metadata = { title: "Servizio" };
 
-type S = { id: number; nome: string; id_padre: number | null; id_ufficio: number | null; workflow: number; abilitato: boolean };
+type S = { id: number; nome: string; id_padre: number | null; workflow: number; abilitato: boolean };
 
 export default async function Servizio({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tipologia?: string; padre?: string }> }) {
   await richiediRuolo(RUOLO.AMMINISTRATORE);
@@ -17,13 +17,10 @@ export default async function Servizio({ params, searchParams }: { params: Promi
   const sp = await searchParams;
   const nuovo = id === "nuovo";
   const [s] = nuovo
-    ? [{ id: 0, nome: "", id_padre: sp.tipologia ? null : Number(sp.padre) || -1, id_ufficio: null, workflow: 0, abilitato: true } as S]
-    : await sql<S[]>`select id, nome, id_padre, id_ufficio, workflow, abilitato from servizi where id = ${Number(id) || 0}`;
+    ? [{ id: 0, nome: "", id_padre: sp.tipologia ? null : Number(sp.padre) || -1, workflow: 0, abilitato: true } as S]
+    : await sql<S[]>`select id, nome, id_padre, workflow, abilitato from servizi where id = ${Number(id) || 0}`;
   if (!s) notFound();
-  const [tipologie, uffici] = await Promise.all([
-    sql<{ id: number; nome: string }[]>`select id, nome from servizi where id_padre is null and id <> ${s.id} order by nome`,
-    sql<{ id: number; nome: string }[]>`select id, nome from uffici order by nome`,
-  ]);
+  const tipologie = await sql<{ id: number; nome: string }[]>`select id, nome from servizi where id_padre is null and id <> ${s.id} order by nome`;
   const tipologia = s.id_padre === null;
   return (
     <>
@@ -51,14 +48,6 @@ export default async function Servizio({ params, searchParams }: { params: Promi
                 </select>
               </div>
             )}
-            <div className="campo">
-              <label htmlFor="ufficio">Ufficio</label>
-              <select id="ufficio" name="ufficio" defaultValue={s.id_ufficio ?? ""}>
-                <option value="">Nessuno</option>
-                {uffici.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
-              </select>
-              <span className="aiuto">L&apos;ufficio a cui arrivano i documenti del servizio.</span>
-            </div>
             <label className="scelta"><input type="checkbox" name="abilitato" defaultChecked={s.abilitato} />Attivo</label>
           </ModuloAzione>
         </section>

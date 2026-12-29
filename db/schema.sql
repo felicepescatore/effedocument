@@ -20,18 +20,10 @@ ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_tls      boolean      N
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_utente   varchar(200) NOT NULL DEFAULT '';
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_password varchar(300) NOT NULL DEFAULT '';
 
-CREATE TABLE IF NOT EXISTS uffici (
-  id          serial PRIMARY KEY,
-  abilitato   boolean      NOT NULL DEFAULT true,
-  nome        varchar(40)  NOT NULL,
-  descrizione varchar(120) NOT NULL DEFAULT ''
-);
-
 -- Le tipologie sono i servizi senza padre (id_padre NULL); i servizi veri e propri
 -- hanno come padre una tipologia. Il workflow (0 semplice, 1 avanzato) e' della tipologia.
 CREATE TABLE IF NOT EXISTS servizi (
   id         serial PRIMARY KEY,
-  id_ufficio integer      REFERENCES uffici(id),
   abilitato  boolean      NOT NULL DEFAULT true,
   nome       varchar(80)  NOT NULL,
   workflow   smallint     NOT NULL DEFAULT 0 CHECK (workflow IN (0, 1)),
@@ -73,7 +65,6 @@ CREATE TABLE IF NOT EXISTS utenti (
 -- 2 fax, 3 posta ordinaria, 4 posta raccomandata
 CREATE TABLE IF NOT EXISTS documenti (
   id                 serial PRIMARY KEY,
-  id_ufficio         integer      REFERENCES uffici(id),
   id_servizio        integer      NOT NULL REFERENCES servizi(id),
   id_utente          integer      REFERENCES utenti(id),
   protocollo_tipo    smallint     NOT NULL CHECK (protocollo_tipo IN (0, 1)),
@@ -164,3 +155,11 @@ CREATE TABLE IF NOT EXISTS dati_esempio (
   id      integer NOT NULL,
   PRIMARY KEY (tabella, id)
 );
+
+-- ---------------- aggiornamenti dei database creati con versioni precedenti ----------------
+-- il ruolo "visualizzatore report" non c'e' piu': i report li vedono i supervisori
+UPDATE operatori SET ruolo = 5 WHERE ruolo = 4;
+-- gli uffici sono confluiti nei servizi
+ALTER TABLE servizi DROP COLUMN IF EXISTS id_ufficio;
+ALTER TABLE documenti DROP COLUMN IF EXISTS id_ufficio;
+DROP TABLE IF EXISTS uffici;

@@ -49,7 +49,22 @@ function visibili(op: Operatore) {
   return sql`exists (select 1 from assegnazioni x where x.id_documento = d.id and x.id_operatore = ${op.id})`;
 }
 
-export type Filtri = { tipo?: number; priorita?: number; operatore?: number; tipologia?: number; servizio?: number };
+export type Filtri = { tipo?: number; priorita?: number; operatore?: number; tipologia?: number; servizio?: number; q?: string };
+
+/**
+ * Ricerca libera: un numero di protocollo (17, VF17, VF17/2026) oppure un testo da cercare
+ * nell'oggetto, nel protocollo del mittente e nel nome o nell'email del richiedente.
+ */
+function ricerca(q: string | undefined, sigla: string) {
+  const t = (q ?? "").trim().slice(0, 100);
+  if (!t) return sql``;
+  const senzaSigla = sigla && t.toLowerCase().startsWith(sigla.toLowerCase()) ? t.slice(sigla.length).trim() : t;
+  const m = senzaSigla.match(/^(\d{1,9})(?:\s*\/\s*(\d{4}))?$/);
+  if (m) return sql`and d.protocollo = ${Number(m[1])} ${m[2] ? sql`and extract(year from d.data) = ${Number(m[2])}` : sql``}`;
+  const like = `%${t.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+  return sql`and (d.oggetto ilike ${like} or d.protocollo_esterno ilike ${like} or u.email ilike ${like}
+    or (coalesce(u.nome,'') || ' ' || coalesce(u.cognome,'')) ilike ${like} or (coalesce(u.cognome,'') || ' ' || coalesce(u.nome,'')) ilike ${like})`;
+}
 export const PER_PAGINA = 30;
 
 export async function elencoDocumenti(op: Operatore, f: Filtri, pagina: number) {
@@ -59,35 +74,23 @@ export async function elencoDocumenti(op: Operatore, f: Filtri, pagina: number) 
     ${f.priorita !== undefined ? sql`and ${PRIORITA_SQL} = ${f.priorita}` : sql``}
     ${f.operatore !== undefined ? sql`and a.id_operatore = ${f.operatore}` : sql``}
     ${f.tipologia !== undefined ? sql`and s.id_padre = ${f.tipologia}` : sql``}
-    ${f.servizio !== undefined ? sql`and d.id_servizio = ${f.servizio}` : sql``}`;
+    ${f.servizio !== undefined ? sql`and d.id_servizio = ${f.servizio}` : sql``}
+    ${ricerca(f.q, await sigla())}`;
   const righe = await sql<RigaDocumento[]>`${SELECT_DOC} where ${cond} order by d.id desc limit ${PER_PAGINA} offset ${(pagina - 1) * PER_PAGINA}`;
   const [{ totale }] = await sql<{ totale: number }[]>`
-    select count(*)::int as totale from documenti d join ${ULTIMA} a on a.id_documento = d.id join servizi s on s.id = d.id_servizio where ${cond}`;
+    select count(*)::int as totale from documenti d join ${ULTIMA} a on a.id_documento = d.id join servizi s on s.id = d.id_servizio
+    left join utenti u on u.id = d.id_utente where ${cond}`;
   return { righe, totale };
-}
-
-/** Ricerca per protocollo, data o richiedente (ristretta ai servizi dell'operatore, salvo protocollatore e supervisore). */
-export async function cercaDocumenti(op: Operatore, q: { protocollo?: number; data?: string; utente?: number }) {
-  const ambito = op.ruolo === RUOLO.PROTOCOLLATORE || op.ruolo === RUOLO.SUPERVISORE
-    ? sql`true`
-    : sql`d.id_servizio in (select id_servizio from servizi_operatori where id_operatore = ${op.id})`;
-  // il collaboratore trova solo i documenti che ha in carico
-  const proprio = op.ruolo === RUOLO.COLLABORATORE ? sql`and a.id_operatore = ${op.id}` : sql``;
-  const criterio =
-    q.protocollo !== undefined ? sql`d.protocollo = ${q.protocollo}` :
-    q.data ? sql`d.data = ${q.data}` :
-    q.utente !== undefined ? sql`d.id_utente = ${q.utente}` : sql`false`;
-  return sql<RigaDocumento[]>`${SELECT_DOC} where ${criterio} and ${ambito} ${proprio} order by d.id desc limit 200`;
 }
 
 export async function documento(id: number) {
   const [d] = await sql<(RigaDocumento & {
-    modalita_ricezione: number; protocollo_esterno: string; data_invio: string | null; id_ufficio: number | null; ufficio: string | null;
+    modalita_ricezione: number; protocollo_esterno: string; data_invio: string | null;
     id_utente: number | null; telefono_utente: string | null;
   })[]>`
-    select x.*, d.modalita_ricezione, d.protocollo_esterno, d.data_invio, d.id_ufficio, uf.nome as ufficio, d.id_utente, u.telefono as telefono_utente
+    select x.*, d.modalita_ricezione, d.protocollo_esterno, d.data_invio, d.id_utente, u.telefono as telefono_utente
     from (${SELECT_DOC} where d.id = ${id}) x
-    join documenti d on d.id = x.id left join uffici uf on uf.id = d.id_ufficio left join utenti u on u.id = d.id_utente`;
+    join documenti d on d.id = x.id left join utenti u on u.id = d.id_utente`;
   return d ?? null;
 }
 
@@ -137,13 +140,13 @@ export async function collaboratoriServizio(idServizio: number) {
 }
 
 export async function tipologie(soloAttive = true) {
-  return sql<{ id: number; nome: string; workflow: number; abilitato: boolean; id_ufficio: number | null }[]>`
-    select id, nome, workflow, abilitato, id_ufficio from servizi where id_padre is null ${soloAttive ? sql`and abilitato` : sql``} order by nome`;
+  return sql<{ id: number; nome: string; workflow: number; abilitato: boolean }[]>`
+    select id, nome, workflow, abilitato from servizi where id_padre is null ${soloAttive ? sql`and abilitato` : sql``} order by nome`;
 }
 
 export async function serviziAttivi(idTipologia?: number) {
-  return sql<{ id: number; nome: string; id_padre: number; id_ufficio: number | null; tipologia: string }[]>`
-    select s.id, s.nome, s.id_padre, s.id_ufficio, t.nome as tipologia from servizi s join servizi t on t.id = s.id_padre
+  return sql<{ id: number; nome: string; id_padre: number; tipologia: string }[]>`
+    select s.id, s.nome, s.id_padre, t.nome as tipologia from servizi s join servizi t on t.id = s.id_padre
     where s.abilitato and t.abilitato ${idTipologia !== undefined ? sql`and s.id_padre = ${idTipologia}` : sql``}
     order by t.nome, s.nome`;
 }
@@ -157,14 +160,19 @@ export async function operatoriFiltro(op: Operatore) {
 }
 
 /** Nuovo numero di protocollo: il massimo per quel tipo (ingresso/uscita) piu' uno. */
-export async function nuovoProtocollo(tipo: number, tx = sql) {
-  // blocco per tipo: due invii contemporanei non prendono lo stesso numero
-  await tx`select pg_advisory_xact_lock(4242, ${tipo})`;
-  const [r] = await tx<{ n: number }[]>`select coalesce(max(protocollo), 0) + 1 as n from documenti where protocollo_tipo = ${tipo}`;
-  return r.n;
+/**
+ * Prossimo numero di protocollo: unico per ingresso e uscita, riparte da 1 ogni anno.
+ * Il blocco impedisce che due registrazioni contemporanee prendano lo stesso numero.
+ */
+export async function nuovoProtocollo(tx = sql) {
+  await tx`select pg_advisory_xact_lock(4242, 0)`;
+  const [r] = await tx<{ n: number; anno: number }[]>`
+    select coalesce(max(protocollo), 0) + 1 as n, extract(year from current_date)::int as anno
+    from documenti where extract(year from data) = extract(year from current_date)`;
+  return r;
 }
 
-export async function etichetta(numero: number) { return protocolloCompleto(await sigla(), numero); }
+export async function etichetta(numero: number, data: Date | string) { return protocolloCompleto(await sigla(), numero, data); }
 
 export const nomeOperatore = (o: { nome?: string | null; cognome?: string | null } | null | undefined) =>
   o ? `${o.nome ?? ""} ${o.cognome ?? ""}`.trim() : "";

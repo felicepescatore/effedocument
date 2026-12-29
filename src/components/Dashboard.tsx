@@ -47,7 +47,8 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
         { valore: urgenti.filter((d) => d.id_assegnatario === op.id).length, etichetta: "delle tue sono urgenti o critiche", accento: urgenti.some((d) => d.id_assegnatario === op.id) },
         { valore: numeri.mie_evase, etichetta: "chiuse con il tuo contributo negli ultimi 30 giorni" },
       ];
-      azioni = [["/backoffice/documenti", "Documenti", "vassoio"], ["/backoffice/ricerca", "Ricerca", "cerca"]];
+      azioni = [["/backoffice/documenti", "Documenti", "vassoio"]];
+      if (op.ruolo === RUOLO.SUPERVISORE) azioni.push(["/backoffice/report", "Report", "grafico"]);
       corpo = (
         <>
           <ElencoPratiche titolo="Aspettano una tua azione" righe={daFare.slice(0, 8)} op={op} sigla={sigla} vuoto="Niente da fare per ora: nessuna pratica aspetta un tuo passaggio." />
@@ -72,7 +73,7 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
     if (!nomeOrganizzazione(conf)) consigli.push(["/backoffice/admin/configurazione", "Imposta nome e sigla della tua organizzazione: compaiono sullo sportello e nei numeri di protocollo."]);
     if (r && r.tipologie === 0) consigli.push(["/backoffice/admin/servizi", "Crea le tipologie e i servizi a cui si rivolgono le richieste, oppure carica i dati di esempio per provare."]);
     if (r?.senza_resp?.length) consigli.push(["/backoffice/admin/servizi", `Questi servizi non hanno un responsabile, quindi i loro documenti restano da assegnare: ${r.senza_resp.join(", ")}.`]);
-    azioni = [["/backoffice/admin/operatori/nuovo", "Nuovo operatore", "tesserino"], ["/backoffice/admin/servizi", "Servizi", "strati"], ["/backoffice/admin/esempio", "Dati di esempio", "cartella"]];
+    azioni = [["/backoffice/admin/operatori/nuovo", "Nuovo operatore", "tesserino"], ["/backoffice/admin/servizi", "Servizi", "strati"], ["/backoffice/report", "Report", "grafico"]];
     corpo = (
       <section className="pannello">
         <h2>Da sistemare</h2>
@@ -80,15 +81,6 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
           : <ul className="consigli">{consigli.map(([h, t]) => <li key={t}><Icona nome="avviso" /><Link href={h}>{t}</Link></li>)}</ul>}
       </section>
     );
-  } else {
-    const [r] = await sicuro(async () => [...await sql<{ totale: number; evase: number; mese: number }[]>`
-      select count(*)::int totale, count(*) filter (where s = 6)::int evase, count(*) filter (where data >= current_date - 30)::int mese
-      from (select d.data, (select stato from assegnazioni a where a.id_documento = d.id order by a.id desc limit 1) s from documenti d) x`], []);
-    riquadri = r ? [
-      { valore: r.totale, etichetta: "documenti protocollati" }, { valore: r.totale - r.evase, etichetta: "pratiche aperte" },
-      { valore: r.evase, etichetta: "pratiche evase" }, { valore: r.mese, etichetta: "protocollati negli ultimi 30 giorni" },
-    ] : [];
-    azioni = [["/backoffice/report?gruppo=0&tipo=1", "Evase e inevase", "grafico"], ["/backoffice/report?gruppo=2&tipo=0", "Tempistica delle inevase", "calendario"], ["/backoffice/report", "Tutti i report", "grafico"]];
   }
 
   const pulsanti = azioni.map(([h, t, i], k) => (
@@ -147,7 +139,7 @@ function ElencoPratiche({ titolo, righe, op, sigla, vuoto }: { titolo: string; r
           {righe.map((d) => (
             <li key={d.id} className={`prio-${d.priorita}`}>
               <Link href={`/backoffice/documenti/${d.id}`}>
-                <Protocollo numero={protocolloCompleto(sigla, d.protocollo)} tipo={d.protocollo_tipo} />
+                <Protocollo numero={protocolloCompleto(sigla, d.protocollo, d.data)} tipo={d.protocollo_tipo} />
                 <span className="pratica-testo"><strong>{d.oggetto}</strong>
                   <span className="sotto">{d.servizio}, {STATI[d.stato]} dal {dataIt(d.data_stato)}{d.assegnatario && d.id_assegnatario !== op.id ? `, in mano a ${d.assegnatario}` : ""}</span></span>
                 <span className={`prio prio-b-${d.priorita}`}>{maiuscola(PRIORITA[d.priorita])}</span>

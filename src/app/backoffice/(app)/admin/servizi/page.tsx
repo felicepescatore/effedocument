@@ -9,15 +9,15 @@ import { Attivo, Interruttore, Modifica } from "@/components/admin";
 
 export const metadata: Metadata = { title: "Servizi" };
 
-type Riga = { id: number; nome: string; id_padre: number | null; workflow: number; abilitato: boolean; ufficio: string | null; responsabile: string | null; operatori: number };
+type Riga = { id: number; nome: string; id_padre: number | null; workflow: number; abilitato: boolean; responsabile: string | null; operatori: number };
 
 export default async function Servizi({ searchParams }: { searchParams: Promise<{ fatto?: string }> }) {
   await richiediRuolo(RUOLO.AMMINISTRATORE);
   const righe = await sql<Riga[]>`
-    select s.id, s.nome, s.id_padre, s.workflow, s.abilitato, u.nome ufficio,
+    select s.id, s.nome, s.id_padre, s.workflow, s.abilitato,
       (select string_agg(trim(o.nome || ' ' || o.cognome), ', ') from servizi_operatori so join operatori o on o.id = so.id_operatore where so.id_servizio = s.id and o.ruolo = 1 and o.abilitato) responsabile,
       (select count(*)::int from servizi_operatori so where so.id_servizio = s.id) operatori
-    from servizi s left join uffici u on u.id = s.id_ufficio order by s.nome`;
+    from servizi s order by s.nome`;
   const tipologie = righe.filter((r) => r.id_padre === null);
   const P = "/backoffice/admin/servizi";
   return (
@@ -44,13 +44,12 @@ export default async function Servizi({ searchParams }: { searchParams: Promise<
               </div>
               <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
                 <table className="dati">
-                  <thead><tr><th>Servizio</th><th>Ufficio</th><th>Responsabile</th><th>Operatori</th><th>Stato</th><th><span className="nascosto">Azioni</span></th></tr></thead>
+                  <thead><tr><th>Servizio</th><th>Responsabile</th><th>Operatori</th><th>Stato</th><th><span className="nascosto">Azioni</span></th></tr></thead>
                   <tbody>
-                    {figli.length === 0 && <tr><td className="vuoto" colSpan={6}>Nessun servizio in questa tipologia. <Link href={`${P}/nuovo?padre=${t.id}`}>Aggiungine uno</Link></td></tr>}
+                    {figli.length === 0 && <tr><td className="vuoto" colSpan={5}>Nessun servizio in questa tipologia. <Link href={`${P}/nuovo?padre=${t.id}`}>Aggiungine uno</Link></td></tr>}
                     {figli.map((s) => (
                       <tr key={s.id} className={s.abilitato ? "" : "disattivo"}>
                         <td><strong>{s.nome}</strong></td>
-                        <td>{s.ufficio ?? <span className="sotto">nessuno</span>}</td>
                         <td>{s.responsabile ?? <span className="sotto">nessuno: i documenti restano da assegnare</span>}</td>
                         <td>{s.operatori}</td>
                         <td><Attivo si={s.abilitato} /></td>

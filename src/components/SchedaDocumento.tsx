@@ -9,7 +9,7 @@ export function RiepilogoDocumento({ d, sigla }: { d: Doc; sigla: string }) {
   return (
     <>
       <div className="dettaglio-testa">
-        <Protocollo numero={protocolloCompleto(sigla, d.protocollo)} tipo={d.protocollo_tipo} />
+        <Protocollo numero={protocolloCompleto(sigla, d.protocollo, d.data)} tipo={d.protocollo_tipo} />
         <span className="stato">{maiuscola(STATI[d.stato])}</span>
         <span className={`prio prio-b-${d.priorita}`}>{maiuscola(PRIORITA[d.priorita])}</span>
       </div>
@@ -27,7 +27,6 @@ export function RiepilogoDocumento({ d, sigla }: { d: Doc; sigla: string }) {
 export function DatiDocumento({ d }: { d: Doc }) {
   return (
     <dl className="riepilogo">
-      <dt>Ufficio</dt><dd>{d.ufficio ?? "—"}</dd>
       <dt>{d.protocollo_tipo === 1 ? "Inviato via" : "Ricevuto via"}</dt><dd>{MODALITA_RICEZIONE[d.modalita_ricezione] ?? "—"}</dd>
       {d.protocollo_esterno && <><dt>Protocollo esterno</dt><dd>{d.protocollo_esterno}</dd></>}
       {d.data_invio && <><dt>Data di invio</dt><dd>{dataIt(d.data_invio)}</dd></>}

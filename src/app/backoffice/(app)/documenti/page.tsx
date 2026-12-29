@@ -16,7 +16,8 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 export default async function Documenti({ searchParams }: { searchParams: SP }) {
   const op = await richiediRuolo(...RUOLI_DOCUMENTI);
   const sp = await searchParams;
-  const f = { tipo: intero(sp.tipo), priorita: intero(sp.priorita), operatore: intero(sp.operatore), tipologia: intero(sp.tipologia), servizio: intero(sp.servizio) };
+  const q = (typeof sp.q === "string" ? sp.q : "").trim().slice(0, 100) || undefined;
+  const f = { q, tipo: intero(sp.tipo), priorita: intero(sp.priorita), operatore: intero(sp.operatore), tipologia: intero(sp.tipologia), servizio: intero(sp.servizio) };
   if (op.ruolo !== RUOLO.PROTOCOLLATORE) { f.tipologia = undefined; f.servizio = undefined; }
   const pagina = Math.max(1, intero(sp.pagina) ?? 1);
   const [{ righe, totale }, s, tip, serv, ops] = await Promise.all([
@@ -43,9 +44,15 @@ export default async function Documenti({ searchParams }: { searchParams: SP }) 
         </>) : undefined} />
       <div className="contenuto">
         {sp.fatto === "1" && <Messaggio>Operazione registrata.</Messaggio>}
+        {q && totale === 0 && <Messaggio tipo="info">Nessun documento trovato per «{q}» tra quelli che puoi vedere.</Messaggio>}
         <section className="pannello">
           <h2>Documenti di competenza</h2>
           <FiltriAuto>
+            <span className="cerca-documenti">
+              <Icona nome="cerca" />
+              <label className="nascosto" htmlFor="q">Cerca</label>
+              <input id="q" name="q" type="search" defaultValue={q ?? ""} placeholder={`Protocollo (${s || "VF"}17), oggetto o richiedente`} />
+            </span>
             <Icona nome="filtro" />
             <label className="nascosto" htmlFor="tipo">Ingresso o uscita</label>
             <select id="tipo" name="tipo" defaultValue={f.tipo ?? -1}>

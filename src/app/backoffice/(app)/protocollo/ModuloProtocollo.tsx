@@ -5,15 +5,13 @@ import { registraProtocollo, type StatoProtocollo } from "./azioni";
 import { Icona, Obbligatorio } from "@/components/icone";
 import { MODALITA_RICEZIONE } from "@/lib/dominio";
 
-type Servizio = { id: number; nome: string; tipologia: string; id_ufficio: number | null };
-type Ufficio = { id: number; nome: string };
+type Servizio = { id: number; nome: string; tipologia: string };
 
-export function ModuloProtocollo({ tipo, servizi, uffici }: { tipo: 0 | 1; servizi: Servizio[]; uffici: Ufficio[] }) {
+export function ModuloProtocollo({ tipo, servizi }: { tipo: 0 | 1; servizi: Servizio[] }) {
   const [stato, invia, inCorso] = useActionState<StatoProtocollo, FormData>(registraProtocollo, {});
   const v = stato.valori ?? {};
   const e = stato.campi ?? {};
   const [servizio, setServizio] = useState(v.servizio ?? "");
-  const [ufficio, setUfficio] = useState(v.ufficio ?? "");
   const gruppi = Map.groupBy(servizi, (s) => s.tipologia);
   const err = (k: string) => e[k] && <span className="campo-errore" id={`${k}-errore`}>{e[k]}</span>;
   const aria = (k: string) => (e[k] ? { "aria-invalid": true, "aria-describedby": `${k}-errore` } : {});
@@ -25,22 +23,15 @@ export function ModuloProtocollo({ tipo, servizi, uffici }: { tipo: 0 | 1; servi
 
       <section className="pannello">
         <h2>Pratica</h2>
-        <div className="campi-3">
+        <div className="campi-2">
           <div className="campo">
             <label htmlFor="servizio">Servizio<Obbligatorio /></label>
             <select id="servizio" name="servizio" value={servizio} required {...aria("servizio")}
-              onChange={(ev) => { setServizio(ev.target.value); const s = servizi.find((x) => String(x.id) === ev.target.value); setUfficio(s?.id_ufficio ? String(s.id_ufficio) : ""); }}>
+              onChange={(ev) => setServizio(ev.target.value)}>
               <option value="" disabled>Scegli il servizio</option>
               {[...gruppi].map(([t, l]) => <optgroup key={t} label={t}>{l.map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}</optgroup>)}
             </select>
             {err("servizio")}
-          </div>
-          <div className="campo">
-            <label htmlFor="ufficio">Ufficio</label>
-            <select id="ufficio" name="ufficio" value={ufficio} onChange={(ev) => setUfficio(ev.target.value)}>
-              <option value="">Quello del servizio</option>
-              {uffici.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
-            </select>
           </div>
           <div className="campo">
             <label htmlFor="modalita">{tipo === 0 ? "Ricevuto via" : "Inviato via"}<Obbligatorio /></label>

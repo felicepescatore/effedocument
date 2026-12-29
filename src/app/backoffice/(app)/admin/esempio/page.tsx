@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Dati di esempio" };
 
 const voci = (c: Record<string, number>) => ([
   [c.documenti, "documenti", "documento"], [c.operatori, "operatori", "operatore"], [c.servizi, "servizi e tipologie", "servizio o tipologia"],
-  [c.uffici, "uffici", "ufficio"], [c.utenti, "richiedenti", "richiedente"], [c.extra, "avvisi e domande frequenti", "avviso o domanda frequente"],
+  [c.utenti, "richiedenti", "richiedente"], [c.extra, "avvisi e domande frequenti", "avviso o domanda frequente"],
 ] as [number, string, string][]).filter(([n]) => n > 0);
 
 function Elenco({ c }: { c: Record<string, number> }) {
@@ -30,7 +30,7 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
   // che cosa c'e' gia' nel database (gli amministratori non contano)
   const [esistenti] = await sql<Record<string, number>[]>`
     select (select count(*)::int from documenti) documenti, (select count(*)::int from operatori where ruolo <> 0) operatori,
-           (select count(*)::int from servizi) servizi, (select count(*)::int from uffici) uffici,
+           (select count(*)::int from servizi) servizi,
            (select count(*)::int from utenti) utenti, (select count(*)::int from extra) extra`;
   const daTogliere = presenti ? await cancellaDatiEsempio(sql, { prova: true }) : null;
   const ciSonoDati = voci(esistenti).length > 0;
@@ -39,7 +39,7 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
     <>
       <Testata titolo="Dati di esempio" />
       <div className="contenuto">
-        {sp.caricati && <Messaggio>Dati di esempio caricati: {Number(sp.caricati)} documenti, 5 operatori, 3 uffici, 3 tipologie con 5 servizi, avvisi e domande frequenti. Per provarli esci ed entra per esempio come «responsabile», password «responsabile».</Messaggio>}
+        {sp.caricati && <Messaggio>Dati di esempio caricati: {Number(sp.caricati)} documenti, 4 operatori, 3 tipologie con 5 servizi, avvisi e domande frequenti. Per provarli esci ed entra per esempio come «responsabile», password «responsabile».</Messaggio>}
         {sp.cancellati && <Messaggio>Dati di esempio cancellati. Gli amministratori e i dati che non venivano dall&apos;esempio sono rimasti.</Messaggio>}
 
         {sp.demo === "1" && <Messaggio>Modalità demo attiva: i dati di esempio sono stati appena ripristinati.</Messaggio>}
@@ -75,8 +75,8 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
 
         <section className="pannello pannello-stretto">
           <h2>Che cosa contengono</h2>
-          <p>Gli stessi dati della demo: 3 uffici, 3 tipologie con 5 servizi (una con workflow avanzato), un operatore per ruolo, 9 documenti in stati diversi con il loro storico, avvisi e domande frequenti. Servono per esplorare il sistema senza inserire tutto a mano.</p>
-          <p className="sotto">Gli operatori di prova sono protocollo, responsabile, collaboratore, supervisore e report, con password uguale al nome utente. Gli amministratori non fanno parte dei dati di esempio e non vengono mai toccati.</p>
+          <p>Gli stessi dati della demo: 3 tipologie con 5 servizi (una con workflow avanzato), un operatore per ruolo, 9 documenti in stati diversi con il loro storico, avvisi e domande frequenti. Servono per esplorare il sistema senza inserire tutto a mano.</p>
+          <p className="sotto">Gli operatori di prova sono protocollo, responsabile, collaboratore e supervisore, con password uguale al nome utente. Gli amministratori non fanno parte dei dati di esempio e non vengono mai toccati.</p>
         </section>
 
         {!presenti ? (
@@ -100,7 +100,7 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
             <h2>Cancella i dati di esempio</h2>
             <p>I dati di esempio sono caricati. La cancellazione toglie:</p>
             {daTogliere && <Elenco c={daTogliere} />}
-            <p className="sotto">Vengono tolti anche i documenti che nel frattempo sono stati registrati nei servizi di esempio, con il loro storico. Restano gli amministratori e tutto ciò che non viene dall&apos;esempio; uffici, servizi e richiedenti di esempio usati da dati veri restano anche loro. Non si può annullare.</p>
+            <p className="sotto">Vengono tolti anche i documenti che nel frattempo sono stati registrati nei servizi di esempio, con il loro storico. Restano gli amministratori e tutto ciò che non viene dall&apos;esempio; servizi e richiedenti di esempio usati da dati veri restano anche loro. Non si può annullare.</p>
             <ModuloAzione azione={cancellaEsempio} pulsante="Cancella i dati di esempio" pulsanteClasse="pericolo">
               <label className="scelta"><input type="checkbox" name="conferma" required />Ho capito, cancella i dati di esempio</label>
             </ModuloAzione>

@@ -20,13 +20,12 @@ export default async function Dettaglio({ params, searchParams }: { params: Prom
 
   return (
     <>
-      <Testata titolo={`Documento ${protocolloCompleto(s, d.protocollo)}`} azioni={
+      <Testata titolo={`Documento ${protocolloCompleto(s, d.protocollo, d.data)}`} azioni={
         <>
           {puoAvanzare(op, d.workflow, d.stato, d.id_assegnatario) && <Link className="bottone" href={`/backoffice/documenti/${id}/stato`}><Icona nome="freccia-destra" />Fai avanzare</Link>}
           {puoRispondere(op, d) && <Link className="bottone primario" href={`/backoffice/documenti/${id}/risposta`}><Icona nome="busta" />Invia la risposta</Link>}
           {puoCambiareAssegnatario(op, d) && <Link className="bottone secondario" href={`/backoffice/documenti/${id}/assegnatario`}><Icona nome="persona" />Cambia operatore</Link>}
           {puoCambiareServizio(op, d) && <Link className="bottone secondario" href={`/backoffice/documenti/${id}/servizio`}><Icona nome="scambia" />Cambia servizio</Link>}
-          <a className="bottone secondario" href={`/barcode/${d.protocollo}`} target="_blank"><Icona nome="codice-barre" />Codice a barre</a>
           <Link className="bottone secondario" href="/backoffice/documenti"><Icona nome="freccia-sinistra" />Torna ai documenti</Link>
         </>} />
       <div className="contenuto">

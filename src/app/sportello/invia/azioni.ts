@@ -17,7 +17,7 @@ export async function inviaRichiesta(_p: StatoInvio, form: FormData): Promise<St
   const campi = controllaRichiedente({ ...valori, allegato: form.get("allegato") });
   const idServizio = Number(v("servizio"));
   const [s] = Number.isInteger(idServizio)
-    ? await sql<{ id_ufficio: number | null }[]>`select s.id_ufficio from servizi s join servizi t on t.id = s.id_padre where s.id = ${idServizio} and s.abilitato and t.abilitato` : [];
+    ? await sql<{ id: number }[]>`select s.id from servizi s join servizi t on t.id = s.id_padre where s.id = ${idServizio} and s.abilitato and t.abilitato` : [];
   if (!s) return { errore: "Il servizio scelto non è più disponibile: torna indietro e scegline un altro." };
   if (Object.keys(campi).length) return { errore: "Controlla i campi segnalati.", campi, valori };
   // al massimo 10 invii ogni 15 minuti dallo stesso indirizzo di rete
@@ -27,8 +27,8 @@ export async function inviaRichiesta(_p: StatoInvio, form: FormData): Promise<St
     throw e;
   }
 
-  const esito = await protocolla({ tipo: 0, idServizio, idUfficio: s.id_ufficio, modalita: 0, ...valori, allegato: form.get("allegato") });
+  const esito = await protocolla({ tipo: 0, idServizio, modalita: 0, ...valori, allegato: form.get("allegato") });
   if ("errore" in esito) return { errore: esito.errore, valori };
   await registra(`protocollo ${esito.etichetta} ricevuto dallo sportello online`);
-  redirect(`/sportello/invia/ricevuta?n=${esito.numero}`);
+  redirect(`/sportello/invia/ricevuta?n=${esito.numero}&a=${esito.anno}`);
 }

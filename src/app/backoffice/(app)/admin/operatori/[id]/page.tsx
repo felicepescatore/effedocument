@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import { richiediRuolo } from "@/lib/sessione";
-import { RUOLO, RUOLI, maiuscola } from "@/lib/dominio";
+import { RUOLO, RUOLI, RUOLI_ATTIVI, maiuscola } from "@/lib/dominio";
 import { serviziAttivi } from "@/lib/dati";
 import { Testata } from "@/components/Pagina";
 import { Icona } from "@/components/icone";
@@ -15,12 +15,12 @@ export const metadata: Metadata = { title: "Operatore" };
 type O = { id: number; nome: string; cognome: string; email: string; login: string; ruolo: number; abilitato: boolean; cambio_password: boolean };
 
 const SPIEGAZIONE = [
-  "Gestisce servizi, uffici, operatori e configurazione.",
+  "Gestisce servizi, operatori e configurazione e consulta i report.",
   "Riceve i documenti dei suoi servizi, li assegna e valida le risposte.",
   "Lavora i documenti che gli vengono assegnati e prepara le risposte.",
   "Registra i documenti in ingresso e in uscita.",
-  "Consulta i report e li esporta in PDF o Excel.",
-  "Autorizza le risposte dei servizi con workflow avanzato.",
+  "",
+  "Autorizza le risposte dei servizi con workflow avanzato e consulta i report.",
 ];
 
 export default async function Operatore({ params }: { params: Promise<{ id: string }> }) {
@@ -59,9 +59,9 @@ export default async function Operatore({ params }: { params: Promise<{ id: stri
             )}
             <div className="campo">
               <span className="etichetta">Ruolo</span>
-              {RUOLI.map((r, i) => (
-                <label className="scelta" key={r}><input type="radio" name="ruolo" value={i} defaultChecked={o.ruolo === i} required />
-                  <span><strong>{maiuscola(r)}</strong> <span className="sotto" style={{ display: "inline" }}>{SPIEGAZIONE[i]}</span></span></label>
+              {RUOLI_ATTIVI.map((i) => (
+                <label className="scelta" key={i}><input type="radio" name="ruolo" value={i} defaultChecked={o.ruolo === i} required />
+                  <span><strong>{maiuscola(RUOLI[i])}</strong> <span className="sotto" style={{ display: "inline" }}>{SPIEGAZIONE[i]}</span></span></label>
               ))}
             </div>
             <div className="campo">

@@ -5,7 +5,7 @@ import asyncio, os, re, subprocess
 from playwright.async_api import async_playwright
 B = os.environ.get("EFFE_URL", "http://localhost:3000"); DB = os.environ["DATABASE_URL"]
 leggi = lambda q: subprocess.run(["psql", "-tA", DB, "-c", q], capture_output=True, text=True).stdout.strip()
-conta = lambda: leggi("select (select count(*) from documenti)||' doc, '||(select count(*) from operatori)||' op, '||(select count(*) from servizi)||' serv, '||(select count(*) from uffici)||' uff, '||(select count(*) from utenti)||' ut, '||(select count(*) from extra)||' extra'")
+conta = lambda: leggi("select (select count(*) from documenti)||' doc, '||(select count(*) from operatori)||' op, '||(select count(*) from servizi)||' serv, '||(select count(*) from utenti)||' ut, '||(select count(*) from extra)||' extra'")
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await (await b.new_context(viewport={"width": 1280, "height": 900})).new_page()
@@ -19,10 +19,9 @@ async def main():
         assert await pg.locator("text=Il database contiene già dei dati").count() == 0; print("OK database vuoto: nessun avviso")
         await conferma_e("Carica i dati di esempio"); await pg.wait_for_url(re.compile("caricati=")); print("OK caricati:", conta())
         await pg.screenshot(path=os.environ.get("EFFE_SCREEN", "/tmp/esempio-caricati.png"), full_page=True)
-        # dati veri: un ufficio e un servizio nuovi, una richiesta nel servizio vero e una in un servizio di esempio
-        await pg.goto(B + "/backoffice/admin/uffici/nuovo"); await pg.fill("#nome", "Segreteria"); await sub("Salva"); await pg.wait_for_url(re.compile("fatto"))
+        # dati veri: una tipologia e un servizio nuovi, una richiesta nel servizio vero e una in un servizio di esempio
         await pg.goto(B + "/backoffice/admin/servizi/nuovo?tipologia=1"); await pg.fill("#nome", "Affari generali"); await sub("Salva"); await pg.wait_for_url(re.compile("fatto"))
-        await pg.goto(B + "/backoffice/admin/servizi/nuovo"); await pg.fill("#nome", "Contratti"); await pg.select_option("#padre", label="Affari generali"); await pg.select_option("#ufficio", label="Segreteria"); await sub("Salva"); await pg.wait_for_url(re.compile("fatto"))
+        await pg.goto(B + "/backoffice/admin/servizi/nuovo"); await pg.fill("#nome", "Contratti"); await pg.select_option("#padre", label="Affari generali"); await sub("Salva"); await pg.wait_for_url(re.compile("fatto"))
         q = await (await b.new_context()).new_page()
         for servizio, email in [("Contratti", "vero@cliente.example.com"), ("Rimborso TARI", "prova@cliente.example.com")]:
             await q.goto(B + "/sportello/invia"); await q.click(f"a.servizio:has-text('{servizio}')"); await q.wait_for_selector("#nome")
@@ -33,7 +32,6 @@ async def main():
         assert "Cancella i dati di esempio" in t and "10 documenti" in t, t; print("OK anteprima della cancellazione: 10 documenti (9 di esempio + 1 nel servizio di esempio)")
         await conferma_e("Cancella i dati di esempio"); await pg.wait_for_url(re.compile("cancellati=")); print("OK cancellati:", conta())
         assert leggi("select string_agg(nome, ',' order by nome) from servizi") == "Affari generali,Contratti"
-        assert leggi("select string_agg(nome, ',') from uffici") == "Segreteria"
         assert leggi("select count(*) from documenti") == "1" and leggi("select count(*) from operatori where ruolo = 0") == "1"
         assert leggi("select count(*) from dati_esempio") == "0"; print("OK restano solo amministratore e dati veri")
         await pg.reload(); assert await pg.locator("text=Il database contiene già dei dati").count() == 1; print("OK con dati esistenti compare l'avviso:", (await pg.locator(".messaggio-errore").inner_text()).replace("\n", " ")[:160])

@@ -20,7 +20,7 @@ export function TabellaDocumenti({ righe, op, sigla, vuoto = "Nessun documento d
         <tbody>
           {righe.length === 0 && <tr><td className="vuoto" colSpan={conOperatore ? 8 : 7}>{vuoto}</td></tr>}
           {righe.map((d) => {
-            const prot = protocolloCompleto(sigla, d.protocollo);
+            const prot = protocolloCompleto(sigla, d.protocollo, d.data);
             const chiuso = d.stato === STATO.EVASO;
             return (
               <tr key={d.id} className={chiuso ? "chiuso" : `prio-${d.priorita}`}>
@@ -49,7 +49,6 @@ export function TabellaDocumenti({ righe, op, sigla, vuoto = "Nessun documento d
                 <td>
                   <span className="azioni-riga">
                     <Link className="azione-ico" href={`/backoffice/documenti/${d.id}`} title="Dettagli"><Icona nome="occhio" titolo="Dettagli" /></Link>
-                    <a className="azione-ico" href={`/barcode/${d.protocollo}`} target="_blank" title="Codice a barre"><Icona nome="codice-barre" titolo="Codice a barre" /></a>
                     {conRisposta && (puoRispondere(op, d)
                       ? <Link className="azione-ico" href={`/backoffice/documenti/${d.id}/risposta`} title="Rispondi"><Icona nome="busta" titolo="Rispondi" /></Link>
                       : <span className="non-disponibile" title="La risposta si invia quando il documento è validato"><Icona nome="busta" /></span>)}

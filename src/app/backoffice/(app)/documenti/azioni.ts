@@ -29,7 +29,7 @@ export async function avanzaStato(_p: Esito, form: FormData): Promise<Esito> {
   const versoPredisposto = prossimoStato(d.workflow, d.stato) === STATO.PREDISPOSTO;
   if (versoPredisposto && !nota) return { errore: "Scrivi la risposta da inviare al richiedente." };
 
-  const prot = await etichetta(d.protocollo);
+  const prot = await etichetta(d.protocollo, d.data);
   const all = await salvaAllegato(form.get("allegato"), `${prot}_${STATI[d.stato]}`);
   if (all && "errore" in all) return { errore: all.errore };
   const nomeFile = all?.nome ?? "";
@@ -77,7 +77,7 @@ export async function cambiaAssegnatario(_p: Esito, form: FormData): Promise<Esi
     where so.id_servizio = ${d.id_servizio} and so.id_operatore = ${nuovo} and o.abilitato and o.ruolo = ${RUOLO.COLLABORATORE}`;
   if (!ok) return { errore: "Scegli un collaboratore del servizio." };
   await sql`insert into assegnazioni (id_documento, id_operatore, stato, data) values (${id}, ${nuovo}, ${d.stato}, ${oggi()})`;
-  await registra(`${await etichetta(d.protocollo)}: assegnato a un altro collaboratore`, op.id);
+  await registra(`${await etichetta(d.protocollo, d.data)}: assegnato a un altro collaboratore`, op.id);
   revalidatePath("/backoffice/documenti");
   redirect("/backoffice/documenti?fatto=1");
 }
@@ -90,15 +90,15 @@ export async function cambiaServizio(_p: Esito, form: FormData): Promise<Esito> 
   const d = (await puoVedere(op, id)) ? await documento(id) : null;
   if (!d) return { errore: "Documento non trovato." };
   if (!puoCambiareServizio(op, d)) return { errore: "Non puoi cambiare il servizio di questo documento." };
-  const [s] = await sql<{ id_ufficio: number | null }[]>`select id_ufficio from servizi where id = ${servizio} and abilitato and id_padre is not null`;
+  const [s] = await sql<{ id: number }[]>`select id from servizi where id = ${servizio} and abilitato and id_padre is not null`;
   if (!s) return { errore: "Scegli un servizio attivo." };
   await sql.begin(async (tx) => {
-    await tx`update documenti set id_servizio = ${servizio}, id_ufficio = ${s.id_ufficio} where id = ${id}`;
+    await tx`update documenti set id_servizio = ${servizio} where id = ${id}`;
     const resp = await responsabileServizio(servizio, tx);
     const stato = resp === null ? STATO.ASSEGNAZIONE : op.ruolo === RUOLO.PROTOCOLLATORE ? STATO.ASSEGNATO : d.stato;
     await tx`insert into assegnazioni (id_documento, id_operatore, stato, data) values (${id}, ${resp}, ${stato}, ${oggi()})`;
   });
-  await registra(`${await etichetta(d.protocollo)}: spostato a un altro servizio`, op.id);
+  await registra(`${await etichetta(d.protocollo, d.data)}: spostato a un altro servizio`, op.id);
   revalidatePath("/backoffice/documenti");
   redirect("/backoffice/documenti?fatto=1");
 }
@@ -115,7 +115,7 @@ export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
   if (!demo && !(await emailConfigurata())) return { errore: "L'invio email non è configurato: l'amministratore deve impostare la casella di invio in Configurazione." };
   const [r] = await risposte(id);
   if (!r) return { errore: "Non c'è una risposta da inviare." };
-  const prot = await etichetta(d.protocollo);
+  const prot = await etichetta(d.protocollo, d.data);
   const conf = await configurazione();
   const [cc] = await sql<{ email: string }[]>`select email from operatori where id = ${d.id_assegnatario}`;
   if (!demo) try {

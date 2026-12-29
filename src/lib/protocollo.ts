@@ -5,7 +5,7 @@ import { STATO, MAX_ALLEGATO, protocolloCompleto } from "./dominio";
 import { salvaAllegato } from "./file";
 
 export type DatiProtocollo = {
-  tipo: 0 | 1; idServizio: number; idUfficio: number | null; modalita: number;
+  tipo: 0 | 1; idServizio: number; modalita: number;
   protocolloEsterno?: string; dataInvio?: string | null;
   nome: string; cognome: string; email: string; telefono: string; oggetto: string; allegato: FormDataEntryValue | null;
 };
@@ -27,14 +27,15 @@ export function controllaRichiedente(d: { nome: string; cognome: string; email: 
  * Registra un documento: richiedente (se nuovo), numero di protocollo, allegato e prima
  * assegnazione al responsabile del servizio (o "in assegnazione" se il servizio non ne ha).
  */
-export async function protocolla(d: DatiProtocollo): Promise<{ id: number; numero: number; etichetta: string } | { errore: string }> {
+export async function protocolla(d: DatiProtocollo): Promise<{ id: number; numero: number; anno: number; etichetta: string } | { errore: string }> {
   const s = await sigla();
   // il nome del file porta il numero di protocollo: lo riserviamo dentro la transazione
   try {
     return await sql.begin(async (tx) => {
-      const numero = await nuovoProtocollo(d.tipo, tx);
-      const etichetta = protocolloCompleto(s, numero);
-      const all = await salvaAllegato(d.allegato, etichetta);
+      const { n: numero, anno } = await nuovoProtocollo(tx);
+      const etichetta = protocolloCompleto(s, numero, anno);
+      // nel nome del file niente barra: VF17-2026_nome.pdf
+      const all = await salvaAllegato(d.allegato, `${s}${numero}-${anno}`);
       if (all && "errore" in all) throw new ErroreUtente(all.errore);
 
       const [u] = await tx<{ id: number }[]>`
@@ -42,12 +43,12 @@ export async function protocolla(d: DatiProtocollo): Promise<{ id: number; numer
         on conflict (email) do update set telefono = case when excluded.telefono <> '' then excluded.telefono else utenti.telefono end
         returning id`;
       const [doc] = await tx<{ id: number }[]>`
-        insert into documenti (id_ufficio, id_servizio, id_utente, protocollo_tipo, protocollo, modalita_ricezione, protocollo_esterno, data_invio, oggetto, allegato)
-        values (${d.idUfficio}, ${d.idServizio}, ${u.id}, ${d.tipo}, ${numero}, ${d.modalita}, ${d.protocolloEsterno ?? ""}, ${d.dataInvio ?? null}, ${d.oggetto}, ${all?.nome ?? ""})
+        insert into documenti (id_servizio, id_utente, protocollo_tipo, protocollo, modalita_ricezione, protocollo_esterno, data_invio, oggetto, allegato)
+        values (${d.idServizio}, ${u.id}, ${d.tipo}, ${numero}, ${d.modalita}, ${d.protocolloEsterno ?? ""}, ${d.dataInvio ?? null}, ${d.oggetto}, ${all?.nome ?? ""})
         returning id`;
       const resp = await responsabileServizio(d.idServizio, tx);
       await tx`insert into assegnazioni (id_documento, id_operatore, stato) values (${doc.id}, ${resp}, ${resp === null ? STATO.ASSEGNAZIONE : STATO.ASSEGNATO})`;
-      return { id: doc.id, numero, etichetta };
+      return { id: doc.id, numero, anno, etichetta };
     });
   } catch (e) {
     if (e instanceof ErroreUtente) return { errore: e.message };

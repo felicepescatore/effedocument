@@ -29,7 +29,7 @@ export default async function Utente({ params }: { params: Promise<{ id: string 
             <table className="dati">
               <thead><tr><th>Protocollo</th><th>Data</th><th>Servizio</th><th>Stato</th></tr></thead>
               <tbody>
-                {docs.map((d) => <tr key={d.id}><td><Protocollo numero={protocolloCompleto(s, d.protocollo)} tipo={d.protocollo_tipo} /></td><td>{dataIt(d.data)}</td><td>{d.servizio}</td><td><span className="stato">{maiuscola(STATI[d.stato] ?? "")}</span></td></tr>)}
+                {docs.map((d) => <tr key={d.id}><td><Protocollo numero={protocolloCompleto(s, d.protocollo, d.data)} tipo={d.protocollo_tipo} /></td><td>{dataIt(d.data)}</td><td>{d.servizio}</td><td><span className="stato">{maiuscola(STATI[d.stato] ?? "")}</span></td></tr>)}
                 {docs.length === 0 && <tr><td className="vuoto" colSpan={4}>Nessun documento.</td></tr>}
               </tbody>
             </table>

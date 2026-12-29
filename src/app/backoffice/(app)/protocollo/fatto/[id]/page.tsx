@@ -20,15 +20,14 @@ export default async function Fatto({ params }: { params: Promise<{ id: string }
       <div className="contenuto">
         <section className="pannello pannello-stretto conferma">
           <Messaggio>Documento registrato nel protocollo in {TIPO_PROTOCOLLO[d.protocollo_tipo]} il {dataIt(d.data)}.</Messaggio>
-          <Protocollo numero={protocolloCompleto(s, d.protocollo)} tipo={d.protocollo_tipo} grande />
+          <Protocollo numero={protocolloCompleto(s, d.protocollo, d.data)} tipo={d.protocollo_tipo} grande />
           <dl className="riepilogo">
             <dt>Servizio</dt><dd>{d.servizio}</dd>
             <dt>{d.protocollo_tipo === 0 ? "Mittente" : "Destinatario"}</dt><dd>{d.utente ?? d.email_utente}</dd>
             <dt>In carico a</dt><dd>{d.assegnatario ?? "da assegnare: il servizio non ha un responsabile"}</dd>
           </dl>
           <div className="conferma-azioni">
-            <a className="bottone primario" href={`/barcode/${d.protocollo}`} target="_blank"><Icona nome="codice-barre" />Stampa il codice a barre</a>
-            <Link className="bottone" href={`/backoffice/protocollo/${tipo}`}><Icona nome="piu" />Protocolla un altro documento</Link>
+            <Link className="bottone primario" href={`/backoffice/protocollo/${tipo}`}><Icona nome="piu" />Protocolla un altro documento</Link>
             <Link className="bottone secondario" href="/backoffice/documenti">Torna ai documenti</Link>
           </div>
         </section>

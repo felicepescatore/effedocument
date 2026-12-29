@@ -31,16 +31,18 @@ async def main():
         await pg.set_input_files("#allegato","/tmp/effe-e2e-prova.pdf")
         await pg.click("main button[type=submit]"); await pg.wait_for_url(re.compile("ricevuta"))
         prot = await pg.locator(".prot-num").inner_text(); ok(f"sportello: protocollo {prot}")
-        num = int(re.sub(r"\D","",prot))
+        num = int(re.match(r"\D*(\d+)/", prot).group(1))
         # trova id documento
         felice = await login(b,"responsabile")
-        await felice.goto(B+"/backoffice/ricerca?per=protocollo&q="+prot)
+        assert re.fullmatch(r"[A-Za-z]*\d+/\d{4}", prot), prot
+        await felice.goto(B+"/backoffice/documenti?q="+prot)
         href = await felice.locator("table.dati tbody tr").first.locator("a[title=Dettagli]").get_attribute("href")
-        doc = int(href.rsplit("/",1)[1]); ok(f"ricerca per protocollo: documento {doc}")
+        doc = int(href.rsplit("/",1)[1]); ok(f"ricerca per protocollo nell'elenco: documento {doc}")
         s = await stato_doc(felice, doc); assert s[0]=="Assegnato" and "Giorgio" in s[1], s; ok(f"assegnato al responsabile {s}")
         # allegato apribile da operatore
-        r = await felice.request.get(B+f"/allegati/{prot}_effe-e2e-prova.pdf"); assert r.status==200, r.status; ok("allegato servito agli operatori")
-        anon = await (await b.new_context()).new_page(); r = await anon.request.get(B+f"/allegati/{prot}_effe-e2e-prova.pdf"); assert r.status==401; ok("allegato negato ai visitatori")
+        file = prot.replace("/", "-") + "_effe-e2e-prova.pdf"
+        r = await felice.request.get(B+f"/allegati/{file}"); assert r.status==200, r.status; ok("allegato servito agli operatori")
+        anon = await (await b.new_context()).new_page(); r = await anon.request.get(B+f"/allegati/{file}"); assert r.status==401; ok("allegato negato ai visitatori")
         # 2. riassegna a mario
         await felice.goto(f"{B}/backoffice/documenti/{doc}/assegnatario"); await felice.select_option("#operatore", label="Mario Rossi")
         await felice.click(".contenuto button[type=submit]"); await felice.wait_for_url(re.compile("fatto=1"))
@@ -75,21 +77,25 @@ async def main():
         await proto.select_option("#servizio", label="Rimborso TARI"); await proto.select_option("#modalita", label="E-mail")
         await proto.fill("#cognome","Studio Bianchi"); await proto.fill("#email","info@studiobianchi.example.com"); await proto.fill("#oggetto","Trasmissione del provvedimento di rimborso")
         await proto.click(".contenuto button[type=submit]"); await proto.wait_for_url(re.compile("/protocollo/fatto/"))
-        ok("protocollo in uscita: " + await proto.locator(".prot-num").inner_text())
+        uscita = await proto.locator(".prot-num").inner_text()
+        assert int(re.match(r"\D*(\d+)/", uscita).group(1)) > num and uscita.endswith(prot[-5:]), (prot, uscita)
+        ok("protocollo in uscita, stessa numerazione dell'ingresso: " + uscita)
         # cambio servizio da protocollatore su un documento da assegnare (servizio senza responsabile)
-        await proto.goto(B+"/backoffice/ricerca?per=utente&q=Galli")
+        await proto.goto(B+"/backoffice/documenti?q=Galli")
         h = await proto.locator("a:has-text('Cambia')").first.get_attribute("href"); await proto.goto(B+h)
         await proto.select_option("#servizio", label="Rimborso TARI"); await proto.click(".contenuto button[type=submit]"); await proto.wait_for_url(re.compile("fatto=1"))
         ok("protocollatore sposta un documento da assegnare")
-        # 5. report export
-        rep = await login(b,"report")
-        for fmt in ["pdf","xlsx"]:
-            r = await rep.request.get(B+f"/backoffice/esporta?formato={fmt}&gruppo=0&tipo=0"); assert r.status==200 and len(await r.body())>500, r.status
-            open(f"/tmp/effe-e2e-report.{fmt}","wb").write(await r.body())
-        ok("export PDF e Excel")
-        # 6. permessi: collaboratore non entra in admin, report non vede documenti
+        # 5. report: li vede il supervisore, in pagina e in Excel
+        rep = await login(b,"supervisore")
+        for k in range(4):
+            await rep.goto(B+f"/backoffice/report?report={k}"); assert await rep.locator(".gruppo-report table.dati").count() == 1, k
+            r = await rep.request.get(B+f"/backoffice/esporta?report={k}"); assert r.status==200 and len(await r.body())>500, r.status
+        open("/tmp/effe-e2e-report.xlsx","wb").write(await r.body())
+        ok("i quattro report in pagina e in Excel")
+        r = await proto.request.get(B+"/backoffice/esporta?report=0"); assert r.status==401; ok("il protocollatore non scarica i report")
+        # 6. permessi: collaboratore non entra in admin, supervisore nemmeno
         await mario.goto(B+"/backoffice/admin/operatori"); assert mario.url.rstrip("/").endswith("/backoffice"); ok("collaboratore rimandato fuori dall'amministrazione")
-        await rep.goto(B+"/backoffice/documenti"); assert rep.url.rstrip("/").endswith("/backoffice"); ok("report rimandato alla sua dashboard")
+        await rep.goto(B+"/backoffice/admin/servizi"); assert rep.url.rstrip("/").endswith("/backoffice"); ok("supervisore rimandato fuori dall'amministrazione")
         # 7. password
         await mario.goto(B+"/backoffice/password"); await mario.fill("#attuale","sbagliata"); await mario.fill("#nuova","nuovapassword1"); await mario.fill("#conferma","nuovapassword1")
         await mario.click(".contenuto button[type=submit]"); await mario.wait_for_selector(".messaggio-errore"); ok("password attuale sbagliata respinta")

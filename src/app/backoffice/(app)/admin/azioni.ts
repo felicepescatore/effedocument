@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { richiediRuolo, chiudiSessioniDi } from "@/lib/sessione";
 import { MIN_PASSWORD, improntaPassword, passwordTemporanea } from "@/lib/password";
-import { RUOLO, RUOLI, dataIso } from "@/lib/dominio";
+import { RUOLO, RUOLI_ATTIVI, dataIso } from "@/lib/dominio";
 import { registra } from "@/lib/registro";
 import { EMAIL_RE } from "@/lib/protocollo";
 
@@ -14,10 +14,9 @@ const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const idOpz = (f: FormData, k: string) => { const n = Number(f.get(k)); return Number.isInteger(n) && n > 0 ? n : null; };
 
 /** Attiva o disattiva una riga (abilitaDisabilita della versione PHP) */
-export async function abilita(tabella: "uffici" | "servizi" | "operatori" | "extra", id: number, percorso: string) {
+export async function abilita(tabella: "servizi" | "operatori" | "extra", id: number, percorso: string) {
   const op = await admin();
   if (tabella === "operatori" && id === op.id) return; // non ci si disattiva da soli
-  if (tabella === "uffici") await sql`update uffici set abilitato = not abilitato where id = ${id}`;
   if (tabella === "servizi") await sql`update servizi set abilitato = not abilitato where id = ${id}`;
   if (tabella === "operatori") { await sql`update operatori set abilitato = not abilitato where id = ${id}`; await chiudiSessioniDi(id); }
   if (tabella === "extra") await sql`update extra set abilitato = not abilitato where id = ${id}`;
@@ -32,24 +31,11 @@ export async function eliminaExtra(id: number, percorso: string) {
   revalidatePath(percorso);
 }
 
-// ---------------- uffici ----------------
-export async function salvaUfficio(_p: Esito, f: FormData): Promise<Esito> {
-  const op = await admin();
-  const id = idOpz(f, "id");
-  const nome = t(f, "nome"), descrizione = t(f, "descrizione"), abilitato = f.get("abilitato") === "on";
-  if (!nome) return { errore: "Scrivi il nome dell'ufficio." };
-  if (nome.length > 40) return { errore: "Il nome può avere al massimo 40 caratteri." };
-  if (id) await sql`update uffici set nome = ${nome}, descrizione = ${descrizione}, abilitato = ${abilitato} where id = ${id}`;
-  else await sql`insert into uffici (nome, descrizione, abilitato) values (${nome}, ${descrizione}, ${abilitato})`;
-  await registra(`ufficio "${nome}" ${id ? "modificato" : "inserito"}`, op.id);
-  redirect("/backoffice/admin/uffici?fatto=1");
-}
-
 // ---------------- servizi e tipologie ----------------
 export async function salvaServizio(_p: Esito, f: FormData): Promise<Esito> {
   const op = await admin();
   const id = idOpz(f, "id");
-  const nome = t(f, "nome"), padre = idOpz(f, "padre"), ufficio = idOpz(f, "ufficio");
+  const nome = t(f, "nome"), padre = idOpz(f, "padre");
   const workflow = f.get("workflow") === "1" ? 1 : 0, abilitato = f.get("abilitato") === "on";
   if (!nome) return { errore: padre ? "Scrivi il nome del servizio." : "Scrivi il nome della tipologia." };
   if (padre) {
@@ -58,9 +44,9 @@ export async function salvaServizio(_p: Esito, f: FormData): Promise<Esito> {
   }
   if (id) {
     if (padre) { const [figli] = await sql`select 1 from servizi where id_padre = ${id} limit 1`; if (figli) return { errore: "Questa tipologia contiene dei servizi: non può diventare a sua volta un servizio." }; }
-    await sql`update servizi set nome = ${nome}, id_padre = ${padre}, id_ufficio = ${ufficio}, workflow = ${workflow}, abilitato = ${abilitato} where id = ${id}`;
+    await sql`update servizi set nome = ${nome}, id_padre = ${padre}, workflow = ${workflow}, abilitato = ${abilitato} where id = ${id}`;
   } else {
-    await sql`insert into servizi (nome, id_padre, id_ufficio, workflow, abilitato) values (${nome}, ${padre}, ${ufficio}, ${workflow}, ${abilitato})`;
+    await sql`insert into servizi (nome, id_padre, workflow, abilitato) values (${nome}, ${padre}, ${workflow}, ${abilitato})`;
   }
   await registra(`${padre ? "servizio" : "tipologia"} "${nome}" ${id ? "modificato" : "inserito"}`, op.id);
   redirect("/backoffice/admin/servizi?fatto=1");
@@ -79,7 +65,7 @@ export async function salvaOperatore(_p: Esito, f: FormData): Promise<Esito> {
   if (!nome || !cognome) return { errore: "Scrivi nome e cognome." };
   if (!/^[A-Za-z0-9._@-]{3,40}$/.test(login)) return { errore: "Il nome utente deve avere da 3 a 40 caratteri tra lettere, numeri e . _ - @" };
   if (email && !EMAIL_RE.test(email)) return { errore: "L'indirizzo email non è valido." };
-  if (!(ruolo >= 0 && ruolo < RUOLI.length)) return { errore: "Scegli il ruolo." };
+  if (!(RUOLI_ATTIVI as readonly number[]).includes(ruolo)) return { errore: "Scegli il ruolo." };
   if (!id && password.length < MIN_PASSWORD) return { errore: `La password deve avere almeno ${MIN_PASSWORD} caratteri.` };
   if (id && password && password.length < MIN_PASSWORD) return { errore: `La nuova password deve avere almeno ${MIN_PASSWORD} caratteri.` };
   if (password.length > 200) return { errore: "La password è troppo lunga." };
@@ -215,7 +201,7 @@ export async function cancellaEsempio(_p: Esito, f: FormData): Promise<Esito> {
   if (f.get("conferma") !== "on") return { errore: "Spunta la casella per confermare." };
   const { cancellaDatiEsempio } = await import("@/lib/dati-esempio.mjs");
   const r = await cancellaDatiEsempio(sql);
-  await registra(`dati di esempio cancellati: ${r.documenti} documenti, ${r.operatori} operatori, ${r.servizi} servizi, ${r.uffici} uffici, ${r.utenti} utenti, ${r.extra} avvisi e domande`, op.id);
+  await registra(`dati di esempio cancellati: ${r.documenti} documenti, ${r.operatori} operatori, ${r.servizi} servizi, ${r.utenti} utenti, ${r.extra} avvisi e domande`, op.id);
   revalidatePath("/", "layout");
   redirect(`/backoffice/admin/esempio?cancellati=1`);
 }
