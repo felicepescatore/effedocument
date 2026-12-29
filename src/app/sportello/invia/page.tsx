@@ -13,7 +13,7 @@ export default async function Passo1() {
     <>
       <PassiGuida attivo={1} />
       <h1>A quale servizio è rivolta la richiesta?</h1>
-      <p className="fo-intro">Scegli il servizio: la richiesta arriva direttamente all&apos;ufficio che se ne occupa.</p>
+      <p className="fo-intro">Scegli il servizio: la richiesta arriva direttamente a chi se ne occupa.</p>
       {tip.map((t) => {
         const lista = servizi.filter((s) => s.id_padre === t.id);
         return (

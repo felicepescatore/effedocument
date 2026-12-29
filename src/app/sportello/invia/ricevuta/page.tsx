@@ -17,7 +17,7 @@ export default async function Passo3({ searchParams }: { searchParams: Promise<{
       <PassiGuida attivo={3} />
       <div className="scheda-guida conferma">
         <h1>Richiesta registrata</h1>
-        <p>Questo è il numero di protocollo della tua richiesta. Annotalo: ti servirà per seguirla con l&apos;ufficio.</p>
+        <p>Questo è il numero di protocollo della tua richiesta. Annotalo: ti servirà per seguirne l&apos;andamento.</p>
         <Protocollo numero={protocolloCompleto(s, n)} grande />
         <div className="conferma-azioni">
           <a className="bottone" href={`/barcode/${n}`} target="_blank"><Icona nome="codice-barre" />Stampa il codice a barre</a>

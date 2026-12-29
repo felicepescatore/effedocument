@@ -50,7 +50,7 @@ async function HomePubblica({ ente }: { ente: string }) {
         <div className="lancio-in">
           <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document <span>versione 2.0.0</span></p>
           <h1>Gestione documentale con workflow e protocollo, dall&apos;arrivo alla risposta.</h1>
-          <p className="lancio-testo">{ente ? `Lo sportello documenti di ${ente}: invia` : "Invia"} una richiesta o un documento agli uffici e ricevi subito il numero di protocollo. Ogni pratica passa poi a chi se ne occupa, fino alla risposta.</p>
+          <p className="lancio-testo">{ente ? `Lo sportello documenti di ${ente}: invia` : "Invia"} una richiesta o un documento e ricevi subito il numero di protocollo. Ogni pratica passa poi a chi se ne occupa, fino alla risposta.</p>
           <div className="lancio-azioni">
             <Link className="bottone primario" href="/sportello/invia"><Icona nome="documento-piu" />Invia un documento</Link>
             <Link className="bottone lancio-secondario" href="/backoffice"><Icona nome="lucchetto" />Area operatori</Link>
@@ -61,7 +61,7 @@ async function HomePubblica({ ente }: { ente: string }) {
       <section className="lancio-in fascia">
         <div className="fascia-testa">
           <h2>Servizi disponibili</h2>
-          <p>Scegli il servizio a cui rivolgerti: la richiesta arriva direttamente all&apos;ufficio che se ne occupa.</p>
+          <p>Scegli il servizio a cui rivolgerti: la richiesta arriva direttamente a chi se ne occupa.</p>
         </div>
         {gruppi.length === 0 ? (
           <p className="vuoto">I servizi non sono ancora stati configurati. Torna a trovarci presto.</p>
@@ -84,7 +84,7 @@ async function HomePubblica({ ente }: { ente: string }) {
             <li><span className="n">1</span><h3>Scegli il servizio</h3><p>Trovi i servizi divisi per area. Prima di scrivere puoi controllare le domande frequenti.</p></li>
             <li><span className="n">2</span><h3>Compila e invia</h3><p>Nome, email e oggetto della richiesta; se serve, allega un file fino a 3 MB.</p></li>
             <li><span className="n">3</span><h3>Ricevi il protocollo</h3><p>Il numero arriva subito, con il codice a barre da stampare: serve per seguire la pratica.</p></li>
-            <li><span className="n">4</span><h3>Ottieni la risposta</h3><p>L&apos;ufficio lavora la richiesta, la verifica e ti risponde all&apos;indirizzo email indicato.</p></li>
+            <li><span className="n">4</span><h3>Ottieni la risposta</h3><p>La richiesta viene lavorata e verificata, poi la risposta arriva all&apos;indirizzo email indicato.</p></li>
           </ol>
         </div>
       </section>
@@ -103,7 +103,7 @@ async function HomePubblica({ ente }: { ente: string }) {
           </section>
         </div>
         <div className="lancio-scelte">
-          <Link className="azione principale" href="/sportello"><Icona nome="casa" /><h2>Sportello</h2><p>Invii, avvisi, domande frequenti e ricerca: tutto ciò che serve a chi si rivolge agli uffici.</p></Link>
+          <Link className="azione principale" href="/sportello"><Icona nome="casa" /><h2>Sportello</h2><p>Per chi vuole inviare un documento o una richiesta e consultare avvisi e domande frequenti.</p></Link>
           <Link className="azione" href="/backoffice"><Icona nome="lucchetto" /><h2>Area operatori</h2><p>Protocollo, assegnazioni, risposte e report per chi lavora le pratiche.</p></Link>
           <Link className="azione" href="/guida"><Icona nome="libro" /><h2>Guida</h2><p>Come si usa il sistema, ruolo per ruolo.</p></Link>
         </div>

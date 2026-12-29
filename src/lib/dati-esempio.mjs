@@ -39,7 +39,7 @@ const USCITA = ["Agenzia delle Entrate", "", "ufficio@entrate.example.com", "Acc
 const EXTRA = [
   [0, "Sportello chiuso il 2 gennaio", "Chiusura straordinaria", "Il 2 gennaio lo sportello resterà chiuso. Le richieste online vengono comunque protocollate.", null, 6],
   [0, "Nuovi orari dell'ufficio tecnico", "Dal 7 gennaio", "Dal 7 gennaio l'ufficio tecnico riceve il martedì e il giovedì dalle 9 alle 12.", "SCIA e permessi", 14],
-  [1, "Quanto tempo serve per una risposta?", "Tempi di risposta", "Di norma entro 30 giorni dalla data di protocollo. Il numero di protocollo che ricevi all'invio serve per chiedere notizie all'ufficio.", null, 20],
+  [1, "Quanto tempo serve per una risposta?", "Tempi di risposta", "Di norma entro 30 giorni dalla data di protocollo. Il numero di protocollo che ricevi all'invio serve per chiedere notizie sulla richiesta.", null, 20],
   [1, "Posso allegare più di un file?", "Allegati", "Puoi allegare un solo file fino a 3 MB: se hai più documenti, raccoglili in un PDF o in un archivio zip.", null, 25],
   [1, "Come chiedo il rimborso della TARI pagata due volte?", "Rimborsi", "Invia una richiesta al servizio Rimborso TARI allegando le due ricevute di pagamento.", "Rimborso TARI", 30],
 ];

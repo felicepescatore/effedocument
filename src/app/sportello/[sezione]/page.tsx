@@ -22,7 +22,7 @@ export default async function Sezione({ params }: { params: P }) {
     <>
       <div className="fo-intro">
         <h1>{sez.titolo}</h1>
-        <p>{avvisi ? "Le comunicazioni pubblicate dagli uffici, divise per servizio." : "Le risposte alle domande più comuni, divise per servizio. Se non trovi la tua, invia una richiesta."}</p>
+        <p>{avvisi ? "Le comunicazioni pubblicate, divise per servizio." : "Le risposte alle domande più comuni, divise per servizio. Se non trovi la tua, invia una richiesta."}</p>
       </div>
       <div className="elenchi">
         <ElencoExtra titolo={avvisi ? "Gli ultimi pubblicati" : "Le ultime aggiunte"} voci={ultimi} vuoto="Per ora non c'è nulla di pubblicato." />
