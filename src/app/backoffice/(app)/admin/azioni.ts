@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { richiediRuolo, chiudiSessioniDi } from "@/lib/sessione";
-import { MIN_PASSWORD, improntaPassword } from "@/lib/password";
+import { MIN_PASSWORD, improntaPassword, passwordTemporanea } from "@/lib/password";
+import { configurazione } from "@/lib/dati";
 import { RUOLO, RUOLI, dataIso } from "@/lib/dominio";
 import { registra } from "@/lib/registro";
 import { EMAIL_RE } from "@/lib/protocollo";
@@ -70,7 +71,9 @@ export async function salvaServizio(_p: Esito, f: FormData): Promise<Esito> {
 export async function salvaOperatore(_p: Esito, f: FormData): Promise<Esito> {
   const op = await admin();
   const id = idOpz(f, "id");
-  const nome = t(f, "nome"), cognome = t(f, "cognome"), email = t(f, "email"), login = t(f, "login"), password = String(f.get("password") ?? "");
+  const nome = t(f, "nome"), cognome = t(f, "cognome"), email = t(f, "email"), login = t(f, "login");
+  // la password scritta dall'amministratore e' sempre temporanea; la propria si cambia da "Password"
+  const password = id && id === op.id ? "" : String(f.get("password") ?? "");
   const ruolo = Number(f.get("ruolo"));
   const abilitato = f.get("abilitato") === "on";
   const servizi = f.getAll("servizi").map(Number).filter((n) => Number.isInteger(n) && n > 0);
@@ -90,10 +93,10 @@ export async function salvaOperatore(_p: Esito, f: FormData): Promise<Esito> {
     let idOp = id;
     if (id) {
       await tx`update operatori set nome = ${nome}, cognome = ${cognome}, email = ${email}, login = ${login}, ruolo = ${ruolo}, abilitato = ${abilitato}
-               ${hash ? tx`, password = ${hash}` : tx``} where id = ${id}`;
+               ${hash ? tx`, password = ${hash}, cambio_password = true` : tx``} where id = ${id}`;
     } else {
-      const [r] = await tx<{ id: number }[]>`insert into operatori (nome, cognome, email, login, ruolo, abilitato, password)
-        values (${nome}, ${cognome}, ${email}, ${login}, ${ruolo}, ${abilitato}, ${hash}) returning id`;
+      const [r] = await tx<{ id: number }[]>`insert into operatori (nome, cognome, email, login, ruolo, abilitato, password, cambio_password)
+        values (${nome}, ${cognome}, ${email}, ${login}, ${ruolo}, ${abilitato}, ${hash}, true) returning id`;
       idOp = r.id;
     }
     await tx`delete from servizi_operatori where id_operatore = ${idOp}`;
@@ -105,6 +108,26 @@ export async function salvaOperatore(_p: Esito, f: FormData): Promise<Esito> {
   if (id && (hash || !abilitato)) await chiudiSessioniDi(id);
   await registra(`operatore "${login}" ${id ? "modificato" : "inserito"}`, op.id);
   redirect("/backoffice/admin/operatori?fatto=1");
+}
+
+/**
+ * Reset della password di un operatore: il sito genera una password temporanea, la mostra una volta sola
+ * all'amministratore e chiude le sessioni dell'operatore, che al prossimo accesso deve sceglierne una sua.
+ */
+export async function reimpostaPassword(_p: Esito & { password?: string }, f: FormData): Promise<Esito & { password?: string }> {
+  const io = await admin();
+  const id = idOpz(f, "id");
+  if (!id) return { errore: "Operatore non trovato." };
+  if (id === io.id) return { errore: "La tua password la cambi da «Password», in fondo al menu." };
+  const [o] = await sql<{ login: string; ruolo: number }[]>`select login, ruolo from operatori where id = ${id}`;
+  if (!o) return { errore: "Operatore non trovato." };
+  const conf = await configurazione();
+  if (conf.ldap && o.ruolo !== RUOLO.AMMINISTRATORE) return { errore: "Con l'accesso LDAP la password di questo operatore si gestisce sulla rete della tua organizzazione." };
+  const password = passwordTemporanea();
+  await sql`update operatori set password = ${await improntaPassword(password)}, cambio_password = true where id = ${id}`;
+  await chiudiSessioniDi(id);
+  await registra(`password temporanea impostata per "${o.login}"`, io.id);
+  return { ok: `Password temporanea per ${o.login}`, password };
 }
 
 // ---------------- avvisi e domande frequenti ----------------

@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { apriSessione, paginaIniziale } from "@/lib/sessione";
+import { PAGINA_NUOVA_PASSWORD, apriSessione, paginaIniziale } from "@/lib/sessione";
 import { configurazione } from "@/lib/dati";
 import { registra } from "@/lib/registro";
 import { verificaLdap } from "@/lib/ldap";
@@ -23,8 +23,8 @@ export async function accedi(_prima: StatoAccesso, form: FormData): Promise<Stat
     return { errore: "Il database non risponde: riprova tra poco.", login };
   }
 
-  const [op] = await sql<{ id: number; ruolo: number; password: string }[]>`
-    select id, ruolo, password from operatori where lower(login) = lower(${login}) and abilitato`;
+  const [op] = await sql<{ id: number; ruolo: number; password: string; cambio_password: boolean }[]>`
+    select id, ruolo, password, cambio_password from operatori where lower(login) = lower(${login}) and abilitato`;
   const conf = await configurazione();
   // l'amministratore entra sempre con la password locale, anche con LDAP attivo
   const valido = op && conf.ldap && op.ruolo !== 0
@@ -37,5 +37,6 @@ export async function accedi(_prima: StatoAccesso, form: FormData): Promise<Stat
   await azzera(sql, tentativo);
   await apriSessione(op.id);
   await registra("accesso", op.id);
-  redirect(paginaIniziale(op.ruolo));
+  // con la password temporanea data dall'amministratore si sceglie subito quella nuova (non con LDAP)
+  redirect(op.cambio_password && !(conf.ldap && op.ruolo !== 0) ? PAGINA_NUOVA_PASSWORD : paginaIniziale(op.ruolo));
 }

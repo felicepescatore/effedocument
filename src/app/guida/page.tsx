@@ -4,6 +4,7 @@ import { Piede } from "@/components/Piede";
 import { Icona } from "@/components/icone";
 import { GUIDA } from "./contenuto";
 import { UtenteBadge } from "@/components/UtenteBadge";
+import { BarraSessione } from "@/components/BarraSessione";
 import { databaseConfigurato } from "@/lib/db";
 import { operatoreCorrente } from "@/lib/sessione";
 
@@ -29,7 +30,7 @@ export default async function Guida() {
           <span><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link><span className="guida-titolo">Guida</span></span>
           {op && <UtenteBadge login={op.login} ruolo={op.ruolo} />}
         </span>
-        <Link className="torna" href="/backoffice"><Icona nome="lucchetto" />Area operatori</Link>
+        {op ? <BarraSessione scura /> : <Link className="torna" href="/backoffice"><Icona nome="lucchetto" />Area operatori</Link>}
         <Link className="torna torna-2" href="/"><Icona nome="casa" />Pagina iniziale</Link>
       </header>
       <div className="guida-corpo">

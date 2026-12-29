@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Operatori" };
 
 export default async function Operatori({ searchParams }: { searchParams: Promise<{ fatto?: string }> }) {
   const io = await richiediRuolo(RUOLO.AMMINISTRATORE);
-  const ops = await sql<{ id: number; nome: string; cognome: string; login: string; email: string; ruolo: number; abilitato: boolean; servizi: string | null }[]>`
-    select o.id, o.nome, o.cognome, o.login, o.email, o.ruolo, o.abilitato,
+  const ops = await sql<{ id: number; nome: string; cognome: string; login: string; email: string; ruolo: number; abilitato: boolean; cambio_password: boolean; servizi: string | null }[]>`
+    select o.id, o.nome, o.cognome, o.login, o.email, o.ruolo, o.abilitato, o.cambio_password,
       (select string_agg(s.nome, ', ' order by s.nome) from servizi_operatori so join servizi s on s.id = so.id_servizio where so.id_operatore = o.id) servizi
     from operatori o order by o.ruolo, o.cognome, o.nome`;
   return (
@@ -30,7 +30,7 @@ export default async function Operatori({ searchParams }: { searchParams: Promis
                   <td>{o.login}</td>
                   <td>{maiuscola(RUOLI[o.ruolo])}</td>
                   <td className="a-capo">{o.servizi ?? <span className="sotto">—</span>}</td>
-                  <td><Attivo si={o.abilitato} /></td>
+                  <td><Attivo si={o.abilitato} />{o.cambio_password && <span className="sotto">password temporanea</span>}</td>
                   <td><span className="azioni-riga"><Modifica href={`/backoffice/admin/operatori/${o.id}`} />{o.id !== io.id && <Interruttore tabella="operatori" id={o.id} attivo={o.abilitato} percorso="/backoffice/admin/operatori" />}</span></td>
                 </tr>
               ))}

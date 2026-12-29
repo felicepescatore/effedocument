@@ -13,7 +13,7 @@ export async function cambiaPassword(_p: { errore?: string; ok?: string }, form:
   if (!(await verificaPassword(attuale, r?.password))) return { errore: "La password attuale non è corretta." };
   if (nuova.length < MIN_PASSWORD || nuova.length > 200) return { errore: `La nuova password deve avere almeno ${MIN_PASSWORD} caratteri.` };
   if (nuova !== conferma) return { errore: "Le due nuove password non coincidono." };
-  await sql`update operatori set password = ${await improntaPassword(nuova)} where id = ${op.id}`;
+  await sql`update operatori set password = ${await improntaPassword(nuova)}, cambio_password = false where id = ${op.id}`;
   await chiudiSessioniDi(op.id, true); // resta aperta solo questa
   await registra("password cambiata", op.id);
   return { ok: "Password cambiata. Le altre sessioni aperte con il tuo utente sono state chiuse." };

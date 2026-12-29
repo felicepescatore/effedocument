@@ -535,3 +535,29 @@ a.riquadro:hover { border-color: var(--ink); color: var(--ink); }
 main:focus { outline: none; }
 .etichetta-prot { font-size: 1.15rem; font-weight: 400; }
 td .allegato { max-width: none; }
+
+/* sempre a portata: la propria dashboard e l'uscita */
+.barra-sessione { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: wrap; }
+.barra-sessione a, .barra-sessione button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: var(--r-1); border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-weight: 700; font-size: .9rem; text-decoration: none; cursor: pointer; }
+.barra-sessione a:hover, .barra-sessione button:hover { border-color: var(--ink); }
+.barra-sessione form { margin: 0; }
+.main > .barra-sessione { padding: 14px 32px 0; max-width: 1320px; width: 100%; }
+.striscia-sessione { background: var(--canvas); border-bottom: 1px solid var(--line); }
+.striscia-sessione .sitebar-in { padding-block: 6px; justify-content: flex-end; }
+.striscia-sessione .barra-sessione a, .striscia-sessione .barra-sessione button { min-height: 32px; padding: 4px 10px; }
+.guida-barra .barra-sessione { margin-left: auto; }
+.barra-sessione.scura a, .barra-sessione.scura button { background: transparent; border-color: #4a4e55; color: #e9eaec; }
+.barra-sessione.scura a:hover, .barra-sessione.scura button:hover { border-color: var(--gold); color: #fff; }
+.accesso-box .barra-sessione { justify-content: flex-start; }
+.accesso-box > .utente-badge { margin-bottom: 14px; padding-left: 0; }
+@media (max-width: 760px) { .main > .barra-sessione { padding: 10px 16px 0; } }
+/* il menu laterale scorre da solo: chi e' collegato ed "Esci" restano sempre visibili in fondo */
+@media (min-width: 761px) { .sidebar { overflow: hidden; } .sidebar .nav { overflow-y: auto; min-height: 0; } }
+.lancio-azioni form { margin: 0; display: contents; }
+.titolo-sezione { font-size: 1.2rem; margin: 28px 0 4px; }
+.azione h3 { font-size: 1.15rem; margin: 0 0 6px; }
+.password-temporanea { border: 1px solid var(--gold); background: var(--gold-tint); border-radius: var(--r-2, 10px); padding: 14px 16px; }
+.password-temporanea p { margin: 0 0 8px; }
+.password-valore { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.password-valore code { font-size: 1.35rem; letter-spacing: .06em; font-weight: 700; background: var(--paper); padding: 6px 10px; border-radius: var(--r-1); user-select: all; }
+.reimposta .sotto { display: block; margin-bottom: 12px; }

@@ -5,16 +5,17 @@ import { useState } from "react";
 import { Icona } from "./icone";
 import type { Voce } from "@/lib/menu";
 import { UtenteBadge } from "./UtenteBadge";
+import { DASHBOARD } from "@/lib/percorsi";
 
 export function Sidebar({ voci, nome, ruolo, login, idRuolo, esci }: { voci: Voce[]; nome: string; ruolo: string; login: string; idRuolo: number; esci: () => Promise<void> }) {
   const percorso = usePathname();
   const [aperta, setAperta] = useState(false);
   // la voce attiva e' quella col prefisso piu' lungo che corrisponde al percorso
-  const attiva = voci.filter((v) => percorso === v.href || percorso.startsWith(v.href + "/")).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const attiva = voci.filter((v) => percorso === v.href || (v.href !== DASHBOARD && percorso.startsWith(v.href + "/"))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <aside className={`sidebar${aperta ? " aperta" : ""}`}>
       <div className="sidebar-testa">
-        <Link className="brand" href={voci[0]?.href ?? "/backoffice"}><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
+        <Link className="brand" href={DASHBOARD} title="La mia dashboard"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
         <Link className="home-sito" href="/" title="Pagina iniziale del sito"><Icona nome="casa" titolo="Pagina iniziale del sito" /></Link>
         <button type="button" className="nav-toggle" aria-controls="menu-principale" aria-expanded={aperta} onClick={() => setAperta(!aperta)}>
           <Icona nome={aperta ? "chiudi" : "menu"} titolo={aperta ? "Chiudi il menu" : "Apri il menu"} />

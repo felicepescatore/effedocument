@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { operatoreCorrente, paginaIniziale } from "@/lib/sessione";
+import { PAGINA_NUOVA_PASSWORD, operatoreCorrente, operatoreDaCompletare, paginaIniziale } from "@/lib/sessione";
 import { databaseConfigurato, preparaTabelle, sql } from "@/lib/db";
 import { statoIniziale } from "@/lib/proprietario";
 import { configurazione, nomeOrganizzazione } from "@/lib/dati";
@@ -12,14 +12,16 @@ import { PrimoUtente } from "./PrimoUtente";
 export const metadata: Metadata = { title: "Accesso operatori" };
 export const dynamic = "force-dynamic";
 
-export default async function Accesso({ searchParams }: { searchParams: Promise<{ recupero?: string }> }) {
+export default async function Accesso({ searchParams }: { searchParams: Promise<{ recupero?: string; uscito?: string }> }) {
   // la schermata la decide il server a ogni apertura
   const stato = await statoIniziale(databaseConfigurato ? sql : null, preparaTabelle);
   if (stato === "accesso" || stato === "primo-utente") {
     const op = await operatoreCorrente();
     if (op) redirect(paginaIniziale(op.ruolo));
+    if (await operatoreDaCompletare()) redirect(PAGINA_NUOVA_PASSWORD);
   }
-  const recupero = stato === "accesso" && (await searchParams).recupero === "1";
+  const parametri = await searchParams;
+  const recupero = stato === "accesso" && parametri.recupero === "1";
   const conf = stato === "accesso" ? await configurazione() : null;
 
   let titolo = "Accedi", sotto = "", corpo: React.ReactNode;
@@ -39,6 +41,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
     sotto = conf?.ldap ? "Usa le credenziali di rete della tua organizzazione." : "Usa il nome utente e la password che ti ha dato l'amministratore.";
     corpo = (
       <>
+        {parametri.uscito === "1" && <p className="messaggio messaggio-ok" role="status"><Icona nome="ok" />Sei uscito. Per lavorare di nuovo, accedi.</p>}
         <ModuloAccesso />
         <p className="recupero"><Link href="/backoffice/accesso?recupero=1">Sono l&apos;unico amministratore e non riesco a entrare</Link></p>
       </>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icona } from "./icone";
 import { UtenteBadge } from "./UtenteBadge";
+import { BarraSessione } from "./BarraSessione";
 
 export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } | null }) {
   const p = usePathname();
@@ -11,6 +12,7 @@ export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } 
   const cur = (v: string) => (v === attiva ? "page" as const : undefined);
   return (
     <header className="sitebar">
+      {utente && <div className="striscia-sessione"><div className="sitebar-in"><BarraSessione /></div></div>}
       <div className="sitebar-in">
         <span className="brand-blocco">
           <Link className="brand" href="/sportello"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>

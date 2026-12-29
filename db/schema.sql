@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS operatori (
   password   varchar(255) NOT NULL DEFAULT '',
   creato     timestamptz  NOT NULL DEFAULT now()
 );
+-- password temporanea impostata dall'amministratore: va cambiata al primo accesso
+ALTER TABLE operatori ADD COLUMN IF NOT EXISTS cambio_password boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS servizi_operatori (
   id_servizio  integer NOT NULL REFERENCES servizi(id) ON DELETE CASCADE,

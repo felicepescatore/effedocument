@@ -1,5 +1,5 @@
 // Impronta delle password: scrypt con sale casuale. Nessuna dipendenza da Next.js (si usa anche nei test e negli script).
-import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 
 export const MIN_PASSWORD = 12;
 const PARAMETRI = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 2 ** 20 };
@@ -23,4 +23,10 @@ export async function verificaPassword(password: string, impronta: string | null
   const atteso = Buffer.from(k, "base64");
   const calcolato = await deriva(password, Buffer.from(s, "base64"));
   return valida && atteso.length === calcolato.length && timingSafeEqual(atteso, calcolato);
+}
+
+/** Password temporanea leggibile: 16 simboli senza caratteri ambigui, a gruppi di 4 (80 bit). */
+export function passwordTemporanea(): string {
+  const simboli = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: 16 }, () => simboli[randomInt(simboli.length)]).join("").replace(/.{4}(?!$)/g, "$&-");
 }

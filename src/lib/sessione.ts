@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { sql } from "./db";
 import { RUOLO } from "./dominio";
 import { DURATA_SESSIONE_ORE, creaSessione, sha } from "./proprietario";
+import { DASHBOARD, PAGINA_NUOVA_PASSWORD } from "./percorsi";
+export { DASHBOARD, PAGINA_NUOVA_PASSWORD };
 
 export const NOME_COOKIE = "effe_sessione";
 
@@ -35,13 +37,13 @@ export async function chiudiSessioniDi(idOperatore: number, tranneLaMia = false)
   await sql`delete from sessioni where id_operatore = ${idOperatore} ${segreto ? sql`and hash <> ${sha(segreto)}` : sql``}`;
 }
 
-/** Operatore collegato: la sessione deve esistere, non essere scaduta e l'operatore essere attivo. */
-export const operatoreCorrente = cache(async (): Promise<Operatore | null> => {
+/** Sessione valida: deve esistere, non essere scaduta e l'operatore essere attivo. */
+const sessione = cache(async (): Promise<(Operatore & { cambio_password: boolean }) | null> => {
   const segreto = (await cookies()).get(NOME_COOKIE)?.value;
   if (!segreto || segreto.length > 100) return null;
   try {
-    const [op] = await sql<Operatore[]>`
-      select o.id, o.ruolo, o.login, o.nome, o.cognome, o.email
+    const [op] = await sql<(Operatore & { cambio_password: boolean })[]>`
+      select o.id, o.ruolo, o.login, o.nome, o.cognome, o.email, o.cambio_password
       from sessioni s join operatori o on o.id = s.id_operatore
       where s.hash = ${sha(segreto)} and s.scade > now() and o.abilitato`;
     return op ?? null;
@@ -50,18 +52,30 @@ export const operatoreCorrente = cache(async (): Promise<Operatore | null> => {
   }
 });
 
+/** Operatore collegato. Chi ha una password temporanea non conta come collegato finché non la cambia. */
+export const operatoreCorrente = cache(async (): Promise<Operatore | null> => {
+  const s = await sessione();
+  if (!s || s.cambio_password) return null;
+  return { id: s.id, ruolo: s.ruolo, login: s.login, nome: s.nome, cognome: s.cognome, email: s.email };
+});
+
+/** Operatore collegato con una password temporanea, che deve sceglierne una nuova. */
+export async function operatoreDaCompletare(): Promise<Operatore | null> {
+  const s = await sessione();
+  return s?.cambio_password ? s : null;
+}
+
 /** Richiede un operatore collegato con uno dei ruoli indicati; altrimenti rimanda all'accesso. */
 export async function richiediRuolo(...ruoli: number[]): Promise<Operatore> {
   const op = await operatoreCorrente();
-  if (!op) redirect("/backoffice/accesso");
+  if (!op) redirect((await operatoreDaCompletare()) ? PAGINA_NUOVA_PASSWORD : "/backoffice/accesso");
   if (ruoli.length && !ruoli.includes(op.ruolo)) redirect(paginaIniziale(op.ruolo));
   return op;
 }
 
-export function paginaIniziale(ruolo: number) {
-  if (ruolo === RUOLO.AMMINISTRATORE) return "/backoffice/admin";
-  if (ruolo === RUOLO.REPORT) return "/backoffice/report";
-  return "/backoffice/documenti";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function paginaIniziale(_ruolo?: number) {
+  return DASHBOARD;
 }
 
 export const RUOLI_DOCUMENTI = [RUOLO.RESPONSABILE, RUOLO.COLLABORATORE, RUOLO.PROTOCOLLATORE, RUOLO.SUPERVISORE];

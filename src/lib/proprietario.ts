@@ -90,7 +90,7 @@ export async function entraComeProprietario(sql: Sql, codice: unknown, p: Dati, 
     let id: number;
     if (esistente) {
       id = esistente.id;
-      await tx`update operatori set nome = ${n}, cognome = ${c}, password = ${impronta}, ruolo = 0, abilitato = true where id = ${id}`;
+      await tx`update operatori set nome = ${n}, cognome = ${c}, password = ${impronta}, cambio_password = false, ruolo = 0, abilitato = true where id = ${id}`;
       await tx`delete from sessioni where id_operatore = ${id}`;
     } else {
       [{ id }] = await tx<{ id: number }[]>`insert into operatori (login, nome, cognome, password, ruolo) values (${login}, ${n}, ${c}, ${impronta}, 0) returning id`;

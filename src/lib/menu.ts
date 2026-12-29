@@ -1,11 +1,14 @@
 import { RUOLO } from "./dominio";
+import { DASHBOARD } from "./percorsi";
 import type { NomeIcona } from "@/components/icone";
 
 export type Voce = { href: string; etichetta: string; icona: NomeIcona };
 
+const DASH: Voce = { href: DASHBOARD, etichetta: "Dashboard", icona: "casa" };
+
 export function vociMenu(ruolo: number): Voce[] {
   if (ruolo === RUOLO.AMMINISTRATORE) return [
-    { href: "/backoffice/admin", etichetta: "Panoramica", icona: "casa" },
+    DASH,
     { href: "/backoffice/admin/servizi", etichetta: "Servizi", icona: "strati" },
     { href: "/backoffice/admin/uffici", etichetta: "Uffici", icona: "edificio" },
     { href: "/backoffice/admin/operatori", etichetta: "Operatori", icona: "tesserino" },
@@ -15,8 +18,9 @@ export function vociMenu(ruolo: number): Voce[] {
     { href: "/backoffice/admin/configurazione", etichetta: "Configurazione", icona: "ingranaggio" },
     { href: "/backoffice/admin/esempio", etichetta: "Dati di esempio", icona: "cartella" },
   ];
-  if (ruolo === RUOLO.REPORT) return [{ href: "/backoffice/report", etichetta: "Report", icona: "grafico" }];
+  if (ruolo === RUOLO.REPORT) return [DASH, { href: "/backoffice/report", etichetta: "Report", icona: "grafico" }];
   const voci: Voce[] = [
+    DASH,
     { href: "/backoffice/documenti", etichetta: "Documenti", icona: "vassoio" },
     { href: "/backoffice/ricerca", etichetta: "Ricerca", icona: "cerca" },
   ];

@@ -44,6 +44,14 @@ Se qualcosa non va:
 - **la tabella del codice è vuota**: non hai premuto «Prepara il codice», il codice è già stato usato o stai guardando un altro database o un altro ramo di Neon;
 - **«I dati non sono corretti»**: codice sbagliato o scaduto, preparane un altro.
 
+### Password degli operatori
+
+L'amministratore non sceglie mai la password definitiva di un operatore. Dalla scheda dell'operatore può
+scriverne una in «Imposta una password temporanea» oppure, in «Password dimenticata», farla generare al sito
+(16 caratteri, mostrati una volta sola). In entrambi i casi le sessioni aperte dell'operatore si chiudono e,
+al primo accesso, l'operatore deve sceglierne una sua di almeno 12 caratteri prima di poter fare altro.
+Con l'accesso LDAP le password degli operatori si gestiscono sulla rete dell'organizzazione.
+
 ### Dati di esempio
 
 Per provare il sistema senza inserire tutto a mano, l'amministratore può caricare i dati di esempio dalla pagina
@@ -97,7 +105,8 @@ Test:
 - con il server avviato e Playwright installato (`pip install playwright`):
   `EFFE_URL=http://localhost:3000 DATABASE_URL=... python3 test/primo-amministratore.py` su un database vuoto, poi
   `python3 test/dati-esempio.py` (caricamento cancellazione dei dati disempio),
-  `python3 test/permessi.py` (documenti e allegati non visibili, limite degli invii dallo sportello) e
+  `python3 test/permessi.py` (documenti e allegati non visibili, limite degli invii dallo sportello),
+  `python3 test/password-temporanea.py` (dashboard ed «Esci» da ogni pagina, password temporanea) e
   `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
   validazione, supervisore, protocollo in uscita, report).
 

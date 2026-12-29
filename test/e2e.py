@@ -8,7 +8,7 @@ ok=lambda m: print("OK ", m)
 async def login(b, u):
     ctx = await b.new_context(viewport={"width":1300,"height":900}); pg = await ctx.new_page()
     await pg.goto(B+"/backoffice/accesso"); await pg.fill("#login",u); await pg.fill("#password",u)
-    await pg.click("button[type=submit]"); await pg.wait_for_url(re.compile(r"/backoffice/(documenti|admin|report)"))
+    await pg.click("button[type=submit]"); await pg.wait_for_url(re.compile(r"/backoffice/?$"))
     return pg
 async def avanza(pg, doc, stato=None, nota="", file=None):
     await pg.goto(f"{B}/backoffice/documenti/{doc}/stato")
@@ -88,8 +88,8 @@ async def main():
             open(f"/tmp/effe-e2e-report.{fmt}","wb").write(await r.body())
         ok("export PDF e Excel")
         # 6. permessi: collaboratore non entra in admin, report non vede documenti
-        await mario.goto(B+"/backoffice/admin"); assert "/backoffice/documenti" in mario.url; ok("collaboratore rimandato fuori dall'amministrazione")
-        await rep.goto(B+"/backoffice/documenti"); assert "/backoffice/report" in rep.url; ok("report rimandato ai report")
+        await mario.goto(B+"/backoffice/admin/operatori"); assert mario.url.rstrip("/").endswith("/backoffice"); ok("collaboratore rimandato fuori dall'amministrazione")
+        await rep.goto(B+"/backoffice/documenti"); assert rep.url.rstrip("/").endswith("/backoffice"); ok("report rimandato alla sua dashboard")
         # 7. password
         await mario.goto(B+"/backoffice/password"); await mario.fill("#attuale","sbagliata"); await mario.fill("#nuova","nuovapassword1"); await mario.fill("#conferma","nuovapassword1")
         await mario.click(".contenuto button[type=submit]"); await mario.wait_for_selector(".messaggio-errore"); ok("password attuale sbagliata respinta")
