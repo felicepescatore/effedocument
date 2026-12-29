@@ -16,7 +16,10 @@ async def main():
         await pg.eval_on_selector("#scadenza_minuti", "e => e.removeAttribute('min')")  # prova il controllo del server
         await pg.fill("#scadenza_minuti", "2"); await pg.click("form:has(#scadenza_minuti) button[type=submit]")
         await pg.wait_for_selector("text=tra 5 e 480 minuti"); print("OK meno di 5 minuti non si può")
-        await pg.fill("#scadenza_minuti", "45"); await pg.click("form:has(#scadenza_minuti) button[type=submit]"); await pg.wait_for_selector("text=Configurazione salvata")
+        await pg.fill("#scadenza_minuti", "45"); await pg.click("form:has(#scadenza_minuti) button[type=submit]"); await pg.wait_for_selector("text=Scadenza salvata: 45 minuti")
+        # i due salvataggi sono separati: salvare l'organizzazione non tocca la scadenza
+        await pg.fill("#ente", "Valfiorita"); await pg.fill("#sigla", "VF"); await pg.click("form:has(#ente) button[type=submit]"); await pg.wait_for_selector("text=Dati dell'organizzazione salvati")
+        assert leggi("select scadenza_minuti from configurazione") == "45"; print("OK organizzazione e scadenza si salvano separatamente")
         await pg.goto(B + "/backoffice/admin/servizi"); assert 2640 < resta() <= 2700, resta(); print("OK con 45 minuti in Configurazione, ogni pagina aperta la prolunga di 45 minuti")
         leggi(f"update sessioni set scade = now() - interval '1 second' where id_operatore = {ida}")
         await pg.goto(B + "/backoffice/admin/operatori"); assert "scaduta=1" in pg.url, pg.url

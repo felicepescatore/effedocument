@@ -6,7 +6,7 @@ import { casellaInvio } from "@/lib/email";
 import { sql } from "@/lib/db";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
-import { provaCasella, salvaCasella, salvaConfigurazione } from "../azioni";
+import { provaCasella, salvaCasella, salvaOrganizzazione, salvaSicurezza } from "../azioni";
 
 export const metadata: Metadata = { title: "Configurazione" };
 
@@ -20,13 +20,18 @@ export default async function Configurazione() {
       <Testata titolo="Configurazione" />
       <div className="contenuto">
         <section className="pannello pannello-stretto">
-          <ModuloAzione azione={salvaConfigurazione} pulsante="Salva la configurazione">
-            <h2>Organizzazione</h2>
+          <h2>Organizzazione</h2>
+          <ModuloAzione azione={salvaOrganizzazione} pulsante="Salva l'organizzazione">
             <div className="campi-2">
               <div className="campo"><label htmlFor="ente">Nome dell&apos;organizzazione</label><input id="ente" name="ente" type="text" maxLength={80} defaultValue={c.ente} required /></div>
               <div className="campo"><label htmlFor="sigla">Sigla</label><input id="sigla" name="sigla" type="text" maxLength={4} defaultValue={c.ente_sigla} required pattern="[A-Za-z]{1,4}" /><span className="aiuto">Da 1 a 4 lettere: precede ogni numero di protocollo, ad esempio {c.ente_sigla || "AV"}17/{new Date().getFullYear()}.</span></div>
             </div>
-            <h2>Sicurezza</h2>
+          </ModuloAzione>
+        </section>
+
+        <section className="pannello pannello-stretto" id="sicurezza">
+          <h2>Sicurezza</h2>
+          <ModuloAzione azione={salvaSicurezza} pulsante="Salva la scadenza">
             <div className="campo campo-corto">
               <label htmlFor="scadenza_minuti">Scadenza della sessione</label>
               <div className="con-unita"><input id="scadenza_minuti" name="scadenza_minuti" type="number" min={5} max={480} step={1} defaultValue={c.scadenza_minuti} required /><span>minuti senza attività</span></div>
