@@ -92,8 +92,8 @@ Gli amministratori non sono mai toccati e restano gli unici ad accedere all'ammi
 | --- | --- | --- |
 | `DATABASE_URL` | sì | Database PostgreSQL. Con Neon la aggiunge Vercel. |
 | `BLOB_READ_WRITE_TOKEN` o `BLOB_STORE_ID` | in produzione | Allegati su Vercel Blob (privato). Li aggiunge Vercel collegando lo store. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | per le email | Server per inviare le risposte ai richiedenti. |
-| `EMAIL_MITTENTE` | per le email | Indirizzo del mittente (altrimenti quello in *Configurazione*). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | no | Casella da cui partono le risposte, se non la imposti in *Configurazione > Casella di invio* (che ha la precedenza). |
+| `EMAIL_MITTENTE` | no | Mittente usato con le variabili SMTP qui sopra. |
 | `EFFE_DATI_ESEMPIO` | no | Con `1`, `npm run db:setup` carica anche i dati di esempio. |
 
 Limiti dei piani gratuiti: Vercel Hobby è per uso non commerciale; Neon Free offre 1 GB di dati per progetto e
@@ -122,7 +122,7 @@ Test:
   `python3 test/dati-esempio.py` (caricamento cancellazione dei dati disempio),
   `python3 test/permessi.py` (documenti e allegati non visibili, limite degli invii dallo sportello),
   `python3 test/password-temporanea.py` (dashboard ed «Esci» da ogni pagina, password temporanea),
-  `python3 test/demo.py` (modalità demo) e
+  `python3 test/demo.py` (modalità demo), `python3 test/casella.py` (casella di invio) e
   `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
   validazione, supervisore, protocollo in uscita, report).
 

@@ -14,6 +14,12 @@ CREATE TABLE IF NOT EXISTS configurazione (
 -- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_ripristino timestamptz;
+-- casella di invio delle email, impostata dall'amministrazione (le variabili SMTP_* restano come alternativa)
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_host     varchar(200) NOT NULL DEFAULT '';
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_porta    integer      NOT NULL DEFAULT 587;
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_tls      boolean      NOT NULL DEFAULT false;
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_utente   varchar(200) NOT NULL DEFAULT '';
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_password varchar(300) NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS uffici (
   id          serial PRIMARY KEY,

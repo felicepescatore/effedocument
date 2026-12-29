@@ -574,3 +574,8 @@ td .allegato { max-width: none; }
 .elenco-punti li { margin: 4px 0; }
 .azioni-modulo { display: flex; gap: 12px; flex-wrap: wrap; }
 .azioni-modulo form .piede-modulo { border: 0; padding: 0; margin: 0; }
+/* casella di invio */
+.preset-casella { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 16px; }
+.preset-casella .sotto { flex-basis: 100%; }
+.campi-porta { display: grid; grid-template-columns: minmax(0, 3fr) minmax(90px, 1fr); gap: 0 16px; }
+.prova-casella { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }

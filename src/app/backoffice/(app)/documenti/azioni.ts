@@ -112,7 +112,7 @@ export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
   if (!puoRispondere(op, d)) return { errore: "La risposta si invia quando il documento è validato." };
   if (!d.email_utente) return { errore: "Il richiedente non ha un indirizzo email." };
   const demo = await demoAttiva();
-  if (!demo && !emailConfigurata()) return { errore: "L'invio email non è configurato: imposta le variabili SMTP_HOST, SMTP_USER, SMTP_PASSWORD ed EMAIL_MITTENTE." };
+  if (!demo && !(await emailConfigurata())) return { errore: "L'invio email non è configurato: l'amministratore deve impostare la casella di invio in Configurazione." };
   const [r] = await risposte(id);
   if (!r) return { errore: "Non c'è una risposta da inviare." };
   const prot = await etichetta(d.protocollo);
@@ -120,13 +120,13 @@ export async function inviaRisposta(_p: Esito, form: FormData): Promise<Esito> {
   const [cc] = await sql<{ email: string }[]>`select email from operatori where id = ${d.id_assegnatario}`;
   if (!demo) try {
     await inviaEmail({
-      a: d.email_utente, cc: cc?.email || undefined, mittente: conf.email_mittente || undefined,
+      a: d.email_utente, cc: cc?.email || undefined,
       oggetto: `Risposta${nomeOrganizzazione(conf) ? " di " + nomeOrganizzazione(conf) : ""} relativa al documento ${prot}`,
       testo: r.testo, allegato: r.allegato || undefined,
     });
   } catch (e) {
     await registra(`${prot}: invio della risposta non riuscito (${(e as Error).message})`, op.id);
-    return { errore: "Invio non riuscito: controlla la configurazione SMTP e riprova." };
+    return { errore: "Invio non riuscito: controlla la casella di invio in Configurazione e riprova." };
   }
   await sql`update risposte set inviata = now() where id = ${r.id}`;
   await registra(`${prot}: risposta ${demo ? "segnata come inviata (demo, nessuna email)" : "inviata"} a ${d.email_utente}`, op.id);

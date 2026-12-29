@@ -31,7 +31,7 @@ export default async function Risposta({ params }: { params: Promise<{ id: strin
             : (
               <>
                 {demo ? <Messaggio tipo="info">Sito dimostrativo: l&apos;email non parte davvero, la risposta viene solo segnata come inviata.</Messaggio>
-                  : !emailConfigurata() && <Messaggio tipo="info">L&apos;invio email non è ancora configurato: chiedi a chi gestisce il sito di impostare le variabili SMTP.</Messaggio>}
+                  : !(await emailConfigurata()) && <Messaggio tipo="info">L&apos;invio email non è ancora configurato: chiedi all&apos;amministratore di impostare la casella di invio in Configurazione.</Messaggio>}
                 {r.inviata && <Messaggio tipo="info">Questa risposta è già stata inviata il {dataIt(r.inviata.toISOString().slice(0, 10))}. Puoi inviarla di nuovo.</Messaggio>}
                 <dl className="riepilogo">
                   <dt>A</dt><dd>{d.email_utente ?? "nessun indirizzo"}</dd>

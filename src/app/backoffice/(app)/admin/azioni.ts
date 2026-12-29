@@ -148,16 +148,58 @@ export async function salvaExtra(_p: Esito, f: FormData): Promise<Esito> {
 // ---------------- configurazione ----------------
 export async function salvaConfigurazione(_p: Esito, f: FormData): Promise<Esito> {
   const op = await admin();
-  const ente = t(f, "ente"), sigla = t(f, "sigla"), ldap = f.get("ldap") === "on", server = t(f, "ldap_server"), dn = t(f, "ldap_dn"), mittente = t(f, "email_mittente");
+  const ente = t(f, "ente"), sigla = t(f, "sigla"), ldap = f.get("ldap") === "on", server = t(f, "ldap_server"), dn = t(f, "ldap_dn");
   if (!ente) return { errore: "Scrivi il nome dell'organizzazione." };
   if (!/^[A-Za-z]{1,4}$/.test(sigla)) return { errore: "La sigla deve avere da 1 a 4 lettere: precede il numero di protocollo." };
   if (ldap && !/^ldaps?:\/\//.test(server)) return { errore: "Con l'accesso LDAP serve l'indirizzo del server, ad esempio ldaps://ldap.example.it" };
-  if (mittente && !EMAIL_RE.test(mittente)) return { errore: "L'indirizzo del mittente non è valido." };
-  await sql`insert into configurazione (id, ente, ente_sigla, ldap, ldap_server, ldap_dn, email_mittente) values (1, ${ente}, ${sigla}, ${ldap}, ${server}, ${dn}, ${mittente})
-            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla, ldap = excluded.ldap, ldap_server = excluded.ldap_server, ldap_dn = excluded.ldap_dn, email_mittente = excluded.email_mittente`;
+  await sql`insert into configurazione (id, ente, ente_sigla, ldap, ldap_server, ldap_dn) values (1, ${ente}, ${sigla}, ${ldap}, ${server}, ${dn})
+            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla, ldap = excluded.ldap, ldap_server = excluded.ldap_server, ldap_dn = excluded.ldap_dn`;
   await registra("configurazione aggiornata", op.id);
   revalidatePath("/", "layout");
   return { ok: "Configurazione salvata." };
+}
+
+// ---------------- casella di invio ----------------
+/** Indirizzo dentro "Nome <indirizzo>", oppure l'intero testo. */
+const indirizzoDi = (m: string) => (m.match(/<([^<>]+)>\s*$/)?.[1] ?? m).trim();
+
+export async function salvaCasella(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const host = t(f, "smtp_host").toLowerCase(), porta = Number(t(f, "smtp_porta") || 587), tls = f.get("smtp_tls") === "on";
+  const utente = t(f, "smtp_utente"), password = String(f.get("smtp_password") ?? ""), mittente = t(f, "email_mittente");
+  if (host && !/^[a-z0-9.-]{3,200}$/.test(host)) return { errore: "Il server non è valido: scrivi solo il nome, ad esempio smtp.dominio.it" };
+  if (!Number.isInteger(porta) || porta < 1 || porta > 65535) return { errore: "La porta deve essere un numero, di solito 587 o 465." };
+  if (mittente && (mittente.length > 200 || !EMAIL_RE.test(indirizzoDi(mittente)))) return { errore: "Il mittente non è valido: scrivi un indirizzo, oppure Nome <indirizzo>." };
+  if (host && !mittente && !EMAIL_RE.test(utente)) return { errore: "Scrivi il mittente: l'utente della casella non è un indirizzo email." };
+  if (password.length > 300) return { errore: "La password è troppo lunga." };
+  if (host) {
+    await sql`insert into configurazione (id, smtp_host, smtp_porta, smtp_tls, smtp_utente, email_mittente) values (1, ${host}, ${porta}, ${tls}, ${utente}, ${mittente})
+              on conflict (id) do update set smtp_host = excluded.smtp_host, smtp_porta = excluded.smtp_porta, smtp_tls = excluded.smtp_tls,
+              smtp_utente = excluded.smtp_utente, email_mittente = excluded.email_mittente`;
+    // la password salvata non si mostra mai: si cambia solo scrivendone una nuova
+    if (password) await sql`update configurazione set smtp_password = ${password} where id = 1`;
+  } else {
+    await sql`insert into configurazione (id, email_mittente) values (1, ${mittente}) on conflict (id) do update set smtp_host = '', smtp_utente = '', smtp_password = '', email_mittente = excluded.email_mittente`;
+  }
+  await registra(host ? `casella di invio impostata (${host}:${porta})` : "casella di invio tolta", op.id);
+  return { ok: host ? "Casella di invio salvata. Prova a inviare un'email qui sotto." : "Casella di invio tolta." };
+}
+
+export async function provaCasella(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const a = t(f, "prova_a");
+  if (!EMAIL_RE.test(a)) return { errore: "Scrivi l'indirizzo a cui mandare la prova." };
+  const { casellaInvio, inviaEmail } = await import("@/lib/email");
+  const c = await casellaInvio();
+  if (c.origine === "nessuna") return { errore: "Prima salva la casella di invio." };
+  try {
+    await inviaEmail({ a, oggetto: "Prova di invio da eFFe Document", testo: "Se leggi questo messaggio, la casella di invio di eFFe Document funziona." }, c);
+  } catch (e) {
+    await registra(`prova della casella di invio non riuscita`, op.id);
+    return { errore: `Invio non riuscito: ${String((e as Error).message).slice(0, 300)}` };
+  }
+  await registra(`email di prova inviata a ${a}`, op.id);
+  return { ok: `Email di prova inviata a ${a}. Se non arriva, controlla anche la posta indesiderata.` };
 }
 
 // ---------------- dati di esempio ----------------
