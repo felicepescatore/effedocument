@@ -146,5 +146,15 @@ export async function caricaEsempio(_p: Esito, f: FormData): Promise<Esito> {
   if (!r.caricati) return { errore: r.motivo };
   await registra(`dati di esempio caricati (${r.documenti} documenti)`, op.id);
   revalidatePath("/", "layout");
-  redirect(`/backoffice/admin?esempio=${r.documenti}`);
+  redirect(`/backoffice/admin/esempio?caricati=${r.documenti}`);
+}
+
+export async function cancellaEsempio(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  if (f.get("conferma") !== "on") return { errore: "Spunta la casella per confermare." };
+  const { cancellaDatiEsempio } = await import("@/lib/dati-esempio.mjs");
+  const r = await cancellaDatiEsempio(sql);
+  await registra(`dati di esempio cancellati: ${r.documenti} documenti, ${r.operatori} operatori, ${r.servizi} servizi, ${r.uffici} uffici, ${r.utenti} utenti, ${r.extra} avvisi e domande`, op.id);
+  revalidatePath("/", "layout");
+  redirect(`/backoffice/admin/esempio?cancellati=1`);
 }

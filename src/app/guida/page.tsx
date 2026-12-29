@@ -21,7 +21,8 @@ export default function Guida() {
       <header className="guida-barra">
         <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
         <span className="guida-titolo">Guida</span>
-        <Link className="torna" href="/"><Icona nome="casa" />Pagina iniziale</Link>
+        <Link className="torna" href="/backoffice"><Icona nome="lucchetto" />Area operatori</Link>
+        <Link className="torna torna-2" href="/"><Icona nome="casa" />Pagina iniziale</Link>
       </header>
       <div className="guida-corpo">
         <nav className="guida-indice" aria-label="Indice della guida">

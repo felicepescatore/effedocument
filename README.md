@@ -46,8 +46,8 @@ Se qualcosa non va:
 
 ### Dati di esempio
 
-Per provare il sistema senza inserire tutto a mano, l'amministratore può caricare i dati di esempio dalla
-**Panoramica** (pulsante *Carica i dati di esempio*): 3 uffici, 3 tipologie con 5 servizi (una con workflow avanzato),
+Per provare il sistema senza inserire tutto a mano, l'amministratore può caricare i dati di esempio dalla pagina
+**Dati di esempio** dell'amministrazione, dopo *Configurazione*: 3 uffici, 3 tipologie con 5 servizi (una con workflow avanzato),
 un operatore per ruolo, 9 documenti in stati diversi, avvisi e domande frequenti. Sono gli stessi della demo interattiva.
 Gli operatori di prova hanno password uguale al nome utente:
 
@@ -59,8 +59,9 @@ Gli operatori di prova hanno password uguale al nome utente:
 | supervisore | supervisore |
 | report | visualizzatore report |
 
-I dati si aggiungono a quelli esistenti: non caricarli su un sito con dati veri, e disattiva gli operatori di prova
-quando non servono più.
+Se il database contiene già dei dati, la pagina lo dice prima del caricamento: i dati di esempio si aggiungerebbero e si
+mescolerebbero con quelli esistenti. Dalla stessa pagina si cancellano con un clic, dopo aver visto che cosa verrà tolto:
+i dati di esempio e i documenti finiti nei servizi di esempio. Gli amministratori e i dati veri restano.
 
 ### Variabili d'ambiente
 
@@ -95,6 +96,7 @@ Test:
   (su un database usa e getta, perché le tabelle vengono cancellate);
 - con il server avviato e Playwright installato (`pip install playwright`):
   `EFFE_URL=http://localhost:3000 DATABASE_URL=... python3 test/primo-amministratore.py` su un database vuoto, poi
+  `python3 test/dati-esempio.py` (caricamento e cancellazione dei dati di esempio) e
   `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
   validazione, supervisore, protocollo in uscita, report).
 

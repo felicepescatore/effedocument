@@ -37,7 +37,7 @@ export function Sidebar({ voci, nome, ruolo, esci }: { voci: Voce[]; nome: strin
         </div>
         <div className="utente-azioni">
           <Link href="/backoffice/password"><Icona nome="chiave" className="ico-sm" />Password</Link>
-          <Link href="/guida" target="_blank"><Icona nome="libro" className="ico-sm" />Guida</Link>
+          <Link href="/guida"><Icona nome="libro" className="ico-sm" />Guida</Link>
           <form action={esci}><button type="submit"><Icona nome="esci" className="ico-sm" />Esci</button></form>
         </div>
       </div>

@@ -448,3 +448,8 @@ a.indietro:hover { color: var(--ink); }
 .passi-codice code { background: var(--paper); border: 1px solid var(--line-soft); border-radius: 3px; padding: 1px 5px; font-size: .88em; overflow-wrap: anywhere; }
 .modulo-codice button[type="submit"] { width: 100%; justify-content: center; }
 .modulo-codice input { width: 100%; }
+.conteggi { margin: 4px 0 12px; padding-left: 1.2em; }
+.conteggi li { margin: 2px 0; }
+.messaggio .conteggi { margin-bottom: 0; }
+.guida-barra a.torna-2 { margin-left: 16px; }
+@media (max-width: 560px) { .guida-barra a.torna { font-size: .9rem; } .guida-barra a.torna-2 { margin-left: 10px; } }

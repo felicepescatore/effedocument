@@ -13,6 +13,7 @@ export function vociMenu(ruolo: number): Voce[] {
     { href: "/backoffice/admin/avvisi", etichetta: "Avvisi", icona: "megafono" },
     { href: "/backoffice/admin/faq", etichetta: "Domande frequenti", icona: "domanda" },
     { href: "/backoffice/admin/configurazione", etichetta: "Configurazione", icona: "ingranaggio" },
+    { href: "/backoffice/admin/esempio", etichetta: "Dati di esempio", icona: "cartella" },
   ];
   if (ruolo === RUOLO.REPORT) return [{ href: "/backoffice/report", etichetta: "Report", icona: "grafico" }];
   const voci: Voce[] = [

@@ -147,3 +147,10 @@ CREATE TABLE IF NOT EXISTS public.codice_proprietario (
   codice      text NOT NULL,
   valido_fino timestamptz NOT NULL
 );
+
+-- Righe create dal caricamento dei dati di esempio, per poterle togliere con un clic
+CREATE TABLE IF NOT EXISTS dati_esempio (
+  tabella text    NOT NULL,
+  id      integer NOT NULL,
+  PRIMARY KEY (tabella, id)
+);
