@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "eFFe Document", template: "%s - eFFe Document" },
-  description: "Protocollo, gestione documentale e workflow per enti e organizzazioni.",
+  description: "Documenti protocollati, gestiti ed archiviati in un unico posto: protocollo, gestione documentale e workflow.",
   icons: { icon: "/img/logofp.png" },
 };
 

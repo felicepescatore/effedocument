@@ -36,7 +36,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
       : "Il sito è appena installato e non ha ancora utenti. Dimostra di essere il proprietario con un codice che si legge solo dal database.";
     corpo = <PrimoUtente recupero={recupero} />;
   } else {
-    sotto = conf?.ldap ? "Usa le credenziali di rete dell'ente." : "Usa il nome utente e la password che ti ha dato l'amministratore.";
+    sotto = conf?.ldap ? "Usa le credenziali di rete della tua organizzazione." : "Usa il nome utente e la password che ti ha dato l'amministratore.";
     corpo = (
       <>
         <ModuloAccesso />
@@ -49,7 +49,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
     <div className="accesso">
       <div className="accesso-lato">
         <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true" />eFFe Document</Link>
-        <h2>Protocollo e pratiche dell&apos;ente in un unico posto.</h2>
+        <h2>Documenti protocollati, gestiti ed archiviati in un unico posto.</h2>
         <p>Area riservata agli operatori{conf?.ente ? ` di ${conf.ente}` : ""}: protocolla, assegna e segui ogni documento fino alla risposta.</p>
       </div>
       <div className="accesso-modulo">

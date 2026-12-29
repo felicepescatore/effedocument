@@ -22,12 +22,12 @@ export default async function Panoramica({ searchParams }: { searchParams: Promi
   const esempio = await datiEsempioPresenti(sql);
   const schede: { href: string; icona: NomeIcona; titolo: string; testo: string; conteggio: string }[] = [
     { href: "servizi", icona: "strati", titolo: "Servizi", testo: "Le tipologie di pratica e i servizi a cui si rivolgono le richieste, con il loro workflow.", conteggio: `${c.tipologie} tipologie, ${c.servizi} servizi` },
-    { href: "uffici", icona: "edificio", titolo: "Uffici", testo: "Gli uffici dell'ente che ricevono i documenti.", conteggio: `${c.uffici} uffici` },
+    { href: "uffici", icona: "edificio", titolo: "Uffici", testo: "Gli uffici che ricevono i documenti.", conteggio: `${c.uffici} uffici` },
     { href: "operatori", icona: "tesserino", titolo: "Operatori", testo: "Chi lavora nel back office, con il ruolo e i servizi di competenza.", conteggio: `${c.operatori_attivi} attivi su ${c.operatori}` },
     { href: "utenti", icona: "persone", titolo: "Utenti", testo: "Cittadini e organizzazioni che hanno inviato almeno un documento.", conteggio: `${c.utenti} utenti` },
     { href: "avvisi", icona: "megafono", titolo: "Avvisi", testo: "Le comunicazioni pubblicate sullo sportello.", conteggio: `${c.avvisi} avvisi` },
     { href: "faq", icona: "domanda", titolo: "Domande frequenti", testo: "Le risposte pronte che lo sportello mostra prima dell'invio.", conteggio: `${c.faq} domande` },
-    { href: "configurazione", icona: "ingranaggio", titolo: "Configurazione", testo: "Nome e sigla dell'ente, accesso con LDAP, mittente delle email.", conteggio: conf.ente ? `${conf.ente}, sigla ${conf.ente_sigla}` : "da completare" },
+    { href: "configurazione", icona: "ingranaggio", titolo: "Configurazione", testo: "Nome e sigla dell'organizzazione, accesso con LDAP, mittente delle email.", conteggio: conf.ente ? `${conf.ente}, sigla ${conf.ente_sigla}` : "da completare" },
   ];
   return (
     <>

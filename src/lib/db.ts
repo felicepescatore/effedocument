@@ -33,7 +33,7 @@ export function preparaTabelle(): Promise<void> {
     await sql.begin(async (tx) => {
       await tx`select pg_advisory_xact_lock(4242, 0)`;
       await tx.unsafe(schema);
-      await tx`insert into configurazione (id, ente, ente_sigla) values (1, 'Il mio ente', 'EN') on conflict (id) do nothing`;
+      await tx`insert into configurazione (id, ente, ente_sigla) values (1, 'La mia organizzazione', 'EN') on conflict (id) do nothing`;
     });
   })().catch((e) => { globale.__tabelle = undefined; throw e; });
   return globale.__tabelle;

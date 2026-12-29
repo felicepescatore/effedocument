@@ -20,7 +20,7 @@ const sql = postgres(url, { ssl: locale ? false : "require", max: 1, onnotice: (
 
 try {
   await sql.unsafe(await readFile(new URL("../db/schema.sql", import.meta.url), "utf8"));
-  await sql`insert into configurazione (id, ente, ente_sigla) values (1, 'Il mio ente', 'EN') on conflict (id) do nothing`;
+  await sql`insert into configurazione (id, ente, ente_sigla) values (1, 'La mia organizzazione', 'EN') on conflict (id) do nothing`;
   const [{ n }] = await sql`select count(*)::int as n from operatori`;
   console.log(n === 0
     ? "db-setup: tabelle pronte. Crea il primo amministratore dalla pagina /backoffice/accesso."

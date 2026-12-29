@@ -4,7 +4,7 @@ import type { Configurazione } from "./dati";
 /**
  * Verifica le credenziali su un server LDAP (come l'opzione LDAP della versione PHP).
  * Il nome utente viene inserito nel DN configurato al posto di {login}, ad esempio
- * "uid={login},ou=people,dc=comune,dc=it"; senza segnaposto si usa login@dominio.
+ * "uid={login},ou=people,dc=example,dc=it"; senza segnaposto si usa login@dominio.
  */
 export async function verificaLdap(conf: Configurazione, login: string, password: string): Promise<boolean> {
   if (!conf.ldap_server || !password) return false;

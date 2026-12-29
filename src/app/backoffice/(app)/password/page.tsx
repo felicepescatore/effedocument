@@ -15,7 +15,7 @@ export default async function Password() {
       <Testata titolo="Cambia password" />
       <div className="contenuto">
         <section className="pannello pannello-stretto">
-          {conf.ldap && op.ruolo !== 0 && <Messaggio tipo="info">L&apos;accesso usa le credenziali di rete dell&apos;ente: la password si cambia lì, non qui.</Messaggio>}
+          {conf.ldap && op.ruolo !== 0 && <Messaggio tipo="info">L&apos;accesso usa le credenziali di rete della tua organizzazione: la password si cambia lì, non qui.</Messaggio>}
           <ModuloAzione azione={cambiaPassword} pulsante="Cambia password">
             <div className="campo"><label htmlFor="attuale">Password attuale</label><input id="attuale" name="attuale" type="password" autoComplete="current-password" required /></div>
             <div className="campi-2">

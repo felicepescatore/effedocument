@@ -126,9 +126,9 @@ export async function salvaExtra(_p: Esito, f: FormData): Promise<Esito> {
 export async function salvaConfigurazione(_p: Esito, f: FormData): Promise<Esito> {
   const op = await admin();
   const ente = t(f, "ente"), sigla = t(f, "sigla"), ldap = f.get("ldap") === "on", server = t(f, "ldap_server"), dn = t(f, "ldap_dn"), mittente = t(f, "email_mittente");
-  if (!ente) return { errore: "Scrivi il nome dell'ente." };
+  if (!ente) return { errore: "Scrivi il nome dell'organizzazione." };
   if (!/^[A-Za-z]{1,4}$/.test(sigla)) return { errore: "La sigla deve avere da 1 a 4 lettere: precede il numero di protocollo." };
-  if (ldap && !/^ldaps?:\/\//.test(server)) return { errore: "Con l'accesso LDAP serve l'indirizzo del server, ad esempio ldaps://ldap.ente.it" };
+  if (ldap && !/^ldaps?:\/\//.test(server)) return { errore: "Con l'accesso LDAP serve l'indirizzo del server, ad esempio ldaps://ldap.example.it" };
   if (mittente && !EMAIL_RE.test(mittente)) return { errore: "L'indirizzo del mittente non è valido." };
   await sql`insert into configurazione (id, ente, ente_sigla, ldap, ldap_server, ldap_dn, email_mittente) values (1, ${ente}, ${sigla}, ${ldap}, ${server}, ${dn}, ${mittente})
             on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla, ldap = excluded.ldap, ldap_server = excluded.ldap_server, ldap_dn = excluded.ldap_dn, email_mittente = excluded.email_mittente`;
