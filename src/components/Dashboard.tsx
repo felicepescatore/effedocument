@@ -118,13 +118,14 @@ export async function Dashboard({ op, conf, variante, children }: { op: Operator
           <div className="lancio-azioni">
             <Link className="bottone primario" href={paginaIniziale(op.ruolo)}><Icona nome="casa" />La mia dashboard</Link>
             {azioni.slice(0, 2).map(([h, t, i]) => <Link key={h} className="bottone lancio-secondario" href={h}><Icona nome={i} />{t}</Link>)}
+            <Link className="bottone lancio-secondario" href="/guida"><Icona nome="libro" />Guida</Link>
             <form action={esci}><button type="submit" className="bottone lancio-secondario"><Icona nome="esci" />Esci</button></form>
           </div>
         </div>
       </section>
       <section className="lancio-in fascia">
         {contenuto}
-        <p className="sotto altri-link"><Link href="/sportello">Vai allo sportello</Link><Link href="/guida">Guida</Link></p>
+        <AreaSportello />
       </section>
     </>
   );
@@ -147,6 +148,50 @@ function ElencoPratiche({ titolo, righe, op, sigla, vuoto }: { titolo: string; r
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+type NumeriSportello = { servizi: number; settimana: number; avvisi: number; faq: number };
+
+/** Lo sportello pubblico visto da chi ci lavora: che cosa offre e quanto viene usato. */
+async function AreaSportello() {
+  const [[n], avvisi] = await Promise.all([
+    sicuro(async () => [...await sql<NumeriSportello[]>`
+      select (select count(*)::int from servizi s join servizi t on t.id = s.id_padre where s.abilitato and t.abilitato) servizi,
+             (select count(*)::int from documenti where protocollo_tipo = 0 and modalita_ricezione = 0 and data >= current_date - 6) settimana,
+             (select count(*)::int from extra where tipo = 0 and abilitato) avvisi,
+             (select count(*)::int from extra where tipo = 1 and abilitato) faq`], [] as NumeriSportello[]),
+    sicuro(async () => [...await sql<{ id: number; titolo: string; data: string }[]>`select id, titolo, data from extra where tipo = 0 and abilitato order by data desc, id desc limit 3`], [] as { id: number; titolo: string; data: string }[]),
+  ]);
+  if (!n) return null;
+  const riquadri: [number, string, string][] = [
+    [n.servizi, n.servizi === 1 ? "servizio a cui rivolgersi" : "servizi a cui rivolgersi", "/sportello/invia"],
+    [n.settimana, n.settimana === 1 ? "richiesta arrivata dal sito negli ultimi 7 giorni" : "richieste arrivate dal sito negli ultimi 7 giorni", "/sportello"],
+    [n.avvisi, n.avvisi === 1 ? "avviso pubblicato" : "avvisi pubblicati", "/sportello/avvisi"],
+    [n.faq, n.faq === 1 ? "domanda frequente" : "domande frequenti", "/sportello/faq"],
+  ];
+  return (
+    <section className="pannello area-sportello">
+      <div className="area-sportello-testa">
+        <div>
+          <h2>Sportello pubblico</h2>
+          <p className="sotto">Qui chi è esterno invia richieste e documenti e riceve subito il numero di protocollo; legge anche avvisi e domande frequenti.</p>
+        </div>
+        <div className="area-sportello-azioni">
+          <Link className="bottone" href="/sportello"><Icona nome="casa" />Apri lo sportello</Link>
+          <Link className="bottone secondario" href="/sportello/invia"><Icona nome="documento-piu" />Invia un documento</Link>
+        </div>
+      </div>
+      <div className="riquadri">
+        {riquadri.map(([v, t, h]) => <Link key={t} href={h} className="riquadro"><strong>{v}</strong><span>{t}</span><Icona nome="freccia-destra" className="riquadro-vai" /></Link>)}
+      </div>
+      {avvisi.length > 0 && (
+        <div className="area-sportello-avvisi">
+          <h3>Ultimi avvisi</h3>
+          <ul>{avvisi.map((a) => <li key={a.id}><Link href="/sportello/avvisi">{a.titolo}</Link> <span className="sotto">{dataIt(a.data)}</span></li>)}</ul>
+        </div>
       )}
     </section>
   );
