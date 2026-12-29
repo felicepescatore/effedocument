@@ -8,25 +8,25 @@ const LOGIN_VECCHI = ["report"];
 
 // [nome, workflow] e, per ciascuna, i servizi
 const TIPOLOGIE = [
-  ["Edilizia", 0, ["Accesso agli atti", "SCIA e permessi"]],
+  ["Edilizia", 0, ["Accesso ai documenti", "SCIA e permessi"]],
   ["Tributi", 1, ["Rimborso TARI", "Accertamenti IMU"]],
   ["Servizi demografici", 0, ["Certificati"]],
 ];
 // [login, ruolo, nome, cognome, servizi]
 const OPERATORI = [
   ["protocollo", 3, "Paola", "Russo", []],
-  ["responsabile", 1, "Giorgio", "Leone", ["Accesso agli atti", "SCIA e permessi", "Rimborso TARI", "Accertamenti IMU"]],
-  ["collaboratore", 2, "Mario", "Rossi", ["Accesso agli atti", "SCIA e permessi", "Rimborso TARI", "Accertamenti IMU"]],
+  ["responsabile", 1, "Giorgio", "Leone", ["Accesso ai documenti", "SCIA e permessi", "Rimborso TARI", "Accertamenti IMU"]],
+  ["collaboratore", 2, "Mario", "Rossi", ["Accesso ai documenti", "SCIA e permessi", "Rimborso TARI", "Accertamenti IMU"]],
   ["supervisore", 5, "Anna", "Bianchi", ["Rimborso TARI", "Accertamenti IMU"]],
 ];
 // [nome, cognome, email, servizio, oggetto, giorni fa, modalita, allegato, passi [stato, login, testo]]
 const DOCUMENTI = [
-  ["Giulia", "Esposito", "giulia.esposito@example.com", "Accesso agli atti", "Richiesta di accesso agli atti della pratica edilizia di via Roma 12", 1, 0, "", [[1, "responsabile"]]],
+  ["Giulia", "Esposito", "giulia.esposito@example.com", "Accesso ai documenti", "Richiesta di accesso ai documenti della pratica edilizia di via Roma 12", 1, 0, "", [[1, "responsabile"]]],
   ["Marta", "Galli", "marta.galli@example.com", "Certificati", "Richiesta di certificato storico di residenza", 2, 0, "", [[0, null]]],
   ["Luca", "Ferri", "luca.ferri@example.com", "SCIA e permessi", "Comunicazione di inizio lavori per manutenzione straordinaria", 7, 1, "", [[1, "responsabile"], [1, "collaboratore"], [2, "collaboratore"]]],
   ["Sara", "Conti", "sara.conti@example.com", "Rimborso TARI", "Chiedo il rimborso della TARI 2025 versata due volte", 4, 2, "", [[1, "responsabile"], [1, "collaboratore"], [2, "collaboratore"], [3, "responsabile", "Gentile Sara, il rimborso è stato disposto: lo riceverà sul conto indicato entro 60 giorni."]]],
   ["Paolo", "Greco", "paolo.greco@example.com", "Accertamenti IMU", "Ricorso contro l'avviso di accertamento IMU 2024", 12, 4, "", [[1, "responsabile"], [1, "collaboratore"], [2, "collaboratore"], [3, "responsabile", "Gentile Paolo, l'avviso è stato annullato in autotutela."], [4, "supervisore", "Risposta corretta."]]],
-  ["Chiara", "Villa", "chiara.villa@example.com", "Accesso agli atti", "Copia della concessione edilizia n. 45/2019", 18, 3, "", [[1, "responsabile"], [1, "collaboratore"], [2, "collaboratore"], [3, "responsabile", "Gentile Chiara, trova in allegato la copia richiesta."], [4, "collaboratore", "Va bene."], [6, "collaboratore"]]],
+  ["Chiara", "Villa", "chiara.villa@example.com", "Accesso ai documenti", "Copia della concessione edilizia n. 45/2019", 18, 3, "", [[1, "responsabile"], [1, "collaboratore"], [2, "collaboratore"], [3, "responsabile", "Gentile Chiara, trova in allegato la copia richiesta."], [4, "collaboratore", "Va bene."], [6, "collaboratore"]]],
   ["Davide", "Romano", "davide.romano@example.com", "SCIA e permessi", "Richiesta di proroga dei termini per la fine lavori", 16, 1, "", [[1, "responsabile"]]],
   ["Studio tecnico Moretti", "", "info@studiomoretti.example.com", "SCIA e permessi", "Integrazione documentale alla SCIA del 3 novembre", 11, 3, "", [[1, "responsabile"], [1, "collaboratore"]]],
 ];

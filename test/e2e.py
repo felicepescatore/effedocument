@@ -25,7 +25,7 @@ async def main():
         b = await p.chromium.launch()
         # 1. sportello
         pg = await (await b.new_context()).new_page()
-        await pg.goto(B+"/sportello/invia"); await pg.click("a.servizio:has-text('Accesso agli atti')"); await pg.wait_for_selector("#nome")
+        await pg.goto(B+"/sportello/invia"); await pg.click("a.servizio:has-text('Accesso ai documenti')"); await pg.wait_for_selector("#nome")
         await pg.fill("#nome","Elena"); await pg.fill("#cognome","Russo"); await pg.fill("#email","elena.russo@example.com")
         await pg.fill("#oggetto","Richiesta copia della concessione edilizia n. 45/2019")
         await pg.set_input_files("#allegato","/tmp/effe-e2e-prova.pdf")
