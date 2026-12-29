@@ -35,8 +35,10 @@ include("../../common/core/core.php");
 		$oggetto =checkText($_POST['oggetto']);
 		$data_protocollazione= date("j/n/Y");
 
-		//Calcolo il nuovo protocollo
-		$nuovo_protocollo=$objCore->creaNuovoProtocollo(1);
+		//Calcolo il nuovo protocollo: una richiesta dal sito entra nel registro in ingresso (tipo 0).
+		//Fino alla 1.5.0 veniva registrata come protocollo in uscita (tipo 1).
+		$protocollo_ingresso=0;
+		$nuovo_protocollo=$objCore->creaNuovoProtocollo($protocollo_ingresso);
 
 		//Aggiungo il richiedente nel DB se non presente
 		if (!$objCore->isInDatabase($email))
@@ -55,7 +57,7 @@ include("../../common/core/core.php");
 		if ($nome_file!="" && !upload($_FILES['file1'],  "../".getDocumentiUploadDir(),$nome_file)) { $nome_file=""; $allegato_non_caricato=true; }
 
 		//Inserisco la richiesta
-		$ultimoid = $objCore->insertDocument($id_ufficio, $id_servizio, $id_utente, 1, $nuovo_protocollo, 0, '', '', $oggetto, $nome_file, $data_protocollazione);
+		$ultimoid = $objCore->insertDocument($id_ufficio, $id_servizio, $id_utente, $protocollo_ingresso, $nuovo_protocollo, 0, '', '', $oggetto, $nome_file, $data_protocollazione);
 	}
 
 	if ($ultimoid){

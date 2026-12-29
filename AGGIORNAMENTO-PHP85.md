@@ -58,6 +58,12 @@ Il template grafico del 2010, a larghezza fissa e pensato per schermi desktop, �
 
 Il vecchio foglio di stile resta consultabile nella storia del repository.
 
+## Protocollo delle richieste online
+
+Fino alla versione 1.5.0 le richieste inviate dal front office venivano registrate come protocollo **in uscita** (tipo 1), con la numerazione delle uscite. Ora entrano nel registro **in ingresso**, come quelle protocollate allo sportello, e prendono il numero successivo della stessa sequenza.
+
+I documenti già registrati non vengono modificati: convertirli creerebbe numeri di ingresso duplicati. Nell'elenco continuano a comparire come "in uscita"; si riconoscono perché la modalità di ricezione è "Web".
+
 ## Modifiche principali
 
 **Database.** L'estensione `mysql` non esiste più da PHP 7. Il nuovo file `common/core/mysql_compat.php` ridefinisce le funzioni `mysql_*` su mysqli, quindi le query esistenti funzionano senza modifiche. Il file imposta inoltre la connessione in latin1, come le tabelle, e disattiva per la sessione lo strict mode di MySQL 8, che rifiuterebbe le date `0000-00-00` e altri valori usati dall'applicazione.
