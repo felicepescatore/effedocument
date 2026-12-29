@@ -91,6 +91,7 @@ Per usare il sito come demo pubblica, dall'amministrazione apri «Modalità demo
   le 3. Dalla stessa pagina c'è anche «Ripristina adesso»;
 - gli operatori di prova non possono cambiare la propria password;
 - le risposte ai richiedenti non partono per email: vengono solo segnate come inviate.
+- il registro delle operazioni tiene solo le più recenti (di base 1000, modificabile nella pagina Modalità demo).
 
 Gli amministratori non sono mai toccati e restano gli unici ad accedere all'amministrazione.
 

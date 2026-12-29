@@ -16,8 +16,11 @@ CREATE TABLE IF NOT EXISTS configurazione (
   email_mittente  varchar(200) NOT NULL DEFAULT '',
   -- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
   demo            boolean      NOT NULL DEFAULT false,
-  demo_ripristino timestamptz
+  demo_ripristino timestamptz,
+  -- con la demo attiva il registro delle operazioni tiene solo le righe piu' recenti
+  demo_registro   integer      NOT NULL DEFAULT 1000
 );
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_registro integer NOT NULL DEFAULT 1000;
 
 -- Le tipologie sono i servizi senza padre (id_padre NULL); i servizi veri e propri
 -- hanno come padre una tipologia. Il workflow (0 semplice, 1 avanzato) e' della tipologia.

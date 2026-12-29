@@ -8,6 +8,9 @@ import { LOGIN_ESEMPIO, caricaDatiEsempio, cancellaDatiEsempio } from "./dati-es
 /** Ora (Europe/Rome) a cui ogni notte la demo torna ai dati di esempio. */
 export const ORA_RIPRISTINO = 3;
 
+/** Quante operazioni tiene il registro con la demo attiva: di base, minimo e massimo. */
+export const REGISTRO_DEMO = 1000, REGISTRO_DEMO_MIN = 100, REGISTRO_DEMO_MAX = 100_000;
+
 /** La modalita' demo e' attiva? Senza database, o se il database non risponde, no. */
 export const demoAttiva = cache(async (): Promise<boolean> => {
   if (!databaseConfigurato) return false;

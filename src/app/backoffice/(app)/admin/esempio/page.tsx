@@ -5,8 +5,8 @@ import { RUOLO } from "@/lib/dominio";
 import { cancellaDatiEsempio, datiEsempioPresenti } from "@/lib/dati-esempio.mjs";
 import { Testata, Messaggio } from "@/components/Pagina";
 import { ModuloAzione } from "@/components/ModuloAzione";
-import { caricaEsempio, cancellaEsempio, impostaDemo, ripristinaDemoOra } from "../azioni";
-import { ORA_RIPRISTINO, demoAttiva } from "@/lib/demo";
+import { caricaEsempio, cancellaEsempio, impostaDemo, ripristinaDemoOra, salvaRegistroDemo } from "../azioni";
+import { ORA_RIPRISTINO, REGISTRO_DEMO_MAX, REGISTRO_DEMO_MIN, demoAttiva } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "Modalità demo" };
 
@@ -26,7 +26,8 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const presenti = await datiEsempioPresenti(sql);
   const demo = await demoAttiva();
-  const [{ ultimo }] = await sql<{ ultimo: Date | null }[]>`select (select demo_ripristino from configurazione where id = 1) ultimo`;
+  const [{ ultimo, limite, righe }] = await sql<{ ultimo: Date | null; limite: number; righe: number }[]>`
+    select c.demo_ripristino ultimo, c.demo_registro limite, (select count(*)::int from registro) righe from configurazione c where c.id = 1`;
   // che cosa c'e' gia' nel database (gli amministratori non contano)
   const [esistenti] = await sql<Record<string, number>[]>`
     select (select count(*)::int from documenti) documenti, (select count(*)::int from operatori where ruolo <> 0) operatori,
@@ -55,6 +56,7 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
                 <li>Ogni notte alle {ORA_RIPRISTINO} i dati di esempio vengono cancellati e ricaricati, insieme a quanto i visitatori vi hanno aggiunto.{ultimo && ` Ultimo ripristino: ${ultimo.toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" })}.`}</li>
                 <li>Gli operatori di prova non possono cambiare la propria password.</li>
                 <li>Le risposte ai richiedenti non partono per email: vengono solo segnate come inviate.</li>
+                <li>Il registro delle operazioni tiene solo le {limite.toLocaleString("it-IT")} più recenti (ora ne contiene {righe.toLocaleString("it-IT")}).</li>
               </ul>
               <div className="azioni-modulo">
                 <ModuloAzione azione={ripristinaDemoOra} pulsante="Ripristina adesso" pulsanteClasse="secondario"><span /></ModuloAzione>
@@ -71,6 +73,14 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
               </ModuloAzione>
             </>
           )}
+          <h3 style={{ marginTop: 24 }}>Registro delle operazioni</h3>
+          <ModuloAzione azione={salvaRegistroDemo} pulsante="Salva il limite" pulsanteClasse="secondario">
+            <p className="sotto">Con la demo attiva il registro tiene solo le operazioni più recenti e cancella le più vecchie: chiunque può usare il sito e il registro crescerebbe senza fine. Senza demo il registro resta completo.</p>
+            <div className="campo campo-corto">
+              <label htmlFor="demo_registro">Operazioni da tenere</label>
+              <input id="demo_registro" name="demo_registro" type="number" min={REGISTRO_DEMO_MIN} max={REGISTRO_DEMO_MAX} step={1} defaultValue={limite} required />
+            </div>
+          </ModuloAzione>
         </section>
 
         <section className="pannello pannello-stretto">

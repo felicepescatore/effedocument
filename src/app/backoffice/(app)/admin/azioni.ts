@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { richiediRuolo, chiudiSessioniDi } from "@/lib/sessione";
 import { MIN_PASSWORD, improntaPassword, passwordTemporanea } from "@/lib/password";
 import { RUOLO, RUOLI_ATTIVI, dataIso } from "@/lib/dominio";
-import { registra } from "@/lib/registro";
+import { limitaRegistro, registra } from "@/lib/registro";
 import { MINUTI_SESSIONE, MINUTI_SESSIONE_MAX, MINUTI_SESSIONE_MIN } from "@/lib/proprietario";
 import { EMAIL_RE } from "@/lib/protocollo";
 
@@ -235,6 +235,19 @@ export async function impostaDemo(_p: Esito, f: FormData): Promise<Esito> {
   await registra(`modalità demo ${attiva ? "attivata" : "disattivata"}`, op.id);
   revalidatePath("/", "layout");
   redirect(`/backoffice/admin/esempio?demo=${attiva ? 1 : 0}`);
+}
+
+export async function salvaRegistroDemo(_p: Esito, f: FormData): Promise<Esito> {
+  const op = await admin();
+  const { REGISTRO_DEMO_MIN, REGISTRO_DEMO_MAX } = await import("@/lib/demo");
+  const n = Number(t(f, "demo_registro"));
+  if (!Number.isInteger(n) || n < REGISTRO_DEMO_MIN || n > REGISTRO_DEMO_MAX)
+    return { errore: `Scrivi un numero intero da ${REGISTRO_DEMO_MIN} a ${REGISTRO_DEMO_MAX.toLocaleString("it-IT")}.` };
+  await sql`update configurazione set demo_registro = ${n} where id = 1`;
+  await registra(`limite del registro in modalità demo: ${n} operazioni`, op.id);
+  await limitaRegistro();
+  revalidatePath("/backoffice/admin/esempio");
+  return { ok: "Limite salvato." };
 }
 
 export async function ripristinaDemoOra(): Promise<Esito> {
