@@ -4,11 +4,11 @@ import { sql } from "./db";
 import { RUOLO, STATO, protocolloCompleto } from "./dominio";
 import type { Operatore } from "./sessione";
 
-export type Configurazione = { ente: string; ente_sigla: string; email_mittente: string };
+export type Configurazione = { ente: string; ente_sigla: string; email_mittente: string; sessione_minuti: number };
 
 export const configurazione = cache(async (): Promise<Configurazione> => {
-  const [c] = await sql<Configurazione[]>`select ente, ente_sigla, email_mittente from configurazione where id = 1`;
-  return c ?? { ente: "", ente_sigla: "", email_mittente: "" };
+  const [c] = await sql<Configurazione[]>`select ente, ente_sigla, email_mittente, sessione_minuti from configurazione where id = 1`;
+  return c ?? { ente: "", ente_sigla: "", email_mittente: "", sessione_minuti: 10 };
 });
 
 /** Nome dell'organizzazione da mostrare: vuoto finche' resta quello provvisorio. */

@@ -13,6 +13,8 @@ ALTER TABLE configurazione DROP COLUMN IF EXISTS ldap, DROP COLUMN IF EXISTS lda
 -- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_ripristino timestamptz;
+-- minuti di inattivita' dopo cui la sessione di un operatore scade
+ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS sessione_minuti integer NOT NULL DEFAULT 10;
 -- casella di invio delle email, impostata dall'amministrazione (le variabili SMTP_* restano come alternativa)
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_host     varchar(200) NOT NULL DEFAULT '';
 ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_porta    integer      NOT NULL DEFAULT 587;

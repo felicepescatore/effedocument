@@ -6,6 +6,7 @@ import { richiediRuolo, chiudiSessioniDi } from "@/lib/sessione";
 import { MIN_PASSWORD, improntaPassword, passwordTemporanea } from "@/lib/password";
 import { RUOLO, RUOLI_ATTIVI, dataIso } from "@/lib/dominio";
 import { registra } from "@/lib/registro";
+import { MINUTI_SESSIONE, MINUTI_SESSIONE_MAX, MINUTI_SESSIONE_MIN } from "@/lib/proprietario";
 import { EMAIL_RE } from "@/lib/protocollo";
 
 export type Esito = { errore?: string; ok?: string };
@@ -131,11 +132,12 @@ export async function salvaExtra(_p: Esito, f: FormData): Promise<Esito> {
 // ---------------- configurazione ----------------
 export async function salvaConfigurazione(_p: Esito, f: FormData): Promise<Esito> {
   const op = await admin();
-  const ente = t(f, "ente"), sigla = t(f, "sigla");
+  const ente = t(f, "ente"), sigla = t(f, "sigla"), minuti = Number(t(f, "sessione_minuti") || MINUTI_SESSIONE);
   if (!ente) return { errore: "Scrivi il nome dell'organizzazione." };
   if (!/^[A-Za-z]{1,4}$/.test(sigla)) return { errore: "La sigla deve avere da 1 a 4 lettere: precede il numero di protocollo." };
-  await sql`insert into configurazione (id, ente, ente_sigla) values (1, ${ente}, ${sigla})
-            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla`;
+  if (!Number.isInteger(minuti) || minuti < MINUTI_SESSIONE_MIN || minuti > MINUTI_SESSIONE_MAX) return { errore: `La scadenza della sessione deve essere tra ${MINUTI_SESSIONE_MIN} e ${MINUTI_SESSIONE_MAX} minuti.` };
+  await sql`insert into configurazione (id, ente, ente_sigla, sessione_minuti) values (1, ${ente}, ${sigla}, ${minuti})
+            on conflict (id) do update set ente = excluded.ente, ente_sigla = excluded.ente_sigla, sessione_minuti = excluded.sessione_minuti`;
   await registra("configurazione aggiornata", op.id);
   revalidatePath("/", "layout");
   return { ok: "Configurazione salvata." };

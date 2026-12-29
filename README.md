@@ -131,7 +131,7 @@ Test:
   `python3 test/dati-esempio.py` (caricamento cancellazione dei dati disempio),
   `python3 test/permessi.py` (documenti e allegati non visibili, limite degli invii dallo sportello),
   `python3 test/password-temporanea.py` (dashboard ed «Esci» da ogni pagina, password temporanea),
-  `python3 test/demo.py` (modalità demo), `python3 test/casella.py` (casella di invio) e
+  `python3 test/demo.py` (modalità demo), `python3 test/casella.py` (casella di invio), `python3 test/scadenza.py` (scadenza della sessione) e
   `EFFE_URL=http://localhost:3000 python3 test/e2e.py` per tutto il workflow (sportello, assegnazione, lavorazione,
   validazione, supervisore, protocollo in uscita, report).
 

@@ -579,3 +579,8 @@ td .allegato { max-width: none; }
 .scelta-report:has(input:checked) { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--gold); }
 .scelta-report input { margin-top: 3px; }
 .scelta-report .sotto { display: block; margin-top: 2px; }
+/* campo numerico con unita' */
+.campo-corto { max-width: 420px; }
+.con-unita { display: flex; align-items: center; gap: 10px; }
+.con-unita input { width: 110px; }
+.con-unita span { color: var(--muted); }

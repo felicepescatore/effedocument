@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "./db";
 import { RUOLO } from "./dominio";
-import { DURATA_SESSIONE_ORE, creaSessione, sha } from "./proprietario";
+import { creaSessione, minutiSessioneSql, sha } from "./proprietario";
 import { DASHBOARD, PAGINA_NUOVA_PASSWORD } from "./percorsi";
 export { DASHBOARD, PAGINA_NUOVA_PASSWORD };
 
@@ -12,10 +12,14 @@ export const NOME_COOKIE = "effe_sessione";
 
 export type Operatore = { id: number; ruolo: number; login: string; nome: string; cognome: string; email: string };
 
-/** Cookie HttpOnly, SameSite=Lax e, in produzione, Secure: contiene il segreto, il database solo la sua impronta. */
+/**
+ * Cookie HttpOnly, SameSite=Lax e, in produzione, Secure: contiene il segreto, il database solo la sua impronta.
+ * E' un cookie di sessione del browser; la scadenza vera (dopo i minuti di inattivita' scelti in Configurazione)
+ * la decide il database.
+ */
 export async function impostaCookie(segreto: string) {
   (await cookies()).set(NOME_COOKIE, segreto, {
-    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: DURATA_SESSIONE_ORE * 3600,
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/",
   });
 }
 
@@ -37,20 +41,33 @@ export async function chiudiSessioniDi(idOperatore: number, tranneLaMia = false)
   await sql`delete from sessioni where id_operatore = ${idOperatore} ${segreto ? sql`and hash <> ${sha(segreto)}` : sql``}`;
 }
 
-/** Sessione valida: deve esistere, non essere scaduta e l'operatore essere attivo. */
+/**
+ * Sessione valida: deve esistere, non essere scaduta e l'operatore essere attivo.
+ * Ogni richiesta la prolunga: scade dopo i minuti di inattivita' scelti in Configurazione.
+ */
 const sessione = cache(async (): Promise<(Operatore & { cambio_password: boolean }) | null> => {
   const segreto = (await cookies()).get(NOME_COOKIE)?.value;
   if (!segreto || segreto.length > 100) return null;
   try {
     const [op] = await sql<(Operatore & { cambio_password: boolean })[]>`
-      select o.id, o.ruolo, o.login, o.nome, o.cognome, o.email, o.cambio_password
-      from sessioni s join operatori o on o.id = s.id_operatore
-      where s.hash = ${sha(segreto)} and s.scade > now() and o.abilitato`;
+      with valida as (
+        select s.hash, o.id, o.ruolo, o.login, o.nome, o.cognome, o.email, o.cambio_password
+        from sessioni s join operatori o on o.id = s.id_operatore
+        where s.hash = ${sha(segreto)} and s.scade > now() and o.abilitato
+      ), rinnovata as (
+        update sessioni set scade = now() + ${minutiSessioneSql(sql)} where hash in (select hash from valida)
+      )
+      select id, ruolo, login, nome, cognome, email, cambio_password from valida`;
     return op ?? null;
   } catch {
     return null;
   }
 });
+
+/** C'e' il cookie ma la sessione non vale piu': di solito perche' e' scaduta per inattivita'. */
+export async function sessioneScaduta(): Promise<boolean> {
+  return Boolean((await cookies()).get(NOME_COOKIE)?.value) && !(await sessione());
+}
 
 /** Operatore collegato. Chi ha una password temporanea non conta come collegato finché non la cambia. */
 export const operatoreCorrente = cache(async (): Promise<Operatore | null> => {
@@ -68,7 +85,7 @@ export async function operatoreDaCompletare(): Promise<Operatore | null> {
 /** Richiede un operatore collegato con uno dei ruoli indicati; altrimenti rimanda all'accesso. */
 export async function richiediRuolo(...ruoli: number[]): Promise<Operatore> {
   const op = await operatoreCorrente();
-  if (!op) redirect((await operatoreDaCompletare()) ? PAGINA_NUOVA_PASSWORD : "/backoffice/accesso");
+  if (!op) redirect((await operatoreDaCompletare()) ? PAGINA_NUOVA_PASSWORD : (await sessioneScaduta()) ? "/backoffice/accesso?scaduta=1" : "/backoffice/accesso");
   if (ruoli.length && !ruoli.includes(op.ruolo)) redirect(paginaIniziale(op.ruolo));
   return op;
 }

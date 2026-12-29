@@ -24,7 +24,13 @@ export default async function Configurazione() {
             <h2>Organizzazione</h2>
             <div className="campi-2">
               <div className="campo"><label htmlFor="ente">Nome dell&apos;organizzazione</label><input id="ente" name="ente" type="text" maxLength={80} defaultValue={c.ente} required /></div>
-              <div className="campo"><label htmlFor="sigla">Sigla</label><input id="sigla" name="sigla" type="text" maxLength={4} defaultValue={c.ente_sigla} required pattern="[A-Za-z]{1,4}" /><span className="aiuto">Da 1 a 4 lettere: precede ogni numero di protocollo, ad esempio {c.ente_sigla || "av"}17.</span></div>
+              <div className="campo"><label htmlFor="sigla">Sigla</label><input id="sigla" name="sigla" type="text" maxLength={4} defaultValue={c.ente_sigla} required pattern="[A-Za-z]{1,4}" /><span className="aiuto">Da 1 a 4 lettere: precede ogni numero di protocollo, ad esempio {c.ente_sigla || "AV"}17/{new Date().getFullYear()}.</span></div>
+            </div>
+            <h2>Sicurezza</h2>
+            <div className="campo campo-corto">
+              <label htmlFor="sessione_minuti">Scadenza della sessione</label>
+              <div className="con-unita"><input id="sessione_minuti" name="sessione_minuti" type="number" min={5} max={480} step={1} defaultValue={c.sessione_minuti} required /><span>minuti senza attività</span></div>
+              <span className="aiuto">Trascorso questo tempo senza aprire pagine né salvare, l&apos;operatore deve accedere di nuovo. Da 5 a 480 minuti; vale anche per le sessioni già aperte.</span>
             </div>
           </ModuloAzione>
         </section>
