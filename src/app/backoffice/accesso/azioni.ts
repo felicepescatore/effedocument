@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
-import { PAGINA_NUOVA_PASSWORD, apriSessione, paginaIniziale } from "@/lib/sessione";
+import { PAGINA_NUOVA_PASSWORD, apriSessione, DASHBOARD } from "@/lib/sessione";
 import { registra } from "@/lib/registro";
 import { verificaPassword } from "@/lib/password";
 import { TroppiTentativi, azzera, conta } from "@/lib/proprietario";
@@ -32,5 +32,5 @@ export async function accedi(_prima: StatoAccesso, form: FormData): Promise<Stat
   await apriSessione(op.id);
   await registra("accesso", op.id);
   // con la password temporanea data dall'amministratore si sceglie subito quella nuova
-  redirect(op.cambio_password ? PAGINA_NUOVA_PASSWORD : paginaIniziale(op.ruolo));
+  redirect(op.cambio_password ? PAGINA_NUOVA_PASSWORD : DASHBOARD);
 }

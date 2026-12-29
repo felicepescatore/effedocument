@@ -8,7 +8,7 @@ const CARTELLA = path.join(process.cwd(), "uploads");
 const VIETATE = new Set(["php","php3","php4","php5","php7","php8","phtml","pht","phps","phar","inc","cgi","pl","py","sh","asp","aspx","jsp","htaccess","htm","html","shtml","svg","js","xhtml","exe","bat"]);
 
 /** Nome sicuro: niente percorsi, solo caratteri semplici, estensioni eseguibili rese innocue. */
-export function nomeFileSicuro(nome: string): string {
+function nomeFileSicuro(nome: string): string {
   let n = path.basename(nome.replace(/\\/g, "/")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
   n = n.replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "");
   const p = n.lastIndexOf(".");
@@ -19,7 +19,7 @@ export function nomeFileSicuro(nome: string): string {
   return `${base}.${est}`;
 }
 
-export type EsitoAllegato = { nome: string } | { errore: string } | null;
+type EsitoAllegato = { nome: string } | { errore: string } | null;
 
 /**
  * Salva l'allegato di un modulo. Restituisce null se non e' stato scelto nessun file.

@@ -4,7 +4,7 @@ import { nuovoProtocollo, responsabileServizio, sigla } from "./dati";
 import { STATO, MAX_ALLEGATO, protocolloCompleto } from "./dominio";
 import { salvaAllegato } from "./file";
 
-export type DatiProtocollo = {
+type DatiProtocollo = {
   tipo: 0 | 1; idServizio: number; modalita: number;
   protocolloEsterno?: string; dataInvio?: string | null;
   nome: string; cognome: string; email: string; telefono: string; oggetto: string; allegato: FormDataEntryValue | null;

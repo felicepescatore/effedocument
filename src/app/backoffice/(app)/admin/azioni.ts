@@ -9,7 +9,7 @@ import { registra } from "@/lib/registro";
 import { MINUTI_SESSIONE, MINUTI_SESSIONE_MAX, MINUTI_SESSIONE_MIN } from "@/lib/proprietario";
 import { EMAIL_RE } from "@/lib/protocollo";
 
-export type Esito = { errore?: string; ok?: string };
+type Esito = { errore?: string; ok?: string };
 const admin = () => richiediRuolo(RUOLO.AMMINISTRATORE);
 const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const idOpz = (f: FormData, k: string) => { const n = Number(f.get(k)); return Number.isInteger(n) && n > 0 ? n : null; };

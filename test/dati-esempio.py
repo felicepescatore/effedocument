@@ -35,11 +35,7 @@ async def main():
         assert leggi("select count(*) from documenti") == "1" and leggi("select count(*) from operatori where ruolo = 0") == "1"
         assert leggi("select count(*) from dati_esempio") == "0"; print("OK restano solo amministratore e dati veri")
         await pg.reload(); assert await pg.locator("text=Il database contiene già dei dati").count() == 1; print("OK con dati esistenti compare l'avviso:", (await pg.locator(".messaggio-errore").inner_text()).replace("\n", " ")[:160])
-        await conferma_e("Carica i dati di esempio"); await pg.wait_for_url(re.compile("caricati="))
-        leggi("delete from dati_esempio")  # come un caricamento fatto con la versione precedente
-        await pg.goto(B + "/backoffice/admin/esempio"); await conferma_e("Cancella i dati di esempio"); await pg.wait_for_url(re.compile("cancellati="))
-        assert leggi("select count(*) from servizi") == "2" and leggi("select count(*) from operatori") == "1"; print("OK riconosciuti anche senza segni (caricamenti precedenti):", conta())
-        await pg.goto(B + "/backoffice/admin"); await pg.click(".utente-azioni a:has-text('Guida')"); await pg.wait_for_url(re.compile("/guida"))
+        await pg.goto(B + "/backoffice"); await pg.click(".utente-azioni a:has-text('Guida')"); await pg.wait_for_url(re.compile("/guida"))
         assert len(pg.context.pages) == 1; print("OK la guida si apre nella stessa finestra")
         await b.close()
 asyncio.run(main())

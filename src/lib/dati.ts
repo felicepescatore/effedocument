@@ -49,7 +49,7 @@ function visibili(op: Operatore) {
   return sql`exists (select 1 from assegnazioni x where x.id_documento = d.id and x.id_operatore = ${op.id})`;
 }
 
-export type Filtri = { tipo?: number; priorita?: number; operatore?: number; tipologia?: number; servizio?: number; q?: string };
+type Filtri = { tipo?: number; priorita?: number; operatore?: number; tipologia?: number; servizio?: number; q?: string };
 
 /**
  * Ricerca libera: un numero di protocollo (17, VF17, VF17/2026) oppure un testo da cercare
@@ -99,7 +99,7 @@ export async function puoVedere(op: Operatore, idDocumento: number) {
   return Boolean(r);
 }
 
-export type Passaggio = { id: number; stato: number; data: string; nota: string; allegato: string; operatore: string | null; creato: Date };
+type Passaggio = { id: number; stato: number; data: string; nota: string; allegato: string; operatore: string | null; creato: Date };
 export async function storico(idDocumento: number) {
   return sql<Passaggio[]>`
     select a.id, a.stato, a.data, a.nota, a.allegato, a.creato,
@@ -108,7 +108,7 @@ export async function storico(idDocumento: number) {
     where a.id_documento = ${idDocumento} order by a.id desc`;
 }
 
-export type Risposta = { id: number; id_assegnazione: number; testo: string; allegato: string; data_risposta: string; nota_responsabile: string; data_nota: string | null; inviata: Date | null };
+type Risposta = { id: number; id_assegnazione: number; testo: string; allegato: string; data_risposta: string; nota_responsabile: string; data_nota: string | null; inviata: Date | null };
 export async function risposte(idDocumento: number) {
   return sql<Risposta[]>`select id, id_assegnazione, testo, allegato, data_risposta, nota_responsabile, data_nota, inviata from risposte where id_documento = ${idDocumento} order by id desc`;
 }

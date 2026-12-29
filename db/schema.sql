@@ -1,28 +1,23 @@
 -- eFFe Document 2 - schema PostgreSQL
--- Stessa struttura dei dati della versione PHP (MySQL), con nomi piu' chiari,
--- chiavi esterne e vincoli. Eseguito da "npm run db:setup".
+-- Eseguito da "npm run db:setup" alla compilazione e, se serve, alla prima richiesta.
 
 CREATE TABLE IF NOT EXISTS configurazione (
-  id            integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  ente          varchar(80)  NOT NULL DEFAULT '',
-  ente_sigla    varchar(4)   NOT NULL DEFAULT '',
-  email_mittente varchar(200) NOT NULL DEFAULT ''
+  id              integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  ente            varchar(80)  NOT NULL DEFAULT '',
+  ente_sigla      varchar(4)   NOT NULL DEFAULT '',
+  -- minuti senza attivita' dopo cui la sessione di un operatore scade
+  scadenza_minuti integer      NOT NULL DEFAULT 30,
+  -- casella da cui partono le email (le variabili SMTP_* restano come alternativa)
+  smtp_host       varchar(200) NOT NULL DEFAULT '',
+  smtp_porta      integer      NOT NULL DEFAULT 587,
+  smtp_tls        boolean      NOT NULL DEFAULT false,
+  smtp_utente     varchar(200) NOT NULL DEFAULT '',
+  smtp_password   varchar(300) NOT NULL DEFAULT '',
+  email_mittente  varchar(200) NOT NULL DEFAULT '',
+  -- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
+  demo            boolean      NOT NULL DEFAULT false,
+  demo_ripristino timestamptz
 );
--- l'accesso con LDAP non c'e' piu'
-ALTER TABLE configurazione DROP COLUMN IF EXISTS ldap, DROP COLUMN IF EXISTS ldap_server, DROP COLUMN IF EXISTS ldap_dn;
--- modalita' demo: dati di esempio ripristinati ogni notte, operatori di prova protetti, nessuna email
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS demo_ripristino timestamptz;
--- minuti di inattivita' dopo cui la sessione di un operatore scade
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS scadenza_minuti integer NOT NULL DEFAULT 30;
--- la prima versione aveva 10 minuti di base in un'altra colonna
-ALTER TABLE configurazione DROP COLUMN IF EXISTS sessione_minuti;
--- casella di invio delle email, impostata dall'amministrazione (le variabili SMTP_* restano come alternativa)
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_host     varchar(200) NOT NULL DEFAULT '';
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_porta    integer      NOT NULL DEFAULT 587;
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_tls      boolean      NOT NULL DEFAULT false;
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_utente   varchar(200) NOT NULL DEFAULT '';
-ALTER TABLE configurazione ADD COLUMN IF NOT EXISTS smtp_password varchar(300) NOT NULL DEFAULT '';
 
 -- Le tipologie sono i servizi senza padre (id_padre NULL); i servizi veri e propri
 -- hanno come padre una tipologia. Il workflow (0 semplice, 1 avanzato) e' della tipologia.
@@ -35,20 +30,20 @@ CREATE TABLE IF NOT EXISTS servizi (
 );
 
 -- ruolo: 0 amministratore, 1 responsabile servizio, 2 collaboratore servizio,
---        3 protocollatore, 4 visualizzatore report, 5 supervisore
+--        3 protocollatore, 5 supervisore (il 4 non si usa)
 CREATE TABLE IF NOT EXISTS operatori (
   id         serial PRIMARY KEY,
-  ruolo      smallint     NOT NULL CHECK (ruolo BETWEEN 0 AND 5),
+  ruolo      smallint     NOT NULL CHECK (ruolo IN (0, 1, 2, 3, 5)),
   abilitato  boolean      NOT NULL DEFAULT true,
   nome       varchar(60)  NOT NULL DEFAULT '',
   cognome    varchar(60)  NOT NULL DEFAULT '',
   email      varchar(120) NOT NULL DEFAULT '',
   login      varchar(40)  NOT NULL UNIQUE,
   password   varchar(255) NOT NULL DEFAULT '',
+  -- password temporanea impostata dall'amministratore: va cambiata al primo accesso
+  cambio_password boolean NOT NULL DEFAULT false,
   creato     timestamptz  NOT NULL DEFAULT now()
 );
--- password temporanea impostata dall'amministratore: va cambiata al primo accesso
-ALTER TABLE operatori ADD COLUMN IF NOT EXISTS cambio_password boolean NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS servizi_operatori (
   id_servizio  integer NOT NULL REFERENCES servizi(id) ON DELETE CASCADE,
@@ -66,7 +61,8 @@ CREATE TABLE IF NOT EXISTS utenti (
 );
 
 -- protocollo_tipo: 0 ingresso, 1 uscita. modalita_ricezione: 0 web, 1 e-mail,
--- 2 fax, 3 posta ordinaria, 4 posta raccomandata
+-- 2 PEC, 3 posta ordinaria, 4 posta raccomandata.
+-- Il numero di protocollo e' unico per ingresso e uscita e riparte da 1 ogni anno.
 CREATE TABLE IF NOT EXISTS documenti (
   id                 serial PRIMARY KEY,
   id_servizio        integer      NOT NULL REFERENCES servizi(id),
@@ -78,9 +74,14 @@ CREATE TABLE IF NOT EXISTS documenti (
   data_invio         date,
   oggetto            text         NOT NULL,
   allegato           varchar(300) NOT NULL DEFAULT '',
-  data               date         NOT NULL DEFAULT CURRENT_DATE,
-  UNIQUE (protocollo_tipo, protocollo)
+  data               date         NOT NULL DEFAULT CURRENT_DATE
 );
+-- il vincolo della numerazione separata per ingresso e uscita impedirebbe di ripartire da 1 a gennaio
+ALTER TABLE documenti DROP CONSTRAINT IF EXISTS documenti_protocollo_tipo_protocollo_key;
+DO $$ BEGIN
+  CREATE UNIQUE INDEX IF NOT EXISTS documenti_protocollo_anno ON documenti ((extract(year from data)), protocollo);
+EXCEPTION WHEN unique_violation THEN NULL; -- numeri doppi di prima della numerazione unica: si crea quando spariscono
+END $$;
 
 -- Ogni passaggio di stato o di mano e' una riga: l'ultima e' lo stato attuale.
 -- stato: 0 assegnazione, 1 assegnato, 2 lavorazione, 3 predisposto,
@@ -159,11 +160,3 @@ CREATE TABLE IF NOT EXISTS dati_esempio (
   id      integer NOT NULL,
   PRIMARY KEY (tabella, id)
 );
-
--- ---------------- aggiornamenti dei database creati con versioni precedenti ----------------
--- il ruolo "visualizzatore report" non c'e' piu': i report li vedono i supervisori
-UPDATE operatori SET ruolo = 5 WHERE ruolo = 4;
--- gli uffici sono confluiti nei servizi
-ALTER TABLE servizi DROP COLUMN IF EXISTS id_ufficio;
-ALTER TABLE documenti DROP COLUMN IF EXISTS id_ufficio;
-DROP TABLE IF EXISTS uffici;

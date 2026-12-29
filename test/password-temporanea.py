@@ -21,7 +21,7 @@ async def main():
             assert pg.url.rstrip("/").endswith("/backoffice"), (u, pg.url)
             assert await pg.locator(".nav a:has-text('Dashboard')[aria-current=page]").count() == 1, u
             # fuori dall'area operatori «La mia dashboard»; dentro c'è la voce Dashboard del menu
-            for pagina in ["/sportello", "/guida"]:
+            for pagina in ["/sportello", "/sportello/guida"]:
                 await pg.goto(B + pagina)
                 assert await pg.get_by_role("link", name="La mia dashboard").count() >= 1, (u, pagina)
                 assert await pg.get_by_role("button", name="Esci").count() >= 1, (u, pagina)

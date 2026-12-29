@@ -65,7 +65,7 @@ const sessione = cache(async (): Promise<(Operatore & { cambio_password: boolean
 });
 
 /** C'e' il cookie ma la sessione non vale piu': di solito perche' e' scaduta per inattivita'. */
-export async function sessioneScaduta(): Promise<boolean> {
+async function sessioneScaduta(): Promise<boolean> {
   return Boolean((await cookies()).get(NOME_COOKIE)?.value) && !(await sessione());
 }
 
@@ -86,13 +86,8 @@ export async function operatoreDaCompletare(): Promise<Operatore | null> {
 export async function richiediRuolo(...ruoli: number[]): Promise<Operatore> {
   const op = await operatoreCorrente();
   if (!op) redirect((await operatoreDaCompletare()) ? PAGINA_NUOVA_PASSWORD : (await sessioneScaduta()) ? "/backoffice/accesso?scaduta=1" : "/backoffice/accesso");
-  if (ruoli.length && !ruoli.includes(op.ruolo)) redirect(paginaIniziale(op.ruolo));
+  if (ruoli.length && !ruoli.includes(op.ruolo)) redirect(DASHBOARD);
   return op;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function paginaIniziale(_ruolo?: number) {
-  return DASHBOARD;
 }
 
 export const RUOLI_DOCUMENTI = [RUOLO.RESPONSABILE, RUOLO.COLLABORATORE, RUOLO.PROTOCOLLATORE, RUOLO.SUPERVISORE];

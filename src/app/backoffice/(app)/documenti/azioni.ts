@@ -10,7 +10,7 @@ import { salvaAllegato } from "@/lib/file";
 import { registra } from "@/lib/registro";
 import { inviaEmail, emailConfigurata } from "@/lib/email";
 
-export type Esito = { errore?: string };
+type Esito = { errore?: string };
 
 const oggi = () => new Date().toISOString().slice(0, 10);
 

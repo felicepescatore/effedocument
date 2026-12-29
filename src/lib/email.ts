@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { sql } from "./db";
 import { leggiAllegato } from "./file";
 
-export type Casella = { host: string; porta: number; tls: boolean; utente: string; password: string; mittente: string; origine: "pagina" | "variabili" | "nessuna" };
+type Casella = { host: string; porta: number; tls: boolean; utente: string; password: string; mittente: string; origine: "pagina" | "variabili" | "nessuna" };
 
 /**
  * La casella da cui partono le email: quella impostata in Configurazione o, se li' manca il server,

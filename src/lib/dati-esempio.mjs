@@ -1,10 +1,8 @@
 // Dati di esempio di eFFe Document (gli stessi della demo interattiva).
-// Si caricano a comando dall'amministrazione (Panoramica, "Carica i dati di esempio")
+// Si caricano a comando dall'amministrazione (Modalita' demo, "Carica i dati di esempio")
 // oppure all'installazione con EFFE_DATI_ESEMPIO=1. Si aggiungono a quelli esistenti.
 
 export const LOGIN_ESEMPIO = ["protocollo", "responsabile", "collaboratore", "supervisore"];
-// operatori di esempio di versioni precedenti, tolti anch'essi quando si cancellano gli esempi
-const LOGIN_VECCHI = ["report"];
 
 // [nome, workflow] e, per ciascuna, i servizi
 const TIPOLOGIE = [
@@ -115,8 +113,7 @@ export async function caricaDatiEsempio(sql, hash) {
 class Prova extends Error {}
 
 /**
- * Toglie i dati di esempio: le righe segnate al caricamento (o, per i caricamenti fatti prima
- * che esistesse il segno, quelle riconosciute dai nomi) e cio' che dipende da loro, cioe' i documenti
+ * Toglie i dati di esempio: le righe segnate al caricamento e cio' che dipende da loro, cioe' i documenti
  * dei servizi di esempio e del loro storico. Non tocca mai gli amministratori, ne' servizi
  * e richiedenti che nel frattempo sono stati usati da dati veri.
  * Con { prova: true } calcola soltanto che cosa verrebbe tolto, senza cambiare nulla.
@@ -127,22 +124,11 @@ export async function cancellaDatiEsempio(sql, { prova = false } = {}) {
     await sql.begin(async (tx) => {
       const segnati = Object.fromEntries((await tx`select tabella, array_agg(id) as ids from dati_esempio group by tabella`).map((r) => [r.tabella, r.ids]));
       const ids = (t) => segnati[t] ?? [];
-      const nessunSegno = Object.keys(segnati).length === 0;
       const lista = async (q) => (await q).map((r) => r.id);
 
       // operatori: mai gli amministratori
-      let operatori = nessunSegno
-        ? await lista(tx`select id from operatori where login in ${tx([...LOGIN_ESEMPIO, ...LOGIN_VECCHI])} and ruolo <> 0`)
-        : await lista(tx`select id from operatori where id in ${tx([0, ...ids("operatori")])} and ruolo <> 0`);
-      let servizi = ids("servizi"), utenti = ids("utenti"), extra = ids("extra");
-      if (nessunSegno) {
-        const tip = TIPOLOGIE.map((t) => t[0]), figli = TIPOLOGIE.flatMap((t) => t[2]);
-        const tipologie = await lista(tx`select t.id from servizi t where t.id_padre is null and t.nome in ${tx(tip)}
-          and exists (select 1 from servizi c where c.id_padre = t.id and c.nome in ${tx(figli)})`);
-        servizi = [...tipologie, ...await lista(tx`select id from servizi where id_padre in ${tx([0, ...tipologie])} and nome in ${tx(figli)}`)];
-        utenti = await lista(tx`select id from utenti where email in ${tx([...DOCUMENTI.map((d) => d[2]), USCITA[2]])}`);
-        extra = await lista(tx`select id from extra where titolo in ${tx(EXTRA.map((e) => e[1]))}`);
-      }
+      const operatori = await lista(tx`select id from operatori where id in ${tx([0, ...ids("operatori")])} and ruolo <> 0`);
+      const servizi = ids("servizi"), utenti = ids("utenti"), extra = ids("extra");
       const S = [0, ...servizi], O = [0, ...operatori], U = [0, ...utenti];
 
       // documenti di esempio e tutti quelli finiti nei servizi di esempio (con storico e risposte)

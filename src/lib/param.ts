@@ -5,4 +5,3 @@ export function intero(v: string | string[] | undefined): number | undefined {
   const n = Number(s);
   return Number.isInteger(n) ? n : undefined;
 }
-export function testo(v: string | string[] | undefined): string { return (Array.isArray(v) ? v[0] : v)?.trim() ?? ""; }

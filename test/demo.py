@@ -27,7 +27,7 @@ async def main():
         assert leggi("select demo from configurazione") == "t"
         iniziali = leggi("select count(*) from documenti")
         anon = await (await b.new_context()).new_page()
-        for pagina in ["/", "/sportello", "/guida", "/backoffice/accesso"]:
+        for pagina in ["/", "/sportello", "/sportello/guida", "/backoffice/accesso"]:
             await anon.goto(B + pagina); assert await anon.locator(".avviso-demo").count() == 1, pagina
         assert await anon.locator(".credenziali-demo code:has-text('responsabile')").count() == 1
         print("OK modalità demo: striscia su ogni pagina e operatori di prova mostrati all'accesso; dati ripristinati:", iniziali, "documenti")

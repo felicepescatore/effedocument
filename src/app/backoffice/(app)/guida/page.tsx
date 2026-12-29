@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { richiediRuolo } from "@/lib/sessione";
-import { GUIDA } from "../../../guida/contenuto";
+import { GUIDA } from "@/lib/guida";
 import { TestoGuida, type VoceIndice } from "@/components/TestoGuida";
 
 export const metadata: Metadata = { title: "Guida di sistema" };

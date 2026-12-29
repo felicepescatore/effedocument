@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PAGINA_NUOVA_PASSWORD, operatoreCorrente, operatoreDaCompletare, paginaIniziale } from "@/lib/sessione";
+import { PAGINA_NUOVA_PASSWORD, operatoreCorrente, operatoreDaCompletare, DASHBOARD } from "@/lib/sessione";
 import { databaseConfigurato, preparaTabelle, sql } from "@/lib/db";
 import { recuperoAbilitato, statoIniziale } from "@/lib/proprietario";
 import { configurazione, nomeOrganizzazione } from "@/lib/dati";
@@ -20,7 +20,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
   const stato = await statoIniziale(databaseConfigurato ? sql : null, preparaTabelle);
   if (stato === "accesso" || stato === "primo-utente") {
     const op = await operatoreCorrente();
-    if (op) redirect(paginaIniziale(op.ruolo));
+    if (op) redirect(DASHBOARD);
     if (await operatoreDaCompletare()) redirect(PAGINA_NUOVA_PASSWORD);
   }
   const parametri = await searchParams;

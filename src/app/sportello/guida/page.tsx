@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GUIDA_UTENTE } from "../../guida/contenuto";
+import { GUIDA_UTENTE } from "@/lib/guida";
 import { TestoGuida, type VoceIndice } from "@/components/TestoGuida";
 
 export const metadata: Metadata = { title: "Guida utente" };

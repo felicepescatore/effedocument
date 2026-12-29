@@ -9,7 +9,7 @@ export class Negato extends Error {}
 export class TroppiTentativi extends Error {}
 export class NonValido extends Error {}
 
-export const LIMITE_TENTATIVI = 10;
+const LIMITE_TENTATIVI = 10;
 
 /** Il recupero dell'accesso con il codice, quando ci sono gia' utenti, si apre solo con EFFE_RECUPERO=1. */
 export const recuperoAbilitato = () => process.env.EFFE_RECUPERO === "1";

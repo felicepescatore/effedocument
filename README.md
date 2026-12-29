@@ -137,7 +137,7 @@ Test:
 
 ## Com'è fatto
 
-- `src/app/sportello/guida`: la Guida utente, pubblica (testi in `src/app/guida/contenuto.ts`); la Guida di sistema è in `src/app/backoffice/(app)/guida`, per gli operatori collegati.
+- `src/app/sportello/guida`: la Guida utente, pubblica (testi in `src/lib/guida.ts`); la Guida di sistema è in `src/app/backoffice/(app)/guida`, per gli operatori collegati.
 - `src/app/sportello`: l'area pubblica (invio in tre passi, avvisi, domande frequenti e ricerca tra le domande).
 - `src/app/backoffice`: accesso, dashboard, documenti, workflow, protocollo, report, amministrazione.
 - `src/lib/dominio.ts`: stati, ruoli, priorità e regole del workflow, identiche a `common/core/core.php`.
