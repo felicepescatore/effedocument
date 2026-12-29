@@ -33,7 +33,7 @@ export default async function Home() {
         <HomePubblica ente={ente} />
       </main>
       <footer className="piede">
-        <span>eFFe Document - Versione 2.0.0 - Copyright © 2010-2026 <a href="http://www.felicepescatore.it" target="_blank" rel="noopener">felicepescatore.it</a>. Codice disponibile con licenza PolyForm Strict 1.0.0.</span>
+        <span>eFFe Document - Versione 2.0.0 - Copyright © 2010-2026 <a href="http://www.felicepescatore.it" target="_blank" rel="noopener">felicepescatore.it</a></span>
         <a href="http://www.felicepescatore.it" target="_blank" rel="noopener" title="ing. Felice Pescatore"><Image src="/img/logofp.png" width={102} height={58} alt="ing. Felice Pescatore" style={{ width: 46, height: "auto" }} /></a>
       </footer>
     </div>
