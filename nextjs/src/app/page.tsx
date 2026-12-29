@@ -8,7 +8,7 @@ export default function Benvenuto() {
       <main>
         <section className="lancio-hero">
           <div className="lancio-in">
-            <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document <span>versione 2.0</span></p>
+            <p className="lancio-marchio"><span className="brand-mark" aria-hidden="true" />eFFe Document <span>versione 2.0.0</span></p>
             <h1>Gestione documentale con workflow e protocollo, interamente open source.</h1>
             <p className="lancio-testo">Benvenuti in eFFe Document: registra i documenti in ingresso e in uscita, assegna il protocollo con codice a barre e segui ogni pratica attraverso il suo workflow, dall&apos;arrivo alla risposta.</p>
           </div>

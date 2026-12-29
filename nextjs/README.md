@@ -1,4 +1,4 @@
-# eFFe Document 2
+# eFFe Document 2.0.0
 
 Riscrittura di eFFe Document in **TypeScript con Next.js e React**, con database **PostgreSQL**.
 Replica le funzioni della versione PHP (cartella `effedocument/` del repository): sportello pubblico con
