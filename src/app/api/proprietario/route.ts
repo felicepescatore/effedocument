@@ -1,7 +1,7 @@
 import { databaseConfigurato, preparaTabelle, sql } from "@/lib/db";
 import { impostaCookie } from "@/lib/sessione";
 import { indirizzoRete } from "@/lib/rete";
-import { Negato, NonValido, TroppiTentativi, entraComeProprietario, preparaCodice } from "@/lib/proprietario";
+import { Negato, NonValido, TroppiTentativi, entraComeProprietario, preparaCodice, recuperoAbilitato } from "@/lib/proprietario";
 
 const risposta = (stato: number, corpo: object) =>
   Response.json(corpo, { status: stato, headers: { "Cache-Control": "private, no-store" } });
@@ -23,6 +23,9 @@ export async function POST(req: Request) {
   const da = await indirizzoRete();
   try {
     await preparaTabelle();
+    // con utenti gia' presenti il recupero si apre solo se chi gestisce il sito lo abilita (EFFE_RECUPERO=1)
+    const [{ ci_sono }] = await sql<{ ci_sono: boolean }[]>`select exists (select 1 from operatori) as ci_sono`;
+    if (ci_sono && !recuperoAbilitato()) return risposta(403, { errore: "Richiesta non permessa." });
     if (corpo.codice === undefined) {
       await preparaCodice(sql, da);
       return risposta(200, { ok: true });

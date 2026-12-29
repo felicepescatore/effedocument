@@ -33,14 +33,20 @@ perché è l'unico che può leggere il database:
    (oppure esegui `select codice from public.codice_proprietario;`);
 4. nella pagina scrivi codice, nome, cognome, nome utente e password (almeno 12 caratteri) e premi **Crea ed entra**.
 
-Il codice vale un'ora e una volta sola. Se l'unico amministratore non riesce più a entrare, dalla pagina di accesso
-c'è **Sono l'unico amministratore e non riesco a entrare**: stesso modulo, con il nome utente esistente ne cambia la
-password e chiude le sue sessioni aperte.
+Il codice vale un'ora e una volta sola.
+
+**Se l'unico amministratore non riesce più a entrare.** Il recupero è chiuso finché non lo apri tu dalle impostazioni
+del sito, così nessuno può nemmeno provarci:
+
+1. su Vercel, in **Settings > Environment Variables**, aggiungi `EFFE_RECUPERO` con valore `1` e ripubblica;
+2. nella pagina di accesso compare **Recupera l'accesso dell'amministratore**: stesso modulo e stesso codice letto dal
+   database; con il nome utente esistente ne cambia la password e chiude le sue sessioni aperte;
+3. appena sei entrato, **togli `EFFE_RECUPERO`** e ripubblica.
 
 Se qualcosa non va:
 
 - **«Non ancora attiva»**: manca `DATABASE_URL`, oppure non hai ripubblicato dopo averla aggiunta;
-- **compare l'accesso invece di «Crea il primo utente»**: il database contiene già degli utenti; se è quello giusto, usa il recupero;
+- **compare l'accesso invece di «Crea il primo utente»**: il database contiene già degli utenti; se è quello giusto, usa il recupero (con `EFFE_RECUPERO=1`);
 - **la tabella del codice è vuota**: non hai premuto «Prepara il codice», il codice è già stato usato o stai guardando un altro database o un altro ramo di Neon;
 - **«I dati non sono corretti»**: codice sbagliato o scaduto, preparane un altro.
 
@@ -94,6 +100,7 @@ Gli amministratori non sono mai toccati e restano gli unici ad accedere all'ammi
 | `BLOB_READ_WRITE_TOKEN` o `BLOB_STORE_ID` | in produzione | Allegati su Vercel Blob (privato). Li aggiunge Vercel collegando lo store. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | no | Casella da cui partono le risposte, se non la imposti in *Configurazione > Casella di invio* (che ha la precedenza). |
 | `EMAIL_MITTENTE` | no | Mittente usato con le variabili SMTP qui sopra. |
+| `EFFE_RECUPERO` | no | `1` apre il recupero dell'accesso dell'amministratore; toglila appena hai finito. |
 | `EFFE_DATI_ESEMPIO` | no | Con `1`, `npm run db:setup` carica anche i dati di esempio. |
 
 Limiti dei piani gratuiti: Vercel Hobby è per uso non commerciale; Neon Free offre 1 GB di dati per progetto e

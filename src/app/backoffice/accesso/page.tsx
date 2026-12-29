@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PAGINA_NUOVA_PASSWORD, operatoreCorrente, operatoreDaCompletare, paginaIniziale } from "@/lib/sessione";
 import { databaseConfigurato, preparaTabelle, sql } from "@/lib/db";
-import { statoIniziale } from "@/lib/proprietario";
+import { recuperoAbilitato, statoIniziale } from "@/lib/proprietario";
 import { configurazione, nomeOrganizzazione } from "@/lib/dati";
 import { Icona } from "@/components/icone";
 import { ModuloAccesso } from "./ModuloAccesso";
@@ -24,7 +24,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
     if (await operatoreDaCompletare()) redirect(PAGINA_NUOVA_PASSWORD);
   }
   const parametri = await searchParams;
-  const recupero = stato === "accesso" && parametri.recupero === "1";
+  const recupero = stato === "accesso" && parametri.recupero === "1" && recuperoAbilitato();
   const conf = stato === "accesso" ? await configurazione() : null;
   const demo = stato === "accesso" && await demoAttiva();
 
@@ -53,7 +53,7 @@ export default async function Accesso({ searchParams }: { searchParams: Promise<
           </div>
         )}
         <ModuloAccesso />
-        <p className="recupero"><Link href="/backoffice/accesso?recupero=1">Sono l&apos;unico amministratore e non riesco a entrare</Link></p>
+        {recuperoAbilitato() && <p className="recupero"><Link href="/backoffice/accesso?recupero=1">Recupera l&apos;accesso dell&apos;amministratore</Link></p>}
       </>
     );
   }

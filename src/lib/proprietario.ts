@@ -10,6 +10,9 @@ export class TroppiTentativi extends Error {}
 export class NonValido extends Error {}
 
 export const LIMITE_TENTATIVI = 10;
+
+/** Il recupero dell'accesso con il codice, quando ci sono gia' utenti, si apre solo con EFFE_RECUPERO=1. */
+export const recuperoAbilitato = () => process.env.EFFE_RECUPERO === "1";
 export const DURATA_SESSIONE_ORE = 10;
 const LETTERE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32: ogni byte ne sceglie una senza preferenze
 

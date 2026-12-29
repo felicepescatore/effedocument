@@ -1,5 +1,6 @@
 # Prova nel browser la creazione del primo amministratore su un database vuoto e il caricamento dei dati di esempio.
 # Uso: EFFE_URL=http://localhost:3000 DATABASE_URL=postgres://... python3 test/primo-amministratore.py
+# Con il server avviato con EFFE_RECUPERO=1, passa EFFE_RECUPERO=1 anche al test: prova il recupero invece del blocco.
 import asyncio, os, re, subprocess
 from playwright.async_api import async_playwright
 B = os.environ.get("EFFE_URL", "http://localhost:3000"); DB = os.environ["DATABASE_URL"]
@@ -23,17 +24,27 @@ async def main():
         assert leggi("select count(*) from public.codice_proprietario") == "0"; print("OK codice cancellato")
         r = await pg.request.post(B + "/api/proprietario", data="{}", headers={"Content-Type": "application/json", "Origin": "https://altro.example"})
         assert r.status == 403; print("OK richiesta da un altro sito: 403")
-        await pg.check("input[name=conferma]"); await pg.click(".contenuto button[type=submit]:has-text('Carica i dati di esempio')")
+        await pg.goto(B + "/backoffice/admin/esempio"); carica = pg.locator("form:has(button:has-text('Carica i dati di esempio'))")
+        await carica.locator("input[name=conferma]").check(); await carica.locator("button[type=submit]").click()
         await pg.wait_for_selector(".messaggio-ok"); print("OK", await pg.locator(".messaggio-ok").inner_text())
-        await pg.reload(); assert "già caricati" in await pg.content(); print("OK pulsante sostituito dall'avviso")
-        # recupero: nuovo contesto, password dimenticata
+        await pg.reload(); assert "I dati di esempio sono caricati" in await pg.content(); print("OK caricamento sostituito dalla cancellazione")
         q = await (await b.new_context()).new_page()
-        await q.goto(B + "/backoffice/accesso"); assert await q.locator("text=Sono l'unico amministratore").count() == 1
-        await q.click("text=Sono l'unico amministratore"); await q.click("button:has-text('Prepara il codice')"); await q.wait_for_selector("text=Codice pronto")
-        await q.fill("#codice", leggi("select codice from public.codice_proprietario")); await q.fill("#nome", "Felice"); await q.fill("#cognome", "Pescatore")
-        await q.fill("#login", "felice"); await q.fill("#password", "password-ritrovata"); await q.click("text=Crea ed entra")
-        await q.wait_for_url(re.compile(r"/backoffice/?$"))
-        assert leggi("select count(*) from operatori where login='felice'") == "1"; print("OK recupero: stessa utenza, nuova password")
-        await pg.goto(B + "/backoffice/admin"); assert "/backoffice/accesso" in pg.url; print("OK la vecchia sessione è stata chiusa")
+        if os.environ.get("EFFE_RECUPERO") != "1":
+            # senza EFFE_RECUPERO=1 il recupero non si vede e non si puo' usare
+            await q.goto(B + "/backoffice/accesso"); assert await q.locator(".recupero").count() == 0
+            await q.goto(B + "/backoffice/accesso?recupero=1"); assert await q.locator("h1").inner_text() == "Accedi"
+            r = await q.request.post(B + "/api/proprietario", data="{}", headers={"Content-Type": "application/json", "Origin": B})
+            assert r.status == 403 and leggi("select count(*) from public.codice_proprietario") == "0", r.status
+            r = await q.request.post(B + "/api/proprietario", data='{"codice":"x","nome":"a","cognome":"b","login":"felice","password":"un-altra-password"}', headers={"Content-Type": "application/json", "Origin": B})
+            assert r.status == 403; print("OK con utenti presenti il recupero è chiuso: nessun collegamento, l'API risponde 403")
+        else:
+            # recupero abilitato da chi gestisce il sito: nuovo contesto, password dimenticata
+            await q.goto(B + "/backoffice/accesso"); await q.click(".recupero a")
+            await q.click("button:has-text('Prepara il codice')"); await q.wait_for_selector("text=Codice pronto")
+            await q.fill("#codice", leggi("select codice from public.codice_proprietario")); await q.fill("#nome", "Felice"); await q.fill("#cognome", "Pescatore")
+            await q.fill("#login", "felice"); await q.fill("#password", "password-ritrovata"); await q.click("text=Crea ed entra")
+            await q.wait_for_url(re.compile(r"/backoffice/?$"))
+            assert leggi("select count(*) from operatori where login='felice'") == "1"; print("OK recupero abilitato: stessa utenza, nuova password")
+            await pg.goto(B + "/backoffice/admin/operatori"); assert "/backoffice/accesso" in pg.url; print("OK la vecchia sessione è stata chiusa")
         await b.close()
 asyncio.run(main())
