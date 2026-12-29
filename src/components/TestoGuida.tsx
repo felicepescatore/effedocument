@@ -1,10 +1,10 @@
 export type VoceIndice = [string, string, [string, string][]];
 
 /** Indice laterale e testo di una guida. */
-export function TestoGuida({ titolo, sommario, indice, html, dentroArea }: { titolo: string; sommario: string; indice: VoceIndice[]; html: string; dentroArea?: boolean }) {
+export function TestoGuida({ titolo, sommario, indice, html, dentroArea, variante = "area" }: { titolo: string; sommario: string; indice: VoceIndice[]; html: string; dentroArea?: boolean; variante?: "area" | "sportello" }) {
   const Testo = dentroArea ? "div" : "main";
   return (
-    <div className={`guida-corpo${dentroArea ? " guida-in-area" : ""}`}>
+    <div className={`guida-corpo${dentroArea ? ` guida-in-${variante}` : ""}`}>
       <nav className="guida-indice" aria-label="Indice della guida">
         <div className="guida-indice-titolo">In questa guida</div>
         <ol>

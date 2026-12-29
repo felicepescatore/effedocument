@@ -9,7 +9,7 @@ import { DASHBOARD } from "@/lib/percorsi";
 export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } | null }) {
   const p = usePathname();
   const attiva = p.startsWith("/sportello/invia") ? "invia" : p.startsWith("/sportello/avvisi") ? "avvisi"
-    : p.startsWith("/sportello/faq") || p.startsWith("/sportello/cerca") ? "faq" : p === "/sportello" ? "sportello" : "";
+    : p.startsWith("/sportello/faq") || p.startsWith("/sportello/cerca") ? "faq" : p.startsWith("/sportello/guida") ? "guida" : p === "/sportello" ? "sportello" : "";
   const cur = (v: string) => (v === attiva ? "page" as const : undefined);
   return (
     <header className="sitebar">
@@ -24,7 +24,7 @@ export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } 
           <Link href="/sportello/invia" aria-current={cur("invia")}>Invia un documento</Link>
           <Link href="/sportello/faq" aria-current={cur("faq")}>Domande frequenti</Link>
           <Link href="/sportello/avvisi" aria-current={cur("avvisi")}>Avvisi</Link>
-          <Link href="/guida">Guida</Link>
+          <Link href="/sportello/guida" aria-current={cur("guida")}>Guida</Link>
         </nav>
         <form className="cerca" action="/sportello/cerca" method="get" role="search">
           <label htmlFor="cerca-q" className="nascosto">Cerca nelle domande frequenti</label>
