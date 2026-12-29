@@ -604,3 +604,6 @@ a.riquadro.accento:hover { box-shadow: inset 4px 0 0 var(--gold), 0 2px 10px rgb
 .area-sportello-avvisi { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
 .area-sportello-avvisi h3 { font-size: 1rem; margin: 0 0 8px; }
 .area-sportello-avvisi ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+/* guida di sistema dentro l'area operatori */
+.guida-in-area { padding: 8px 32px 40px; margin: 0; max-width: 1320px; }
+@media (max-width: 900px) { .guida-in-area { padding: 8px 16px 32px; } }

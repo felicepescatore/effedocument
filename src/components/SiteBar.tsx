@@ -24,6 +24,7 @@ export function SiteBar({ utente }: { utente?: { login: string; ruolo: number } 
           <Link href="/sportello/invia" aria-current={cur("invia")}>Invia un documento</Link>
           <Link href="/sportello/faq" aria-current={cur("faq")}>Domande frequenti</Link>
           <Link href="/sportello/avvisi" aria-current={cur("avvisi")}>Avvisi</Link>
+          <Link href="/guida">Guida</Link>
         </nav>
         <form className="cerca" action="/sportello/cerca" method="get" role="search">
           <label htmlFor="cerca-q" className="nascosto">Cerca nelle domande frequenti</label>

@@ -109,7 +109,7 @@ async function HomePubblica({ ente }: { ente: string }) {
         <div className="lancio-scelte">
           <Link className="azione principale" href="/sportello"><Icona nome="casa" /><h2>Sportello</h2><p>Per chi vuole inviare un documento o una richiesta e consultare avvisi e domande frequenti.</p></Link>
           <Link className="azione" href="/backoffice"><Icona nome="lucchetto" /><h2>Area operatori</h2><p>Protocollo, assegnazioni, risposte e report per chi lavora le pratiche.</p></Link>
-          <Link className="azione" href="/guida"><Icona nome="libro" /><h2>Guida</h2><p>Come si usa il sistema, ruolo per ruolo.</p></Link>
+          <Link className="azione" href="/guida"><Icona nome="libro" /><h2>Guida</h2><p>Come inviare una richiesta, che cosa significa il numero di protocollo e che cosa succede dopo.</p></Link>
         </div>
       </section>
     </>

@@ -39,7 +39,7 @@ export function Sidebar({ voci, nome, ruolo, login, idRuolo, esci }: { voci: Voc
         </div>
         <div className="utente-azioni">
           <Link href="/backoffice/password"><Icona nome="chiave" className="ico-sm" />Password</Link>
-          <Link href="/guida"><Icona nome="libro" className="ico-sm" />Guida</Link>
+          <Link href="/backoffice/guida"><Icona nome="libro" className="ico-sm" />Guida</Link>
           <form action={esci}><button type="submit"><Icona nome="esci" className="ico-sm" />Esci</button></form>
         </div>
       </div>
