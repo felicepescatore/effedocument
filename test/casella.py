@@ -1,4 +1,4 @@
-# Casella di invio impostata dalla pagina Configurazione: password mai mostrata, email di prova.
+# Configurazione email impostata dalla pagina Configurazione: password mai mostrata, email di prova.
 # Serve un server SMTP di prova: python3 -m aiosmtpd -n -l 127.0.0.1:2525 > smtp.log
 # EFFE_URL=... DATABASE_URL=... EFFE_ADMIN=... EFFE_ADMIN_PASSWORD=... SMTP_LOG=smtp.log python3 test/casella.py
 import asyncio, os, re, subprocess, time
@@ -12,7 +12,7 @@ async def main():
         await pg.goto(B + "/backoffice/admin/configurazione")
         await pg.fill("#smtp_host", "127.0.0.1"); await pg.fill("#smtp_porta", "2525"); await pg.fill("#smtp_utente", "")
         await pg.fill("#smtp_password", "segreta-della-casella"); await pg.fill("#email_mittente", "Protocollo <protocollo@example.it>")
-        await pg.get_by_role("button", name="Salva la casella di invio").click(); await pg.wait_for_selector("text=Casella di invio salvata")
+        await pg.get_by_role("button", name="Salva la configurazione email").click(); await pg.wait_for_selector("text=Configurazione email salvata")
         await pg.goto(B + "/backoffice/admin/configurazione")
         assert await pg.input_value("#smtp_password") == "" and "segreta" not in await pg.content()
         assert await pg.get_attribute("#smtp_password", "placeholder") == "salvata: lascia vuoto per non cambiarla"
@@ -22,11 +22,11 @@ async def main():
         time.sleep(1); log = open(os.environ["SMTP_LOG"]).read()
         assert "Prova di invio da eFFe Document" in log and "protocollo@example.it" in log, log[-500:]
         print("OK l'email di prova parte dalla casella impostata, con il mittente scelto")
-        await pg.fill("#smtp_porta", "2599"); await pg.get_by_role("button", name="Salva la casella di invio").click(); await pg.wait_for_selector("text=Casella di invio salvata")
+        await pg.fill("#smtp_porta", "2599"); await pg.get_by_role("button", name="Salva la configurazione email").click(); await pg.wait_for_selector("text=Configurazione email salvata")
         await pg.fill("#prova_a", "felice@example.it"); await pg.get_by_role("button", name="Invia un'email di prova").click(); await pg.wait_for_selector("text=Invio non riuscito", timeout=30000)
         assert leggi("select smtp_password from configurazione") == "segreta-della-casella"
         print("OK con una porta sbagliata l'errore è chiaro; salvare senza password tiene quella di prima")
-        await pg.fill("#smtp_host", ""); await pg.get_by_role("button", name="Salva la casella di invio").click(); await pg.wait_for_selector("text=Casella di invio tolta")
+        await pg.fill("#smtp_host", ""); await pg.get_by_role("button", name="Salva la configurazione email").click(); await pg.wait_for_selector("text=Configurazione email tolta")
         assert leggi("select smtp_host || '|' || smtp_password from configurazione") == "|"
         print("OK svuotando il server la casella si toglie, password compresa")
         await b.close()

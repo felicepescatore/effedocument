@@ -173,8 +173,8 @@ export async function salvaCasella(_p: Esito, f: FormData): Promise<Esito> {
   } else {
     await sql`insert into configurazione (id, email_mittente) values (1, ${mittente}) on conflict (id) do update set smtp_host = '', smtp_utente = '', smtp_password = '', email_mittente = excluded.email_mittente`;
   }
-  await registra(host ? `casella di invio impostata (${host}:${porta})` : "casella di invio tolta", op.id);
-  return { ok: host ? "Casella di invio salvata. Prova a inviare un'email qui sotto." : "Casella di invio tolta." };
+  await registra(host ? `configurazione email impostata (${host}:${porta})` : "configurazione email tolta", op.id);
+  return { ok: host ? "Configurazione email salvata. Prova a inviare un'email qui sotto." : "Configurazione email tolta: le risposte non partono più per email." };
 }
 
 export async function provaCasella(_p: Esito, f: FormData): Promise<Esito> {
@@ -183,11 +183,11 @@ export async function provaCasella(_p: Esito, f: FormData): Promise<Esito> {
   if (!EMAIL_RE.test(a)) return { errore: "Scrivi l'indirizzo a cui mandare la prova." };
   const { casellaInvio, inviaEmail } = await import("@/lib/email");
   const c = await casellaInvio();
-  if (c.origine === "nessuna") return { errore: "Prima salva la casella di invio." };
+  if (c.origine === "nessuna") return { errore: "Prima salva la configurazione email." };
   try {
-    await inviaEmail({ a, oggetto: "Prova di invio da eFFe Document", testo: "Se leggi questo messaggio, la casella di invio di eFFe Document funziona." }, c);
+    await inviaEmail({ a, oggetto: "Prova di invio da eFFe Document", testo: "Se leggi questo messaggio, la configurazione email di eFFe Document funziona." }, c);
   } catch (e) {
-    await registra(`prova della casella di invio non riuscita`, op.id);
+    await registra(`prova della configurazione email non riuscita`, op.id);
     return { errore: `Invio non riuscito: ${String((e as Error).message).slice(0, 300)}` };
   }
   await registra(`email di prova inviata a ${a}`, op.id);

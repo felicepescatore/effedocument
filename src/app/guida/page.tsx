@@ -17,7 +17,7 @@ const INDICE: [string, string, [string, string][]][] = [
   ["pubblicazione", "Pubblicazione", []],
   ["workflow", "I workflow", [["wf-semplice", "Workflow semplice"], ["wf-avanzato", "Workflow avanzato"]]],
   ["protocollo", "Il numero di protocollo", []],
-  ["backoffice", "Back office", [["dashboard", "Dashboard e uscita"], ["password", "Password e primo accesso"], ["amministratore", "Amministratore"], ["casella", "Casella di invio"], ["dati-esempio", "Dati di esempio"], ["responsabile", "Responsabile del servizio"], ["protocollatore", "Protocollatore"], ["collaboratore", "Collaboratore"], ["supervisore", "Supervisore"], ["report", "Report"]]],
+  ["backoffice", "Back office", [["dashboard", "Dashboard e uscita"], ["password", "Password e primo accesso"], ["amministratore", "Amministratore"], ["casella", "Configurazione email"], ["dati-esempio", "Dati di esempio"], ["responsabile", "Responsabile del servizio"], ["protocollatore", "Protocollatore"], ["collaboratore", "Collaboratore"], ["supervisore", "Supervisore"], ["report", "Report"]]],
   ["demo", "Modalità demo", []],
   ["frontoffice", "Sportello", [["nuovo-documento", "Inviare un documento"]]],
 ];

@@ -41,11 +41,11 @@ export default async function Configurazione() {
         </section>
 
         <section className="pannello pannello-stretto" id="casella">
-          <h2>Casella di invio</h2>
+          <h2>Configurazione email</h2>
           <p className="sotto">È la casella da cui partono le risposte ai richiedenti. Va bene una casella che hai già; su Microsoft 365 e Google Workspace serve una password per le app.</p>
           {casella.origine === "nessuna" && <Messaggio tipo="info">Nessuna casella impostata: le risposte ai richiedenti non possono ancora partire.</Messaggio>}
           {casella.origine === "variabili" && <Messaggio tipo="info">Ora le email partono dalla casella delle variabili d&apos;ambiente del sito ({casella.host}). Se la imposti qui, vale questa.</Messaggio>}
-          <ModuloAzione azione={salvaCasella} pulsante="Salva la casella di invio">
+          <ModuloAzione azione={salvaCasella} pulsante="Salva la configurazione email">
             <div className="campi-porta">
               <div className="campo"><label htmlFor="smtp_host">Server</label><input id="smtp_host" name="smtp_host" type="text" defaultValue={s.smtp_host} placeholder="smtp.dominio.it" autoComplete="off" spellCheck={false} /></div>
               <div className="campo"><label htmlFor="smtp_porta">Porta</label><input id="smtp_porta" name="smtp_porta" type="number" min={1} max={65535} defaultValue={s.smtp_porta} /></div>
