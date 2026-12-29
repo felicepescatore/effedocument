@@ -6,7 +6,7 @@ import { sigla } from "./dati";
 /** I report: pochi, ognuno con i filtri qui sotto. */
 export const REPORT = [
   { titolo: "Evase e inevase per servizio", testo: "Quante pratiche ha ogni servizio, quante sono chiuse e quante aperte." },
-  { titolo: "Tempi di risposta", testo: "Per ogni servizio, in quanti giorni si chiudono le pratiche e quante sono aperte da troppo." },
+  { titolo: "Tempi di risposta", testo: "Per ogni servizio, in quanti giorni in media si chiudono le pratiche, da quanto aspettano quelle aperte e quante aspettano da troppo." },
   { titolo: "Modalità di ricezione", testo: "Da quali canali arrivano i documenti." },
   { titolo: "Elenco dei documenti", testo: "Un documento per riga, con le date di ogni passaggio: utile da esportare in Excel." },
 ] as const;
@@ -59,7 +59,7 @@ export async function generaReport(f: FiltriReport): Promise<Report> {
       return [nome, chiuse.length, media(chiuse.map((d) => giorni(d.data, d.d_evaso ?? d.data))), aperte.length,
         media(aperte.map((d) => giorni(d.data, oggi))), aperte.filter((d) => giorni(d.data, oggi) > 15).length];
     };
-    sezioni.push({ colonne: ["Servizio", "Chiuse", "Giorni per chiudere (media)", "Aperte", "Giorni di attesa (media)", "Aperte da oltre 15 giorni"],
+    sezioni.push({ colonne: ["Servizio", "Chiuse", "Giorni per chiudere", "Aperte", "Giorni di attesa", "Aperte da oltre 15 giorni"],
       righe: servizi.map(([id, nome]) => riga(nome, delServizio(id))), totale: riga("Totale", base) });
   } else if (f.report === 2) {
     const riga = (nome: string, l: Doc[]) => { const c = l.filter(chiusa).length; return [nome, l.length, pct(l.length, base.length), c, l.length - c]; };

@@ -8,7 +8,7 @@ import { ModuloAzione } from "@/components/ModuloAzione";
 import { caricaEsempio, cancellaEsempio, impostaDemo, ripristinaDemoOra } from "../azioni";
 import { ORA_RIPRISTINO, demoAttiva } from "@/lib/demo";
 
-export const metadata: Metadata = { title: "Dati di esempio" };
+export const metadata: Metadata = { title: "Modalità demo" };
 
 const voci = (c: Record<string, number>) => ([
   [c.documenti, "documenti", "documento"], [c.operatori, "operatori", "operatore"], [c.servizi, "servizi e tipologie", "servizio o tipologia"],
@@ -37,7 +37,7 @@ export default async function DatiEsempio({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <Testata titolo="Dati di esempio" />
+      <Testata titolo="Modalità demo" />
       <div className="contenuto">
         {sp.caricati && <Messaggio>Dati di esempio caricati: {Number(sp.caricati)} documenti, 4 operatori, 3 tipologie con 5 servizi, avvisi e domande frequenti. Per provarli esci ed entra per esempio come «responsabile», password «responsabile».</Messaggio>}
         {sp.cancellati && <Messaggio>Dati di esempio cancellati. Gli amministratori e i dati che non venivano dall&apos;esempio sono rimasti.</Messaggio>}

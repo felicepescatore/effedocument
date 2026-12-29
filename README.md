@@ -64,7 +64,7 @@ al primo accesso, l'operatore deve sceglierne una sua di almeno 12 caratteri pri
 ### Dati di esempio
 
 Per provare il sistema senza inserire tutto a mano, l'amministratore può caricare i dati di esempio dalla pagina
-**Dati di esempio** dell'amministrazione, dopo *Configurazione*: 3 tipologie con 5 servizi (una con workflow avanzato),
+**Modalità demo** dell'amministrazione, dopo *Configurazione*: 3 tipologie con 5 servizi (una con workflow avanzato),
 un operatore per ruolo, 9 documenti in stati diversi, avvisi e domande frequenti. Sono gli stessi della demo interattiva.
 Gli operatori di prova hanno password uguale al nome utente:
 
@@ -81,7 +81,7 @@ i dati di esempio e i documenti finiti nei servizi di esempio. Gli amministrator
 
 ### Modalità demo
 
-Per usare il sito come demo pubblica, dall'amministrazione apri «Dati di esempio» e attiva la
+Per usare il sito come demo pubblica, dall'amministrazione apri «Modalità demo» e attiva la
 **modalità demo** (solo su un sito senza dati veri). Da quel momento:
 
 - in cima a ogni pagina compare la striscia «Sito dimostrativo» e la pagina di accesso mostra gli

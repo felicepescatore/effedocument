@@ -11,7 +11,7 @@ async def main():
         b = await p.chromium.launch(); pg = await (await b.new_context(viewport={"width": 1280, "height": 900})).new_page()
         await pg.goto(B + "/backoffice/accesso"); await pg.fill("#login", os.environ["EFFE_ADMIN"]); await pg.fill("#password", os.environ["EFFE_ADMIN_PASSWORD"]); await pg.click("button[type=submit]")
         await pg.wait_for_url(re.compile(r"/backoffice/?$"))
-        menu = await pg.locator(".nav a").all_inner_texts(); assert menu[-1].strip() == "Dati di esempio" and menu[-2].strip() == "Configurazione", menu; print("OK voce di menu dopo Configurazione")
+        menu = await pg.locator(".nav a").all_inner_texts(); assert menu[-1].strip() == "Modalità demo" and menu[-2].strip() == "Configurazione", menu; print("OK voce di menu dopo Configurazione")
         sub = lambda testo: pg.click(f".contenuto button[type=submit]:has-text('{testo}')")
         async def conferma_e(testo):
             f = pg.locator(f"form:has(button:has-text('{testo}'))"); await f.locator("input[name=conferma]").check(); await f.locator("button[type=submit]").click()

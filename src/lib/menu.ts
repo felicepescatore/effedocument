@@ -17,7 +17,7 @@ export function vociMenu(ruolo: number): Voce[] {
     { href: "/backoffice/admin/faq", etichetta: "Domande frequenti", icona: "domanda" },
     REPORT,
     { href: "/backoffice/admin/configurazione", etichetta: "Configurazione", icona: "ingranaggio" },
-    { href: "/backoffice/admin/esempio", etichetta: "Dati di esempio", icona: "cartella" },
+    { href: "/backoffice/admin/esempio", etichetta: "Modalità demo", icona: "cartella" },
   ];
   const voci: Voce[] = [
     DASH,
