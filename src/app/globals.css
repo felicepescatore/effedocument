@@ -196,8 +196,10 @@ td.vuoto { text-align: left; padding: 22px 12px; white-space: normal; color: var
 .messaggio-info { background: var(--gold-tint); border-color: #ecd99a; color: var(--ink); }
 
 /* ---------- pie' di pagina ---------- */
-.piede { border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: .87rem; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 32px; margin-top: auto; }
+.piede { border-top: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: .87rem; display: flex; align-items: center; justify-content: flex-start; gap: 14px; flex-wrap: nowrap; padding: 12px 32px; margin-top: auto; }
 .piede img { width: 46px; height: auto; display: block; }
+.piede > a:first-child { flex: none; }
+.senza-a-capo { white-space: nowrap; }
 
 /* ---------- panoramica amministratore ---------- */
 .azioni { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 40px; }

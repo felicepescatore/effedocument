@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { Piede } from "@/components/Piede";
 import { Icona } from "@/components/icone";
 import { redirect } from "next/navigation";
 import { DASHBOARD } from "@/lib/percorsi";
@@ -32,10 +32,7 @@ export default async function Home() {
       <main id="contenuto" tabIndex={-1}>
         <HomePubblica ente={ente} />
       </main>
-      <footer className="piede">
-        <span>eFFe Document - Versione 2.0.0 - Copyright © 2010-2026 <a href="http://www.felicepescatore.it" target="_blank" rel="noopener">felicepescatore.it</a></span>
-        <a href="http://www.felicepescatore.it" target="_blank" rel="noopener" title="ing. Felice Pescatore"><Image src="/img/logofp.png" width={102} height={58} alt="ing. Felice Pescatore" style={{ width: 46, height: "auto" }} /></a>
-      </footer>
+      <Piede />
     </div>
   );
 }
