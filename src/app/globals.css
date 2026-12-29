@@ -510,7 +510,7 @@ a.riquadro:hover .riquadro-vai { color: var(--ink); }
 
 /* utente collegato sotto il logo */
 .brand-blocco { display: inline-flex; flex-direction: column; gap: 4px; min-width: 0; }
-.utente-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; color: #b9bdc4; padding-left: 39px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.utente-badge { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; color: #b9bdc4; padding-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .utente-badge .ico { color: var(--gold); flex: none; }
 .utente-badge .ruolo-badge { color: #8d939c; }
 .utente-badge.chiaro { color: var(--ink-2); }
@@ -518,9 +518,9 @@ a.riquadro:hover .riquadro-vai { color: var(--ink); }
 .utente-badge.chiaro .ruolo-badge { color: var(--muted); }
 .guida-barra { min-height: 64px; padding-block: 8px; }
 .sidebar-utente { padding: 0 16px 14px 20px; margin-top: -10px; }
-.sidebar .utente-badge { white-space: normal; align-items: flex-start; line-height: 1.35; padding-left: 39px; overflow: visible; }
+.sidebar .utente-badge { white-space: normal; align-items: flex-start; line-height: 1.35; padding-left: 0; overflow: visible; }
 .sidebar .utente-badge .ico { margin-top: 1px; }
-@media (max-width: 760px) { .sidebar-utente { padding-bottom: 8px; } }
+@media (max-width: 760px) { .sidebar-utente { padding-bottom: 8px; padding-left: 16px; } }
 
 /* accessibilita' */
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }

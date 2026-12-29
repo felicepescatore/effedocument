@@ -20,13 +20,14 @@ async def main():
             pg = await entra(b, u, u)
             assert pg.url.rstrip("/").endswith("/backoffice"), (u, pg.url)
             assert await pg.locator(".nav a:has-text('Dashboard')[aria-current=page]").count() == 1, u
-            for pagina in ["/backoffice/password", "/sportello", "/guida", "/"]:
+            # fuori dall'area operatori «La mia dashboard»; dentro c'è la voce Dashboard del menu
+            for pagina in ["/sportello", "/guida"]:
                 await pg.goto(B + pagina)
-                testo = "La mia dashboard"
-                assert await pg.get_by_role("link", name=testo).count() >= 1, (u, pagina)
+                assert await pg.get_by_role("link", name="La mia dashboard").count() >= 1, (u, pagina)
                 assert await pg.get_by_role("button", name="Esci").count() >= 1, (u, pagina)
             await pg.goto(B + "/backoffice/password")
-            await pg.get_by_role("link", name="La mia dashboard").first.click(); await pg.wait_for_url(re.compile(r"/backoffice$"))
+            assert await pg.get_by_role("link", name="La mia dashboard").count() == 0 and await pg.get_by_role("button", name="Esci").count() >= 1
+            await pg.locator(".nav a:has-text('Dashboard')").click(); await pg.wait_for_url(re.compile(r"/backoffice$"))
             await pg.locator(".main > .barra-sessione").get_by_role("button", name="Esci").click(); await pg.wait_for_url(re.compile("uscito=1"))
             r = await pg.goto(B + "/backoffice/documenti"); assert "/backoffice/accesso" in pg.url, (u, pg.url)
         print("OK ogni ruolo entra nella sua dashboard e da ogni pagina può tornarci o uscire")

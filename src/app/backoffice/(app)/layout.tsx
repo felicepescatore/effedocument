@@ -15,7 +15,7 @@ export default async function LayoutBackoffice({ children }: { children: React.R
       <a className="salta" href="#contenuto">Vai al contenuto</a>
       <Sidebar voci={vociMenu(op.ruolo)} nome={nomeOperatore(op) || op.login} ruolo={RUOLI[op.ruolo]} login={op.login} idRuolo={op.ruolo} esci={esci} />
       <div className="main">
-        <BarraSessione />
+        <BarraSessione dashboard={false} />
         <ScadenzaSessione />
         <main id="contenuto" tabIndex={-1}>{children}</main>
         <Piede />
