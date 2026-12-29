@@ -20,7 +20,7 @@ export default async function Utenti({ searchParams }: { searchParams: Promise<{
     <>
       <Testata titolo="Utenti" />
       <div className="contenuto">
-        <p className="sotto" style={{ marginBottom: 12 }}>Cittadini e organizzazioni che hanno inviato o ricevuto almeno un documento. Vengono aggiunti da soli alla protocollazione.</p>
+        <p className="sotto" style={{ marginBottom: 12 }}>Utenti e organizzazioni che hanno inviato o ricevuto almeno un documento. Vengono aggiunti da soli alla protocollazione.</p>
         <form className="filtri" method="get">
           <label htmlFor="q" className="nascosto">Cerca</label>
           <input id="q" name="q" type="search" defaultValue={q} placeholder="Nome, cognome o email" />

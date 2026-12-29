@@ -15,7 +15,7 @@ export async function SchedeAdmin() {
   const schede: { href: string; icona: NomeIcona; titolo: string; testo: string; conteggio: string }[] = [
     { href: "servizi", icona: "strati", titolo: "Servizi", testo: "Le tipologie di pratica e i servizi a cui si rivolgono le richieste, con il loro workflow.", conteggio: `${c.tipologie} tipologie, ${c.servizi} servizi` },
     { href: "operatori", icona: "tesserino", titolo: "Operatori", testo: "Chi lavora nel back office, con il ruolo e i servizi di competenza.", conteggio: `${c.operatori_attivi} attivi su ${c.operatori}` },
-    { href: "utenti", icona: "persone", titolo: "Utenti", testo: "Cittadini e organizzazioni che hanno inviato almeno un documento.", conteggio: `${c.utenti} utenti` },
+    { href: "utenti", icona: "persone", titolo: "Utenti", testo: "Utenti e organizzazioni che hanno inviato almeno un documento.", conteggio: `${c.utenti} utenti` },
     { href: "avvisi", icona: "megafono", titolo: "Avvisi", testo: "Le comunicazioni pubblicate sullo sportello.", conteggio: `${c.avvisi} avvisi` },
     { href: "faq", icona: "domanda", titolo: "Domande frequenti", testo: "Le risposte pronte che lo sportello mostra prima dell'invio.", conteggio: `${c.faq} domande` },
     { href: "configurazione", icona: "ingranaggio", titolo: "Configurazione", testo: "Nome e sigla dell'organizzazione, scadenza della sessione e configurazione email.", conteggio: conf.ente ? `${conf.ente}, sigla ${conf.ente_sigla}` : "da completare" },
