@@ -15,8 +15,13 @@ const t = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const idOpz = (f: FormData, k: string) => { const n = Number(f.get(k)); return Number.isInteger(n) && n > 0 ? n : null; };
 
 /** Attiva o disattiva una riga (abilitaDisabilita della versione PHP) */
+// gli argomenti delle azioni arrivano dal browser: si controllano anche se il tipo dice altro
+const argomentiValidi = (id: unknown, percorso: unknown) =>
+  Number.isInteger(id) && (id as number) > 0 && typeof percorso === "string" && percorso.startsWith("/backoffice/");
+
 export async function abilita(tabella: "servizi" | "operatori" | "extra", id: number, percorso: string) {
   const op = await admin();
+  if (!argomentiValidi(id, percorso)) return;
   if (tabella === "operatori" && id === op.id) return; // non ci si disattiva da soli
   if (tabella === "servizi") await sql`update servizi set abilitato = not abilitato where id = ${id}`;
   if (tabella === "operatori") { await sql`update operatori set abilitato = not abilitato where id = ${id}`; await chiudiSessioniDi(id); }
@@ -27,6 +32,7 @@ export async function abilita(tabella: "servizi" | "operatori" | "extra", id: nu
 
 export async function eliminaExtra(id: number, percorso: string) {
   const op = await admin();
+  if (!argomentiValidi(id, percorso)) return;
   await sql`delete from extra where id = ${id}`;
   await registra(`extra ${id} eliminato`, op.id);
   revalidatePath(percorso);

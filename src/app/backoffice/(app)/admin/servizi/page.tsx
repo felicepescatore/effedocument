@@ -42,7 +42,7 @@ export default async function Servizi({ searchParams }: { searchParams: Promise<
                   <Modifica href={`${P}/${t.id}`} /><Interruttore tabella="servizi" id={t.id} attivo={t.abilitato} percorso={P} />
                 </span>
               </div>
-              <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
+              <div className="scroll-tabella" tabIndex={0} role="region" aria-label={`Servizi di ${t.nome}, tabella scorrevole in orizzontale`}>
                 <table className="dati">
                   <thead><tr><th>Servizio</th><th>Responsabile</th><th>Operatori</th><th>Stato</th><th><span className="nascosto">Azioni</span></th></tr></thead>
                   <tbody>

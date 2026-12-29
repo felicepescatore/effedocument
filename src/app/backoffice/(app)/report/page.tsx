@@ -50,8 +50,8 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
                 <select id="servizio" name="servizio" defaultValue={f?.servizio ?? -1}><option value={-1}>Tutti</option>{serv.map((s) => <option key={s.id} value={s.id}>{s.nome} ({s.tipologia})</option>)}</select></div>
               <div className="campo"><span className="etichetta">Protocollati</span>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <label className="nascosto" htmlFor="da">Dal</label><input id="da" name="da" type="date" defaultValue={f?.da} />
-                  <label className="nascosto" htmlFor="a">Al</label><input id="a" name="a" type="date" defaultValue={f?.a} />
+                  <label className="nascosto" htmlFor="da">Dal</label><input id="da" name="da" type="date" defaultValue={f?.da} style={{ flex: 1, minWidth: 0 }} />
+                  <label className="nascosto" htmlFor="a">Al</label><input id="a" name="a" type="date" defaultValue={f?.a} style={{ flex: 1, minWidth: 0 }} />
                 </div></div>
             </div>
             <div className="piede-modulo">
@@ -73,7 +73,7 @@ export default async function Report({ searchParams }: { searchParams: SP }) {
             {report.sezioni.map((s, i) => (
               <div key={i} className="gruppo-report">
                 {s.titolo && <h3>{s.titolo}</h3>}
-                <div className="scroll-tabella" tabIndex={0} role="region" aria-label="Tabella, scorrevole in orizzontale">
+                <div className="scroll-tabella" tabIndex={0} role="region" aria-label={`${s.titolo || report.titolo}, tabella scorrevole in orizzontale`}>
                   <table className="dati">
                     <thead><tr>{s.colonne.map((c, j) => <th key={j} scope="col" className={j > 0 && (s.righe.some((r) => typeof r[j] === "number") || numerico((s.righe[0] ?? s.totale)?.[j])) ? "num" : ""}>{c || <span className="nascosto">Voce</span>}</th>)}</tr></thead>
                     <tbody>
